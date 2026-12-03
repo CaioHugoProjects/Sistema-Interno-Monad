@@ -51,7 +51,6 @@
             .header-bg { background-color: #c8c8c8 !important; color: #000 !important; font-weight: bold; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .cb-padrao { display: inline-block; width: 10px; height: 10px; border: 1px solid #000; margin-right: 3px; vertical-align: middle; }
 
-            /* Compactação calibrada para caber toda a Avaliação Psicossocial + Médico(a) Responde na Página 4 */
             #doc-psicossocial { padding: 7mm 12mm !important; }
             .tabela-psico-compacta td, .tabela-psico-compacta th { padding: 1px 3px !important; font-size: 8.5pt !important; line-height: 1.1 !important; }
             .secao-medica { font-size: 8.5pt !important; line-height: 1.12 !important; border: 1.5px solid #000; padding: 6px 8px; margin-top: 6px; }
@@ -67,6 +66,45 @@
             border: 1px solid var(--border, var(--border-strong));
             border-top: 4px solid var(--accent);
         }
+
+        .abas-setor-docs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            background: var(--surface-muted);
+            border: 1px solid var(--border, var(--border-strong));
+            border-radius: 12px;
+            padding: 6px;
+            flex-wrap: wrap;
+        }
+
+        .aba-doc-btn {
+            background: transparent;
+            color: var(--text-secondary, var(--text-muted));
+            border: 1px solid transparent;
+            padding: 10px 18px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13.5px;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .aba-doc-btn.active {
+            background: var(--surface);
+            color: var(--accent);
+            border-color: var(--border, var(--border-strong));
+            box-shadow: 0 4px 12px -3px rgba(15, 23, 42, 0.12);
+        }
+
+        .aba-doc-btn:hover:not(.active) {
+            background: var(--surface);
+            color: var(--text-strong);
+        }
+
+        .aba-doc-conteudo { display: none; }
+        .aba-doc-conteudo.active { display: block; }
 
         .titulo-secao-docs {
             margin: 0 0 18px 0;
@@ -118,10 +156,7 @@
             transition: all 0.2s ease;
         }
 
-        .input-doc-moderno:hover {
-            border-color: var(--border-hover, var(--accent));
-        }
-
+        .input-doc-moderno:hover { border-color: var(--border-hover, var(--accent)); }
         .input-doc-moderno:focus {
             outline: none;
             border-color: var(--accent);
@@ -141,14 +176,8 @@
             white-space: nowrap;
         }
 
-        .btn-doc-acao:hover {
-            transform: translateY(-1px);
-            filter: brightness(1.05);
-        }
-
-        .btn-doc-acao:active {
-            transform: translateY(0);
-        }
+        .btn-doc-acao:hover { transform: translateY(-1px); filter: brightness(1.05); }
+        .btn-doc-acao:active { transform: translateY(0); }
 
         .btn-gerar-docs {
             background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong, #003366) 100%);
@@ -164,10 +193,7 @@
             transition: all 0.18s ease;
         }
 
-        .btn-gerar-docs:hover {
-            transform: translateY(-1px);
-            filter: brightness(1.06);
-        }
+        .btn-gerar-docs:hover { transform: translateY(-1px); filter: brightness(1.06); }
 
         .estado-vazio-docs {
             text-align: center;
@@ -197,7 +223,7 @@
             padding: 26px;
             border-radius: var(--radius-lg, 14px);
             width: 100%;
-            max-width: 860px;
+            max-width: 880px;
             max-height: 95vh;
             overflow-y: auto;
             box-shadow: var(--shadow-hover, 0 14px 34px rgba(0, 0, 0, 0.25));
@@ -289,8 +315,77 @@
             font-size: 13px;
         }
 
+        .btn-toggle-transc {
+            background: var(--surface-muted);
+            color: var(--text-secondary, var(--text-strong));
+            border: 1px solid var(--border-strong);
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11.5px;
+            font-weight: 700;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+
+        .btn-toggle-transc.ativo {
+            background: rgba(13, 148, 136, 0.16);
+            color: #0f766e;
+            border-color: #0d9488;
+        }
+
+        .verificador-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .verificador-item {
+            background: var(--surface-muted);
+            border: 1px solid var(--border, var(--border-strong));
+            border-radius: 10px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .verificador-item.span-2 { grid-column: span 2; }
+
+        .verificador-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-top: 2px;
+            cursor: pointer;
+            accent-color: #059669;
+        }
+
+        .verificador-item label {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .verificador-rotulo {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.4px;
+        }
+
+        .verificador-valor {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-strong);
+            word-break: break-word;
+        }
+
         @media (max-width: 650px) {
-            .grid-docs { grid-template-columns: 1fr; }
+            .grid-docs, .verificador-grid { grid-template-columns: 1fr; }
+            .verificador-item.span-2 { grid-column: span 1; }
             .esocial-linha { flex-direction: column; align-items: stretch !important; }
             .filtro-linha-input { flex-direction: column; align-items: stretch; }
             .modal-box { padding: 20px 16px; }
@@ -299,6 +394,7 @@
 </head>
 <body>
     <datalist id="lista-empresas-sugestoes"></datalist>
+    <datalist id="lista-exames-esocial-sugestoes"></datalist>
 
     <header class="no-print">
         <h1 style="color: var(--text-strong);">Sistema Interno</h1>
@@ -319,7 +415,6 @@
             </ul>
         </nav>
         <script>
-            // Adicionado suporte para mostrar o menu de ASO e Base de dados ao Admin e Todos
             const setorNav = localStorage.getItem('monad_setor');
             if (setorNav === 'admin' || setorNav === 'todos') {
                 const elDoc = document.getElementById('menu-documentos');
@@ -330,8 +425,6 @@
             if (setorNav === 'admin') {
                 const elAdmin = document.getElementById('menu-admin');
                 if (elAdmin) elAdmin.style.display = 'inline-block';
-            }
-            if (setorNav === 'admin') {
                 const elFin = document.getElementById('menu-financeiro');
                 if (elFin) elFin.style.display = 'inline-block';
             }
@@ -340,36 +433,55 @@
     
     <main class="no-print">
         <div class="painel-recepcao painel-docs-card">
-            <h2 class="titulo-secao-docs">Buscar Colaborador para Gerar ASO</h2>
-            
-            <div class="filtro-box-docs">
-                <div class="filtro-campo-docs">
-                    <label for="filtro-data">📅 Ver por Data:</label>
-                    <div class="filtro-linha-input">
-                        <input type="date" id="filtro-data" class="input-doc-moderno">
-                        <button onclick="executarBusca('data')" class="btn-doc-acao" style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong, #003366) 100%); color: #ffffff;">Carregar</button>
+            <div class="abas-setor-docs" id="abas-setor-docs">
+                <button type="button" class="aba-doc-btn active" data-aba="busca">📋 Buscar Colaborador</button>
+                <button type="button" class="aba-doc-btn" data-aba="verificador" id="btn-aba-verificador">🛡️ Painel Verificador (Informações Críticas)</button>
+            </div>
+
+            <!-- ABA 1: BUSCA DE COLABORADORES -->
+            <div id="aba-doc-busca" class="aba-doc-conteudo active">
+                <h2 class="titulo-secao-docs">Buscar Colaborador para Gerar ASO</h2>
+                
+                <div class="filtro-box-docs">
+                    <div class="filtro-campo-docs">
+                        <label for="filtro-data">📅 Ver por Data:</label>
+                        <div class="filtro-linha-input">
+                            <input type="date" id="filtro-data" class="input-doc-moderno">
+                            <button type="button" id="btn-buscar-data" onclick="window.executarBusca && window.executarBusca('data')" class="btn-doc-acao" style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong, #003366) 100%); color: #ffffff;">Carregar</button>
+                        </div>
+                    </div>
+
+                    <div class="filtro-campo-docs" style="flex: 1; min-width: 240px;">
+                        <label for="pesquisa-paciente">🌍 Buscar em TODO o Histórico (Qualquer Data):</label>
+                        <div class="filtro-linha-input">
+                            <input type="text" id="pesquisa-paciente" placeholder="Digite Nome ou CPF e aperte Enter..." class="input-doc-moderno" style="flex: 1;">
+                            <button type="button" id="btn-buscar-texto" onclick="window.executarBusca && window.executarBusca('texto')" class="btn-doc-acao" style="background: linear-gradient(135deg, var(--warning) 0%, #b45309 100%); color: #0f172a;">🔎 Buscar</button>
+                        </div>
                     </div>
                 </div>
 
-                <div class="filtro-campo-docs" style="flex: 1; min-width: 240px;">
-                    <label for="pesquisa-paciente">🌍 Buscar em TODO o Histórico (Qualquer Data):</label>
-                    <div class="filtro-linha-input">
-                        <input type="text" id="pesquisa-paciente" placeholder="Digite Nome ou CPF e aperte Enter..." class="input-doc-moderno" style="flex: 1;">
-                        <button onclick="executarBusca('texto')" class="btn-doc-acao" style="background: linear-gradient(135deg, var(--warning) 0%, #b45309 100%); color: #0f172a;">🔎 Buscar</button>
-                    </div>
+                <div id="msg-carregando" style="text-align: center; padding: 20px; font-weight: bold; color: var(--accent); display: none;">⏳ A consultar banco de dados...</div>
+
+                <div class="table-responsive">
+                    <table class="tabela-liberacao">
+                        <thead><tr><th>Data/Empresa</th><th>Colaborador</th><th>CPF</th><th>Função</th><th style="text-align: center;">Ação</th></tr></thead>
+                        <tbody id="lista-pacientes"></tbody>
+                    </table>
+                </div>
+                <div id="msg-vazio" class="estado-vazio-docs">
+                    <strong>Nenhum paciente encontrado.</strong>
                 </div>
             </div>
 
-            <div id="msg-carregando" style="text-align: center; padding: 20px; font-weight: bold; color: var(--accent); display: none;">⏳ A consultar banco de dados...</div>
-
-            <div class="table-responsive">
-                <table class="tabela-liberacao">
-                    <thead><tr><th>Data/Empresa</th><th>Colaborador</th><th>CPF</th><th>Função</th><th style="text-align: center;">Ação</th></tr></thead>
-                    <tbody id="lista-pacientes"></tbody>
-                </table>
-            </div>
-            <div id="msg-vazio" class="estado-vazio-docs">
-                <strong>Nenhum paciente encontrado.</strong>
+            <!-- ABA 2: PAINEL VERIFICADOR DE INFORMAÇÕES CRÍTICAS -->
+            <div id="aba-doc-verificador" class="aba-doc-conteudo">
+                <h2 class="titulo-secao-docs" style="color: #d97706;">🛡️ Painel Verificador — Informações Críticas do ASO</h2>
+                <div id="container-verificador-aba">
+                    <div class="estado-vazio-docs" style="display: block;">
+                        <strong>Nenhum documento em verificação no momento.</strong><br>
+                        <span style="font-size: 13px;">Selecione um colaborador na aba <strong>Buscar Colaborador</strong>, revise o modal e clique em <strong>Salvar e Imprimir Documentos</strong>.</span>
+                    </div>
+                </div>
             </div>
         </div>
     </main>
@@ -378,15 +490,33 @@
     <div id="modal-docs" class="modal-overlay no-print" style="display:none;">
         <div class="modal-box">
             <h3>📝 Completar Dados do ASO</h3>
-            <p style="font-size: 13px; color: var(--text-muted); margin-top: -12px; margin-bottom: 16px;">Dados consultados diretamente da base de dados. Altere o que precisar.</p>
+            <p style="font-size: 13px; color: var(--text-muted); margin-top: -12px; margin-bottom: 16px;">Dados consultados diretamente da base de dados. Altere o que precisar antes de abrir o Painel Verificador.</p>
             
             <div class="secao-modal">
                 <div class="secao-titulo">1. Dados da Empresa e Paciente</div>
                 <div class="grid-docs">
                     <label for="in-empresa">Razão Social da Empresa: <input type="text" id="in-empresa" list="lista-empresas-sugestoes" placeholder="Razão Social da Empresa"></label>
                     <label for="in-cnpj">CNPJ da Empresa: <input type="text" id="in-cnpj" placeholder="00.000.000/0000-00"></label>
+
+                    <label for="in-nome" style="grid-column: span 2;">Nome do Colaborador: <input type="text" id="in-nome" placeholder="Nome completo do colaborador"></label>
+
+                    <div style="display: flex; gap: 15px; grid-column: span 2; flex-wrap: wrap;">
+                        <label for="in-cpf" style="flex: 1; min-width: 150px;">CPF: <input type="text" id="in-cpf" placeholder="000.000.000-00"></label>
+                        <label for="in-rg" style="flex: 1; min-width: 140px;">RG: <input type="text" id="in-rg" placeholder="RG"></label>
+                        <label for="in-dn" style="flex: 1; min-width: 150px;">Data de Nascimento: <input type="date" id="in-dn"></label>
+                    </div>
                     
-                    <label for="in-funcao" style="grid-column: span 2;">Função do Colaborador: <input type="text" id="in-funcao" placeholder="Ex: MOTORISTA"></label>
+                    <label for="in-funcao">Função do Colaborador: <input type="text" id="in-funcao" placeholder="Ex: MOTORISTA"></label>
+                    <label for="in-tipo-exame">Tipo de Exame:
+                        <input type="text" id="in-tipo-exame" list="lista-tipos-exame" placeholder="Ex: Periódico">
+                        <datalist id="lista-tipos-exame">
+                            <option value="Admissional">
+                            <option value="Periódico">
+                            <option value="Demissional">
+                            <option value="Retorno ao Trabalho">
+                            <option value="Mudança de Riscos Ocupacionais">
+                        </datalist>
+                    </label>
                     
                     <label for="in-setor">Setor de Trabalho: <input type="text" id="in-setor" placeholder="Ex: Manutenção"></label>
                     <label for="in-data-aso">Data de Realização do ASO: <input type="date" id="in-data-aso"></label>
@@ -405,7 +535,13 @@
             </div>
 
             <div class="secao-modal">
-                <div class="secao-titulo">2. Mapeamento de Riscos (PGR)</div>
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+                    <div class="secao-titulo" style="margin-bottom: 0;">2. Mapeamento de Riscos (PGR)</div>
+                    <label for="chk-salvar-funcao-base" style="display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--accent); cursor: pointer;">
+                        <input type="checkbox" id="chk-salvar-funcao-base" checked style="width: 16px; height: 16px; cursor: pointer;">
+                        <span>Salvar/atualizar riscos no Cadastro Base de Funções</span>
+                    </label>
+                </div>
                 <div class="grid-docs" style="grid-template-columns: 1fr;">
                     <label for="in-r-fisico">Risco Físico: <input type="text" id="in-r-fisico" value="Ausência de fatores de risco"></label>
                     <label for="in-r-quimico">Risco Químico: <input type="text" id="in-r-quimico" value="Ausência de fatores de risco"></label>
@@ -435,17 +571,19 @@
             </div>
 
             <div class="secao-modal">
-                <div class="secao-titulo">4. Validação de Exames, Exames Extras e Datas (e-Social)</div>
-                <p style="font-size: 12px; color: var(--text-muted); margin-top: -6px; margin-bottom: 12px;">Você pode ajustar a data de realização individual, o código e-Social ou incluir exames extras (salvos no cadastro do atendimento).</p>
+                <div class="secao-titulo">4. Validação de Exames, Transcrições, Exames Extras e Datas (e-Social)</div>
+                <p style="font-size: 12px; color: var(--text-muted); margin-top: -6px; margin-bottom: 12px;">
+                    Ajuste datas individuais, códigos e-Social, inclua exames extras ou <strong>insira como transcrição</strong> exames anteriores ainda válidos para constarem no ASO.
+                </p>
                 
-                <div style="display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;">
-                    <input type="text" id="in-novo-exame-extra" placeholder="Digite o nome do exame extra para incluir no ASO..." style="flex: 1; min-width: 220px; padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text-strong); font-size: 13px; font-family: inherit;">
-                    <button type="button" id="btn-add-exame-extra-modal" class="btn-doc-acao" style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong, #003366) 100%); color: #ffffff; font-size: 13px;">+ Incluir Exame Extra</button>
+                <div style="display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center;">
+                    <input type="text" id="in-novo-exame-extra" list="lista-exames-esocial-sugestoes" placeholder="Digite o nome do exame (extra ou transcrição)..." style="flex: 2; min-width: 210px; padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text-strong); font-size: 13px; font-family: inherit;">
+                    <input type="date" id="in-data-novo-exame" title="Data de realização do exame (para transcrição, informe a data do exame válido)" style="flex: 1; min-width: 140px; padding: 9px 10px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text-strong); font-size: 13px; font-family: inherit;">
+                    <button type="button" id="btn-add-exame-extra-modal" class="btn-doc-acao" style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong, #003366) 100%); color: #ffffff; font-size: 12.5px;">+ Incluir Exame Extra</button>
+                    <button type="button" id="btn-add-exame-transcricao-modal" class="btn-doc-acao" style="background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%); color: #ffffff; font-size: 12.5px;" title="Reaproveitar exame válido já realizado anteriormente">📋 Inserir como Transcrição</button>
                 </div>
 
-                <div id="container-esocial-modal" style="display: flex; flex-direction: column; gap: 8px;">
-                    <!-- Linhas geradas dinamicamente aqui via JavaScript -->
-                </div>
+                <div id="container-esocial-modal" style="display: flex; flex-direction: column; gap: 8px;"></div>
             </div>
 
             <div class="secao-modal">
@@ -459,14 +597,14 @@
             </div>
 
             <div style="margin-top:22px; display:flex; justify-content:flex-end; gap:10px; flex-wrap: wrap;">
-                <button onclick="fecharModalDocs()" style="padding:10px 16px; border-radius:10px; border:1px solid var(--border-strong); background:var(--surface-muted); color: var(--text-strong); cursor:pointer; font-weight:600; font-family:inherit;">Cancelar</button>
-                <button id="btn-confirmar-impressao" class="btn-doc-acao" style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong, #003366) 100%); color: #ffffff; padding:10px 22px; font-size: 14px;">🖨️ Salvar e Imprimir Documentos</button>
+                <button type="button" onclick="fecharModalDocs()" style="padding:10px 16px; border-radius:10px; border:1px solid var(--border-strong); background:var(--surface-muted); color: var(--text-strong); cursor:pointer; font-weight:600; font-family:inherit;">Cancelar</button>
+                <button type="button" id="btn-confirmar-impressao" class="btn-doc-acao" style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong, #003366) 100%); color: #ffffff; padding:10px 22px; font-size: 14px;">🖨️ Salvar e Imprimir Documentos</button>
             </div>
         </div>
     </div>
 
     <!-- ÁREA DE IMPRESSÃO (Páginas A4) -->
-    <div class="area-documentos">
+    <div class="area-documentos" id="area-documentos-principal">
         
         <!-- PÁGINA 1: ASO (1ª VIA) -->
         <div class="pagina-a4" id="doc-aso-via1">
@@ -646,7 +784,6 @@
                 <tr><td>Doença da Pele</td><td></td><td></td><td>Foi submetido a alguma cirurgia? Qual?</td><td></td><td></td></tr>
                 <tr><td>Covid-19</td><td></td><td></td><td>Toma algum medicamento? Qual?</td><td></td><td></td></tr>
                 
-                <!-- SEPARADOR INTERNO: 3 – ANTECEDENTES FAMILIARES (APENAS SIM / NÃO) -->
                 <tr>
                     <td colspan="6" class="titulo-secao" style="text-align: left; padding: 3px 6px;">
                         3 – ANTECEDENTES FAMILIARES – Seus familiares diretos (pai, mãe, irmãos e avós), mesmo os já falecidos, têm ou tiveram alguma das doenças abaixo?
@@ -660,46 +797,23 @@
                     <th>Sim</th>
                     <th>Não</th>
                 </tr>
-                <tr>
-                    <td>Diabetes</td>
-                    <td></td>
-                    <td></td>
-                    <td>Pressão Alta</td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <td>Doenças do Coração</td>
-                    <td></td>
-                    <td></td>
-                    <td>Câncer</td>
-                    <td></td>
-                    <td></td>
-                </tr>
+                <tr><td>Diabetes</td><td></td><td></td><td>Pressão Alta</td><td></td><td></td></tr>
+                <tr><td>Doenças do Coração</td><td></td><td></td><td>Câncer</td><td></td><td></td></tr>
 
-                <!-- SEPARADOR INTERNO: 4 – ANTECEDENTES OCUPACIONAIS -->
                 <tr>
                     <td colspan="4" class="titulo-secao" style="text-align: left; padding: 3px 6px;">
                         4 – ANTECEDENTES OCUPACIONAIS (marque Sim ou Não)
-                        <th style="text-align: center;">Sim</th>
-                        <th style="text-align: center;">Não</th>
                     </td>
+                    <th style="text-align: center;">Sim</th>
+                    <th style="text-align: center;">Não</th>
                 </tr>
-                <tr>
-                    <td colspan="4">Já sofreu algum acidente de trabalho?</td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <td colspan="4">Já sofreu de doença do trabalho ou profissional?</td>
-                    <td></td>
-                    <td></td>
-                </tr>
+                <tr><td colspan="4">Já sofreu algum acidente de trabalho?</td><td></td><td></td></tr>
+                <tr><td colspan="4">Já sofreu de doença do trabalho ou profissional?</td><td></td><td></td></tr>
             </table>
             <table class="tabela-word" style="font-size: 11pt; margin-top: 8px;" height="150px">
                 <tr><td style="height: 36px; vertical-align: top;"><p style="margin: 0;">Observação:</p></td></tr>
             </table>
-            <p style="text-align: justify; font-size: 11pt; margin-top: 14px;" margin-bottom="14px">Declaro que as informações por mim prestadas são verdadeiras e completas.</p>
+            <p style="text-align: justify; font-size: 11pt; margin-top: 14px; margin-bottom: 14px;">Declaro que as informações por mim prestadas são verdadeiras e completas.</p>
             <table class="tabela-sem-borda" style="width: 100%; margin-top: 38px; font-size: 11pt;">
                 <tr><td style="width: 40%;">Data ______ / ______ / ______</td><td style="width: 60%;"><div class="linha-ass">Assinatura do funcionário</div></td></tr>
             </table>
@@ -736,7 +850,6 @@
                 <tr><td>Gosta de sair com a família ou amigos?</td><td><span class="cb-padrao"></span> Sim &nbsp;&nbsp; <span class="cb-padrao"></span> Não</td></tr>
             </table>
 
-            <!-- ANAMNESE PSICOSSOCIAL EM 2 AGRUPAMENTOS POR LINHA (SIM / NÃO) -->
             <table class="tabela-word tabela-psico-compacta" style="margin-bottom: 4px;">
                 <tr><td colspan="6" class="titulo-secao" style="background-color: #f0f0f0 !important; padding: 1px !important;">Anamnese Psicossocial</td></tr>
                 <tr>
@@ -759,16 +872,13 @@
                 <tr><td>Chorado mais que o costume?</td><td></td><td></td><td>Cansaço com facilidade?</td><td></td><td></td></tr>
             </table>
 
-            <table class="tabela-sem-borda" style="width: 100%; margin-top: 12px; margin-bottom: 6px; font-size: 9pt;">
+            <table class="tabela-sem-borda" style="width: 100%; margin-top: 24px; margin-bottom: 6px; font-size: 9pt;">
                 <tr>
-                    <br>
-                    <br>
                     <td style="width: 55%;"><div class="linha-ass" style="width: 90%;">Assinatura Funcionário</div></td>
                     <td style="width: 45%; text-align: right; vertical-align: bottom;">Data: ______ / ______ / ______</td>
                 </tr>
             </table>
 
-            <!-- BLOCO 5: MÉDICO(A) RESPONDE NA MESMA FOLHA 4 -->
             <div class="secao-medica">
                 <div class="header-bg" style="font-size: 9.5pt; padding: 2px; margin-bottom: 4px; border: 1px solid black;">
                     5 – MÉDICO(A) RESPONDE ⇣
@@ -785,10 +895,8 @@
                     <div class="parecer-box"><span class="cb-medico" style="float: left;"></span><div style="margin-left: 18px;">Existe a necessidade de encaminhamento do paciente para avaliação psicológica / psiquiátrica para a definição de sua aptidão para trabalhos em espaço confinado e em altura. (&gt;7 afirmativos no psicossocial)</div></div>
                     <div class="parecer-box"><span class="cb-medico" style="float: left;"></span><div style="margin-left: 18px;">Não existem objeções no momento que exijam algum encaminhamento para avaliação especializada, não havendo contra indicação para trabalhos em espaço confinado e em altura.</div></div>
                 </div>
-                <table class="tabela-sem-borda" style="width: 100%; margin-top: 16px;">
+                <table class="tabela-sem-borda" style="width: 100%; margin-top: 24px;">
                     <tr>
-                        <br>
-                        <br>
                         <td style="width: 60%;"><div class="linha-ass" style="width: 90%;">Carimbo e assinatura do médico responsável pelo atendimento</div></td>
                         <td style="width: 40%; vertical-align: bottom; text-align: right;">Data: ______ / ______ / ______</td>
                     </tr>
@@ -801,12 +909,27 @@
     <script src="js/supabase.js"></script>
 
     <script>
+        const RISCO_PADRAO_SISTEMA = 'Ausência de fatores de risco';
+
+        const normalizarTexto = (texto) => {
+            if (!texto) return '';
+            return String(texto).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        };
+
+        const escaparHtml = (str) => {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        };
+
         function adicionarLinhaNrModal(nome = "", status = "aplica") {
             const container = document.getElementById('container-nrs-modal');
             const novaLinha = document.createElement('div');
             novaLinha.className = 'nr-linha-modal';
             novaLinha.innerHTML = `
-                <input type="text" class="modal-nr-nome" placeholder="Ex: NR10 - Eletricidade" style="flex: 2;" value="${nome}">
+                <input type="text" class="modal-nr-nome" placeholder="Ex: NR10 - Eletricidade" style="flex: 2;" value="${escaparHtml(nome)}">
                 <select class="modal-nr-status" style="flex: 1;">
                     <option value="" ${status === '' ? 'selected' : ''}>Não se aplica</option>
                     <option value="aplica" ${status === 'aplica' ? 'selected' : ''}>Se aplica (Sem marcar)</option>
@@ -818,13 +941,18 @@
             container.appendChild(novaLinha);
         }
 
-        const normalizarTexto = (texto) => {
-            if (!texto) return '';
-            return String(texto).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-        };
+        function ativarAbaDocumento(nomeAba) {
+            document.querySelectorAll('#abas-setor-docs .aba-doc-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.aba === nomeAba);
+            });
+            document.querySelectorAll('.aba-doc-conteudo').forEach(div => {
+                div.classList.remove('active');
+            });
+            const alvo = document.getElementById(`aba-doc-${nomeAba}`);
+            if (alvo) alvo.classList.add('active');
+        }
 
-        // Busca estrita: só aplica riscos e NRs se a função pertencer exatamente à empresa vinculada
-        function aplicarDadosFuncaoPorEmpresa(nomeFuncao, empresaId) {
+        function aplicarDadosFuncaoPorEmpresa(nomeFuncao, empresaId, sobrescreverSeVazio = true) {
             const nomeFuncaoBusca = normalizarTexto(nomeFuncao);
             const funcMatch = (window.dbFuncoes && empresaId && nomeFuncaoBusca)
                 ? window.dbFuncoes.find(f =>
@@ -833,31 +961,86 @@
                 )
                 : null;
 
-            document.getElementById('container-nrs-modal').innerHTML = '';
-
             if (funcMatch) {
-                document.getElementById('in-r-fisico').value = funcMatch.risco_fisico || 'Ausência de fatores de risco';
-                document.getElementById('in-r-quimico').value = funcMatch.risco_quimico || 'Ausência de fatores de risco';
-                document.getElementById('in-r-biologico').value = funcMatch.risco_biologico || 'Ausência de fatores de risco';
-                document.getElementById('in-r-ergonomico').value = funcMatch.risco_ergonomico || 'Ausência de fatores de risco';
-                document.getElementById('in-r-acidente').value = funcMatch.risco_acidente || 'Ausência de fatores de risco';
-                document.getElementById('in-r-psicossocial').value = funcMatch.risco_psicossocial || 'Ausência de fatores de risco';
+                document.getElementById('container-nrs-modal').innerHTML = '';
+                document.getElementById('in-r-fisico').value = funcMatch.risco_fisico || RISCO_PADRAO_SISTEMA;
+                document.getElementById('in-r-quimico').value = funcMatch.risco_quimico || RISCO_PADRAO_SISTEMA;
+                document.getElementById('in-r-biologico').value = funcMatch.risco_biologico || RISCO_PADRAO_SISTEMA;
+                document.getElementById('in-r-ergonomico').value = funcMatch.risco_ergonomico || RISCO_PADRAO_SISTEMA;
+                document.getElementById('in-r-acidente').value = funcMatch.risco_acidente || RISCO_PADRAO_SISTEMA;
+                document.getElementById('in-r-psicossocial').value = funcMatch.risco_psicossocial || RISCO_PADRAO_SISTEMA;
                 try {
                     let nrsArray = typeof funcMatch.nrs_aplicaveis === 'string' ? JSON.parse(funcMatch.nrs_aplicaveis) : funcMatch.nrs_aplicaveis;
-                    if (nrsArray && nrsArray.length > 0) nrsArray.forEach(nr => adicionarLinhaNrModal(nr.nome, nr.status || 'aplica'));
-                } catch(err) {}
-            } else {
-                document.getElementById('in-r-fisico').value = 'Ausência de fatores de risco';
-                document.getElementById('in-r-quimico').value = 'Ausência de fatores de risco';
-                document.getElementById('in-r-biologico').value = 'Ausência de fatores de risco';
-                document.getElementById('in-r-ergonomico').value = 'Ausência de fatores de risco';
-                document.getElementById('in-r-acidente').value = 'Ausência de fatores de risco';
-                document.getElementById('in-r-psicossocial').value = 'Ausência de fatores de risco';
+                    if (nrsArray && nrsArray.length > 0) {
+                        nrsArray.forEach(nr => adicionarLinhaNrModal(nr.nome, nr.status || 'aplica'));
+                    }
+                } catch (err) {}
+            } else if (sobrescreverSeVazio) {
+                document.getElementById('container-nrs-modal').innerHTML = '';
+                document.getElementById('in-r-fisico').value = RISCO_PADRAO_SISTEMA;
+                document.getElementById('in-r-quimico').value = RISCO_PADRAO_SISTEMA;
+                document.getElementById('in-r-biologico').value = RISCO_PADRAO_SISTEMA;
+                document.getElementById('in-r-ergonomico').value = RISCO_PADRAO_SISTEMA;
+                document.getElementById('in-r-acidente').value = RISCO_PADRAO_SISTEMA;
+                document.getElementById('in-r-psicossocial').value = RISCO_PADRAO_SISTEMA;
             }
         }
 
+        window.alternarTranscricaoLinha = function(btn) {
+            const linha = btn.closest('.esocial-linha');
+            if (!linha) return;
+
+            const novoEstado = linha.dataset.transcricao !== 'true';
+            linha.dataset.transcricao = novoEstado ? 'true' : 'false';
+
+            const badge = linha.querySelector('.badge-tipo-exame');
+            const inputData = linha.querySelector('.eso-data-print');
+
+            if (novoEstado) {
+                linha.style.border = '1px solid #0d9488';
+                btn.classList.add('ativo');
+                btn.textContent = '📋 Transcrição Ativa';
+                if (badge) {
+                    badge.textContent = 'TRANSCRIÇÃO';
+                    badge.style.display = 'inline-block';
+                    badge.style.background = 'rgba(13, 148, 136, 0.14)';
+                    badge.style.color = '#0f766e';
+                    badge.style.border = '1px solid #0d9488';
+                }
+                if (inputData) {
+                    inputData.style.borderColor = '#0d9488';
+                    inputData.title = 'Data original do exame válido transcrito';
+                    inputData.focus();
+                }
+            } else {
+                linha.style.border = '1px solid var(--border, var(--border-strong))';
+                btn.classList.remove('ativo');
+                btn.textContent = '📋 Transcrição';
+                const isExtra = linha.dataset.extra === 'true';
+                if (badge) {
+                    if (isExtra) {
+                        badge.textContent = 'EXTRA';
+                        badge.style.display = 'inline-block';
+                        badge.style.background = 'var(--accent-soft, rgba(59,130,246,0.12))';
+                        badge.style.color = 'var(--accent)';
+                        badge.style.border = '1px solid var(--accent)';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                }
+                if (inputData) {
+                    inputData.style.borderColor = 'var(--border-strong)';
+                    inputData.title = 'Data de realização deste exame';
+                }
+            }
+        };
+
         document.addEventListener('DOMContentLoaded', async () => {
             window.empresaIdAtualModal = null;
+
+            document.querySelectorAll('#abas-setor-docs .aba-doc-btn').forEach(btn => {
+                btn.addEventListener('click', () => ativarAbaDocumento(btn.dataset.aba));
+            });
 
             const btnTheme = document.getElementById('btn-theme-toggle');
             if (btnTheme) {
@@ -877,17 +1060,24 @@
             }
 
             try {
-                const { data: empData } = await supabase.from('empresas_base').select('nome_fantasia, razao_social');
-                if (empData) {
-                    let datalist = document.getElementById('lista-empresas-sugestoes');
-                    if (!datalist) {
-                        datalist = document.createElement('datalist');
-                        datalist.id = 'lista-empresas-sugestoes';
-                        document.body.appendChild(datalist);
-                    }
-                    datalist.innerHTML = empData.map(e => `<option value="${e.razao_social || e.nome_fantasia}">${e.nome_fantasia}</option>`).join('');
+                const [resEmpSug, resEsoSug] = await Promise.all([
+                    supabase.from('empresas_base').select('nome_fantasia, razao_social'),
+                    supabase.from('esocial_exames').select('exame_nome, codigo')
+                ]);
+
+                if (resEmpSug.data) {
+                    const datalist = document.getElementById('lista-empresas-sugestoes');
+                    datalist.innerHTML = resEmpSug.data.map(e => `<option value="${escaparHtml(e.razao_social || e.nome_fantasia)}">${escaparHtml(e.nome_fantasia)}</option>`).join('');
                 }
-            } catch (err) { console.error("Erro ao carregar datalist:", err); }
+
+                if (resEsoSug.data) {
+                    window.dbEsocial = resEsoSug.data;
+                    const datalistEso = document.getElementById('lista-exames-esocial-sugestoes');
+                    datalistEso.innerHTML = resEsoSug.data.map(e => `<option value="${escaparHtml(e.exame_nome)}">Cód. ${escaparHtml(e.codigo)}</option>`).join('');
+                }
+            } catch (err) {
+                console.error("Erro ao carregar datalists:", err);
+            }
 
             const tabela = document.getElementById('lista-pacientes');
             const inputData = document.getElementById('filtro-data');
@@ -905,6 +1095,15 @@
 
             function formatarDataParaInput(data) {
                 if (!data) return new Date().toISOString().split('T')[0];
+                if (data.includes('/')) {
+                    const partes = data.split('/');
+                    if (partes.length === 3) return `${partes[2]}-${partes[1]}-${partes[0]}`;
+                }
+                return data.split('T')[0];
+            }
+
+            function formatarDataNascimentoInput(data) {
+                if (!data) return '';
                 if (data.includes('/')) {
                     const partes = data.split('/');
                     if (partes.length === 3) return `${partes[2]}-${partes[1]}-${partes[0]}`;
@@ -945,58 +1144,93 @@
                 if (window.dbEsocial) {
                     window.dbEsocial.forEach(eso => {
                         const normalizedEso = normalizarTexto(eso.exame_nome);
-                        let isMatch = false;
-                        if (isPsico && normalizedEso.includes('psicossocial')) {
-                            isMatch = true;
-                        } else if (normalizedEso === normalizedBusca) {
-                            isMatch = true;
-                        }
+                        const isMatch = (isPsico && normalizedEso.includes('psicossocial')) || (normalizedEso === normalizedBusca);
                         selectOptions += `<option value="${eso.codigo}" ${isMatch ? 'selected' : ''}>${eso.exame_nome} (Cód: ${eso.codigo})</option>`;
                     });
                 }
                 return selectOptions;
             }
 
-            function criarHtmlLinhaExame(exameNome, selectOptions, dataISO, isExtra = false) {
-                const badgeExtra = isExtra ? `<span style="background: var(--accent-soft, rgba(59,130,246,0.12)); color: var(--accent); border: 1px solid var(--accent); font-size: 10px; font-weight: bold; padding: 2px 7px; border-radius: 999px; white-space: nowrap;">EXTRA</span>` : '';
-                const btnRemover = isExtra ? `<button type="button" onclick="this.closest('.esocial-linha').remove()" title="Remover exame extra" style="background: #dc2626; color: white; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-weight: bold;">✕</button>` : '';
+            function criarHtmlLinhaExame(exameNome, selectOptions, dataISO, opcoes = {}) {
+                const isExtra = Boolean(opcoes.isExtra);
+                const isTranscricao = Boolean(opcoes.isTranscricao);
+                const editavel = isExtra || isTranscricao;
+
+                let badgeStyle = 'display:none;';
+                let badgeText = '';
+                if (isTranscricao) {
+                    badgeText = 'TRANSCRIÇÃO';
+                    badgeStyle = 'display:inline-block; background: rgba(13, 148, 136, 0.14); color: #0f766e; border: 1px solid #0d9488;';
+                } else if (isExtra) {
+                    badgeText = 'EXTRA';
+                    badgeStyle = 'display:inline-block; background: var(--accent-soft, rgba(59,130,246,0.12)); color: var(--accent); border: 1px solid var(--accent);';
+                }
+
+                const badgeHtml = `<span class="badge-tipo-exame" style="${badgeStyle} font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap;">${badgeText}</span>`;
+                const btnTransc = `<button type="button" onclick="alternarTranscricaoLinha(this)" class="btn-toggle-transc ${isTranscricao ? 'ativo' : ''}" title="Marcar ou desmarcar como transcrição de exame anterior válido">${isTranscricao ? '📋 Transcrição Ativa' : '📋 Transcrição'}</button>`;
+                const btnRemover = editavel
+                    ? `<button type="button" onclick="this.closest('.esocial-linha').remove()" title="Remover exame" style="background: #dc2626; color: white; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-weight: bold;">✕</button>`
+                    : '';
+
+                const bordaLinha = isTranscricao ? '1px solid #0d9488' : '1px solid var(--border, var(--border-strong))';
 
                 return `
-                    <div class="esocial-linha" data-extra="${isExtra}" style="display: flex; gap: 8px; align-items: center; background: var(--surface); padding: 9px 10px; border: 1px solid var(--border, var(--border-strong)); border-radius: 8px; flex-wrap: wrap;">
-                        ${badgeExtra}
-                        <input type="text" class="eso-nome-print" value="${exameNome}" style="flex: 2; min-width: 150px; padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: 8px; background: ${isExtra ? 'var(--surface)' : 'var(--surface-muted)'}; color: var(--text-strong); font-family: inherit;" ${isExtra ? '' : 'readonly'}>
-                        <input type="date" class="eso-data-print" value="${dataISO}" title="Data de realização deste exame" style="flex: 1; min-width: 130px; padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text-strong); font-family: inherit;">
-                        <select class="eso-codigo-print" style="flex: 2; min-width: 180px; padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text-strong); font-family: inherit;">
+                    <div class="esocial-linha" data-extra="${isExtra}" data-transcricao="${isTranscricao}" style="display: flex; gap: 8px; align-items: center; background: var(--surface); padding: 9px 10px; border: ${bordaLinha}; border-radius: 8px; flex-wrap: wrap;">
+                        ${badgeHtml}
+                        <input type="text" class="eso-nome-print" value="${escaparHtml(exameNome)}" style="flex: 2; min-width: 150px; padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: 8px; background: ${editavel ? 'var(--surface)' : 'var(--surface-muted)'}; color: var(--text-strong); font-family: inherit;" ${editavel ? '' : 'readonly'}>
+                        <input type="date" class="eso-data-print" value="${dataISO}" title="${isTranscricao ? 'Data original do exame válido transcrito' : 'Data de realização deste exame'}" style="flex: 1; min-width: 130px; padding: 7px 10px; border: 1px solid ${isTranscricao ? '#0d9488' : 'var(--border-strong)'}; border-radius: 8px; background: var(--surface); color: var(--text-strong); font-family: inherit;">
+                        <select class="eso-codigo-print" style="flex: 2; min-width: 175px; padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text-strong); font-family: inherit;">
                             ${selectOptions}
                         </select>
+                        ${btnTransc}
                         ${btnRemover}
                     </div>
                 `;
             }
 
-            // Adicionar exame extra individualmente no modal
-            function incluirExameExtraNoModal() {
-                const inputExtra = document.getElementById('in-novo-exame-extra');
-                const nomeBruto = inputExtra.value.trim();
-                if (!nomeBruto) return;
+            function incluirExameNoModal(modo = 'extra') {
+                const inputNome = document.getElementById('in-novo-exame-extra');
+                const inputDataEx = document.getElementById('in-data-novo-exame');
+                const nomeBruto = inputNome.value.trim();
+                if (!nomeBruto) {
+                    inputNome.focus();
+                    return;
+                }
 
                 const containerEso = document.getElementById('container-esocial-modal');
                 const pVazio = containerEso.querySelector('p');
                 if (pVazio) pVazio.remove();
 
-                const dataBaseISO = document.getElementById('in-data-aso').value || new Date().toISOString().split('T')[0];
+                const dataBaseISO = inputDataEx.value || document.getElementById('in-data-aso').value || new Date().toISOString().split('T')[0];
                 const opcoes = gerarOpcoesEsocial(nomeBruto);
-                containerEso.insertAdjacentHTML('beforeend', criarHtmlLinhaExame(nomeBruto, opcoes, dataBaseISO, true));
+                const isTranscricao = modo === 'transcricao';
 
-                inputExtra.value = '';
-                inputExtra.focus();
+                containerEso.insertAdjacentHTML(
+                    'beforeend',
+                    criarHtmlLinhaExame(nomeBruto, opcoes, dataBaseISO, {
+                        isExtra: !isTranscricao,
+                        isTranscricao
+                    })
+                );
+
+                inputNome.value = '';
+                inputDataEx.value = document.getElementById('in-data-aso').value || new Date().toISOString().split('T')[0];
+
+                if (isTranscricao) {
+                    const linhas = containerEso.querySelectorAll('.esocial-linha');
+                    const ultimaDataInput = linhas[linhas.length - 1]?.querySelector('.eso-data-print');
+                    if (ultimaDataInput) ultimaDataInput.focus();
+                } else {
+                    inputNome.focus();
+                }
             }
 
-            document.getElementById('btn-add-exame-extra-modal').addEventListener('click', incluirExameExtraNoModal);
+            document.getElementById('btn-add-exame-extra-modal').addEventListener('click', () => incluirExameNoModal('extra'));
+            document.getElementById('btn-add-exame-transcricao-modal').addEventListener('click', () => incluirExameNoModal('transcricao'));
             document.getElementById('in-novo-exame-extra').addEventListener('keypress', function(e) {
                 if (e.key === 'Enter') {
                     e.preventDefault();
-                    incluirExameExtraNoModal();
+                    incluirExameNoModal('extra');
                 }
             });
 
@@ -1014,7 +1248,11 @@
                         query = query.eq('data_exame', inputData.value);
                     } else if (tipo === 'texto') {
                         const termo = inputPesq.value.trim();
-                        if (!termo) { alert("Digite um nome ou CPF."); document.getElementById('msg-carregando').style.display = "none"; return; }
+                        if (!termo) {
+                            alert("Digite um nome ou CPF.");
+                            document.getElementById('msg-carregando').style.display = "none";
+                            return;
+                        }
                         query = query.or(`nome.ilike.%${termo}%,cpf.ilike.%${termo}%`).limit(1000);
                     } 
 
@@ -1029,58 +1267,59 @@
                         document.getElementById('msg-vazio').style.display = "block";
                     }
                 } catch (err) {
-                    console.error("Erro:", err);
+                    console.error("Erro na busca:", err);
                     document.getElementById('msg-carregando').style.display = "none";
                 }
             };
 
-            inputPesq.addEventListener('keypress', function(e) { if (e.key === 'Enter') executarBusca('texto'); });
+            inputPesq.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') window.executarBusca('texto');
+            });
 
             function renderizarTabela(pacientes) {
                 tabela.innerHTML = "";
                 pacientes.forEach((pac) => {
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
-                        <td><div style="font-size: 11px; font-weight:700; color:var(--accent); margin-bottom:4px;">📅 ${formatarDataBR(pac.data_exame)}</div><span style="font-size: 13px;">${pac.empresa}</span></td>
-                        <td><strong>${pac.nome}</strong></td>
-                        <td>${pac.cpf || '-'}</td>
-                        <td>${pac.funcao || '-'}</td>
-                        <td style="text-align: center;"><button class="btn-gerar-docs" data-id="${pac.id}">📄 Gerar Documentos</button></td>
+                        <td><div style="font-size: 11px; font-weight:700; color:var(--accent); margin-bottom:4px;">📅 ${formatarDataBR(pac.data_exame)}</div><span style="font-size: 13px;">${escaparHtml(pac.empresa)}</span></td>
+                        <td><strong>${escaparHtml(pac.nome)}</strong></td>
+                        <td>${escaparHtml(pac.cpf || '-')}</td>
+                        <td>${escaparHtml(pac.funcao || '-')}</td>
+                        <td style="text-align: center;"><button type="button" class="btn-gerar-docs" data-id="${pac.id}">📄 Gerar Documentos</button></td>
                     `;
                     tabela.appendChild(tr);
                 });
             }
 
-            executarBusca('data'); 
+            window.executarBusca('data'); 
 
             document.getElementById('in-funcao').addEventListener('input', (e) => {
-                aplicarDadosFuncaoPorEmpresa(e.target.value, window.empresaIdAtualModal);
+                aplicarDadosFuncaoPorEmpresa(e.target.value, window.empresaIdAtualModal, false);
             });
 
-            document.getElementById('chk-imprimir-psico').addEventListener('change', function(e) {
+            document.getElementById('chk-imprimir-psico').addEventListener('change', function() {
                 const containerEso = document.getElementById('container-esocial-modal');
                 const dataBaseISO = document.getElementById('in-data-aso').value || new Date().toISOString().split('T')[0];
                 
                 if (this.checked) {
                     let exists = false;
                     containerEso.querySelectorAll('.eso-nome-print').forEach(inp => {
-                        if(normalizarTexto(inp.value).includes('psicossocial')) exists = true;
+                        if (normalizarTexto(inp.value).includes('psicossocial')) exists = true;
                     });
-                    if(!exists) {
+                    if (!exists) {
                         const nomeExame = "Avaliação Psicossocial";
                         const selectOptions = gerarOpcoesEsocial(nomeExame);
                         const p = containerEso.querySelector('p');
-                        if(p) p.remove();
-                        
-                        containerEso.insertAdjacentHTML('beforeend', criarHtmlLinhaExame(nomeExame, selectOptions, dataBaseISO, false));
+                        if (p) p.remove();
+                        containerEso.insertAdjacentHTML('beforeend', criarHtmlLinhaExame(nomeExame, selectOptions, dataBaseISO, { isExtra: false, isTranscricao: false }));
                     }
                 } else {
                     containerEso.querySelectorAll('.eso-nome-print').forEach(inp => {
-                        if(normalizarTexto(inp.value).includes('psicossocial')) {
+                        if (normalizarTexto(inp.value).includes('psicossocial')) {
                             inp.closest('.esocial-linha').remove();
                         }
                     });
-                    if(containerEso.children.length === 0) {
+                    if (containerEso.children.length === 0) {
                         containerEso.innerHTML = '<p style="font-size:13px; color:var(--text-muted);">Nenhum exame adicional registado no check-in.</p>';
                     }
                 }
@@ -1091,7 +1330,7 @@
                 window.empresaIdAtualModal = null;
 
                 if (!nomeSelecionado) {
-                    aplicarDadosFuncaoPorEmpresa(document.getElementById('in-funcao').value, null);
+                    aplicarDadosFuncaoPorEmpresa(document.getElementById('in-funcao').value, null, false);
                     return;
                 }
 
@@ -1113,121 +1352,375 @@
                     console.error("Erro ao buscar detalhes da empresa", err);
                 }
 
-                aplicarDadosFuncaoPorEmpresa(document.getElementById('in-funcao').value, window.empresaIdAtualModal);
+                aplicarDadosFuncaoPorEmpresa(document.getElementById('in-funcao').value, window.empresaIdAtualModal, false);
             });
 
             tabela.addEventListener('click', async (e) => {
                 const btn = e.target.closest('.btn-gerar-docs');
-                if (btn) {
-                    const id = btn.dataset.id;
-                    pacienteSelecionadoParaImpressao = databasePacientes.find(p => String(p.id) === String(id));
+                if (!btn) return;
+
+                const id = btn.dataset.id;
+                pacienteSelecionadoParaImpressao = databasePacientes.find(p => String(p.id) === String(id));
+                if (!pacienteSelecionadoParaImpressao) return;
+
+                const pac = pacienteSelecionadoParaImpressao;
+                const dataExameISO = formatarDataParaInput(pac.data_exame);
+                document.getElementById('msg-carregando').style.display = "block";
+                window.empresaIdAtualModal = null;
+                
+                try {
+                    const [resEmp, resFunc, resEso] = await Promise.all([
+                        supabase.from('empresas_base').select('*'),
+                        supabase.from('funcoes_base').select('*'),
+                        supabase.from('esocial_exames').select('*')
+                    ]);
                     
-                    if (pacienteSelecionadoParaImpressao) {
-                        const pac = pacienteSelecionadoParaImpressao;
-                        const dataExameISO = formatarDataParaInput(pac.data_exame);
-                        document.getElementById('msg-carregando').style.display = "block";
-                        window.empresaIdAtualModal = null;
-                        
-                        try {
-                            const [resEmp, resFunc, resEso] = await Promise.all([
-                                supabase.from('empresas_base').select('*'),
-                                supabase.from('funcoes_base').select('*'),
-                                supabase.from('esocial_exames').select('*')
-                            ]);
-                            
-                            const empresasDB = resEmp.data || [];
-                            const funcoesDB = resFunc.data || [];
-                            const esocialDB = resEso.data || [];
-                            
-                            window.dbFuncoes = funcoesDB;
-                            window.dbEsocial = esocialDB;
-                            
-                            const nomeEmpresaBusca = normalizarTexto(pac.empresa);
-                            const empMatch = empresasDB.find(e => normalizarTexto(e.nome_fantasia) === nomeEmpresaBusca || normalizarTexto(e.razao_social) === nomeEmpresaBusca);
-                            
-                            if (empMatch) {
-                                window.empresaIdAtualModal = empMatch.id;
-                                document.getElementById('in-empresa').value = empMatch.razao_social || empMatch.nome_fantasia;
-                                document.getElementById('in-cnpj').value = empMatch.cnpj || '';
-                                if (empMatch.medico_coordenador) document.getElementById('in-medico-pcmso').value = empMatch.medico_coordenador;
-                            } else {
-                                document.getElementById('in-empresa').value = pac.empresa || '';
-                                document.getElementById('in-cnpj').value = '';
-                            }
-
-                            document.getElementById('in-funcao').value = pac.funcao || '';
-                            document.getElementById('in-data-aso').value = dataExameISO;
-                            document.getElementById('in-conclusao').value = 'apto';
-                            document.getElementById('in-novo-exame-extra').value = '';
-
-                            // Carrega riscos e NRs estritamente da empresa identificada
-                            aplicarDadosFuncaoPorEmpresa(pac.funcao, window.empresaIdAtualModal);
-
-                            // Sincroniza o checkbox de Avaliação Psicossocial com o que foi solicitado na recepção
-                            const temPsicossocialSolicitado = Boolean(pac.avaliacao_psicossocial);
-                            const chkPsico = document.getElementById('chk-imprimir-psico');
-                            chkPsico.checked = temPsicossocialSolicitado;
-
-                            let examesStr = [pac.exames_clinicos, pac.exames_raiox, pac.exames_lab].filter(ex => ex && ex !== 'Nenhum' && ex.trim() !== '').join(',');
-                            let arrayExames = examesStr ? examesStr.split(',').map(ex => ex.trim()).filter(ex => ex !== '') : [];
-                            if(pac.audiometria) arrayExames.push("Audiometria");
-                            if(pac.consulta_clinica) arrayExames.push("Av. Clínica Ocupacional ");
-                            
-                            arrayExames = arrayExames.filter(ex => !normalizarTexto(ex).includes('psicossocial'));
-
-                            if(chkPsico.checked) {
-                                arrayExames.push("Avaliação Psicossocial");
-                            }
-
-                            arrayExames = arrayExames.map(exame => {
-                                let nome = exame.trim();
-                                let nomeLower = nome.toLowerCase();
-                                if (nomeLower === 'consulta médica' || nomeLower === 'consulta medica') return 'Av. Clínica Ocupacional';
-                                if (nomeLower.includes('raio') || nomeLower.includes('rx')) return nome;
-                                if (nome.length > 0) return nome.charAt(0).toUpperCase() + nome.slice(1).toLowerCase();
-                                return '';
-                            }).filter(ex => ex !== '');
-
-                            // Lê os exames extras já salvos no banco (separados por vírgula)
-                            let arrayExtras = (pac.exames_extras && pac.exames_extras !== 'Nenhum' && pac.exames_extras.trim() !== '')
-                                ? pac.exames_extras.split(',').map(ex => ex.trim()).filter(ex => ex !== '')
-                                : [];
-
-                            const containerEso = document.getElementById('container-esocial-modal');
-                            containerEso.innerHTML = '';
-
-                            if(arrayExames.length === 0 && arrayExtras.length === 0) {
-                                containerEso.innerHTML = '<p style="font-size:13px; color:var(--text-muted);">Nenhum exame adicional registado no check-in.</p>';
-                            } else {
-                                arrayExames.forEach((exameNome) => {
-                                    containerEso.innerHTML += criarHtmlLinhaExame(exameNome, gerarOpcoesEsocial(exameNome), dataExameISO, false);
-                                });
-                                arrayExtras.forEach((exameExtraNome) => {
-                                    containerEso.innerHTML += criarHtmlLinhaExame(exameExtraNome, gerarOpcoesEsocial(exameExtraNome), dataExameISO, true);
-                                });
-                            }
-
-                        } catch (error) {
-                            console.error("Falha na consulta direta:", error);
-                        } finally {
-                            document.getElementById('msg-carregando').style.display = "none";
-                            document.getElementById('modal-docs').style.display = 'flex';
-                        }
+                    const empresasDB = resEmp.data || [];
+                    const funcoesDB = resFunc.data || [];
+                    const esocialDB = resEso.data || [];
+                    
+                    window.dbEmpresas = empresasDB;
+                    window.dbFuncoes = funcoesDB;
+                    window.dbEsocial = esocialDB;
+                    
+                    const nomeEmpresaBusca = normalizarTexto(pac.empresa);
+                    const empMatch = empresasDB.find(emp => normalizarTexto(emp.nome_fantasia) === nomeEmpresaBusca || normalizarTexto(emp.razao_social) === nomeEmpresaBusca);
+                    
+                    if (empMatch) {
+                        window.empresaIdAtualModal = empMatch.id;
+                        document.getElementById('in-empresa').value = empMatch.razao_social || empMatch.nome_fantasia;
+                        document.getElementById('in-cnpj').value = empMatch.cnpj || '';
+                        if (empMatch.medico_coordenador) document.getElementById('in-medico-pcmso').value = empMatch.medico_coordenador;
+                    } else {
+                        document.getElementById('in-empresa').value = pac.empresa || '';
+                        document.getElementById('in-cnpj').value = '';
                     }
+
+                    document.getElementById('in-nome').value = pac.nome || '';
+                    document.getElementById('in-cpf').value = pac.cpf || '';
+                    document.getElementById('in-rg').value = pac.rg || '';
+                    document.getElementById('in-dn').value = formatarDataNascimentoInput(pac.data_nascimento);
+
+                    let tipoInicial = (pac.tipo_exame || '').replace(/[\(\)]/g, '').trim();
+                    if (tipoInicial.length > 0) {
+                        tipoInicial = tipoInicial.charAt(0).toUpperCase() + tipoInicial.slice(1).toLowerCase();
+                    }
+                    document.getElementById('in-tipo-exame').value = tipoInicial;
+
+                    document.getElementById('in-funcao').value = pac.funcao || '';
+                    document.getElementById('in-data-aso').value = dataExameISO;
+                    document.getElementById('in-data-novo-exame').value = dataExameISO;
+                    document.getElementById('in-conclusao').value = 'apto';
+                    document.getElementById('in-novo-exame-extra').value = '';
+                    document.getElementById('chk-salvar-funcao-base').checked = true;
+
+                    aplicarDadosFuncaoPorEmpresa(pac.funcao, window.empresaIdAtualModal, true);
+
+                    const temPsicossocialSolicitado = Boolean(pac.avaliacao_psicossocial);
+                    const chkPsico = document.getElementById('chk-imprimir-psico');
+                    chkPsico.checked = temPsicossocialSolicitado;
+
+                    let examesStr = [pac.exames_clinicos, pac.exames_raiox, pac.exames_lab].filter(ex => ex && ex !== 'Nenhum' && ex.trim() !== '').join(',');
+                    let arrayExames = examesStr ? examesStr.split(',').map(ex => ex.trim()).filter(ex => ex !== '') : [];
+                    if (pac.audiometria) arrayExames.push("Audiometria");
+                    if (pac.consulta_clinica) arrayExames.push("Av. Clínica Ocupacional ");
+                    
+                    arrayExames = arrayExames.filter(ex => !normalizarTexto(ex).includes('psicossocial'));
+
+                    if (chkPsico.checked) {
+                        arrayExames.push("Avaliação Psicossocial");
+                    }
+
+                    arrayExames = arrayExames.map(exame => {
+                        let nome = exame.trim();
+                        let nomeLower = nome.toLowerCase();
+                        if (nomeLower === 'consulta médica' || nomeLower === 'consulta medica') return 'Av. Clínica Ocupacional';
+                        if (nomeLower.includes('raio') || nomeLower.includes('rx')) return nome;
+                        if (nome.length > 0) return nome.charAt(0).toUpperCase() + nome.slice(1).toLowerCase();
+                        return '';
+                    }).filter(ex => ex !== '');
+
+                    let arrayExtras = (pac.exames_extras && pac.exames_extras !== 'Nenhum' && pac.exames_extras.trim() !== '')
+                        ? pac.exames_extras.split(',').map(ex => ex.trim()).filter(ex => ex !== '')
+                        : [];
+
+                    const mapaTranscricoesSalvas = new Map();
+                    const extrasNaoTranscricao = [];
+
+                    arrayExtras.forEach((itemExtra) => {
+                        const matchTransc = itemExtra.match(/^(.*?)\s*\[Transcrição:\s*(\d{2}\/\d{2}\/\d{4})\]$/i);
+                        if (matchTransc) {
+                            const nomeTr = matchTransc[1].trim();
+                            const dataTrISO = formatarDataParaInput(matchTransc[2]);
+                            mapaTranscricoesSalvas.set(normalizarTexto(nomeTr), { nome: nomeTr, dataISO: dataTrISO });
+                        } else {
+                            extrasNaoTranscricao.push(itemExtra);
+                        }
+                    });
+
+                    const containerEso = document.getElementById('container-esocial-modal');
+                    containerEso.innerHTML = '';
+
+                    if (arrayExames.length === 0 && arrayExtras.length === 0) {
+                        containerEso.innerHTML = '<p style="font-size:13px; color:var(--text-muted);">Nenhum exame adicional registado no check-in.</p>';
+                    } else {
+                        arrayExames.forEach((exameNome) => {
+                            const chave = normalizarTexto(exameNome);
+                            if (mapaTranscricoesSalvas.has(chave)) {
+                                const infoTr = mapaTranscricoesSalvas.get(chave);
+                                containerEso.innerHTML += criarHtmlLinhaExame(exameNome, gerarOpcoesEsocial(exameNome), infoTr.dataISO, { isExtra: false, isTranscricao: true });
+                                mapaTranscricoesSalvas.delete(chave);
+                            } else {
+                                containerEso.innerHTML += criarHtmlLinhaExame(exameNome, gerarOpcoesEsocial(exameNome), dataExameISO, { isExtra: false, isTranscricao: false });
+                            }
+                        });
+
+                        mapaTranscricoesSalvas.forEach((infoTr) => {
+                            containerEso.innerHTML += criarHtmlLinhaExame(infoTr.nome, gerarOpcoesEsocial(infoTr.nome), infoTr.dataISO, { isExtra: false, isTranscricao: true });
+                        });
+
+                        extrasNaoTranscricao.forEach((itemExtra) => {
+                            containerEso.innerHTML += criarHtmlLinhaExame(itemExtra, gerarOpcoesEsocial(itemExtra), dataExameISO, { isExtra: true, isTranscricao: false });
+                        });
+                    }
+                } catch (error) {
+                    console.error("Falha na consulta direta:", error);
+                } finally {
+                    document.getElementById('msg-carregando').style.display = "none";
+                    document.getElementById('modal-docs').style.display = 'flex';
                 }
             });
 
-            window.fecharModalDocs = function() {
+            window.fecharModalDocs = function(manterPaciente = false) {
                 document.getElementById('modal-docs').style.display = 'none';
-                pacienteSelecionadoParaImpressao = null;
-                window.empresaIdAtualModal = null;
+                if (!manterPaciente) {
+                    pacienteSelecionadoParaImpressao = null;
+                    window.empresaIdAtualModal = null;
+                }
             };
 
+            window.reabrirModalParaCorrecao = function() {
+                ativarAbaDocumento('busca');
+                if (pacienteSelecionadoParaImpressao) {
+                    document.getElementById('modal-docs').style.display = 'flex';
+                }
+            };
+
+            async function sincronizarFuncaoBaseComModal({ empresaVal, cnpjVal, medicoVal, funcaoVal, riscos, nrsNomes }) {
+                if (!funcaoVal || funcaoVal === '---') return;
+
+                let empresaId = window.empresaIdAtualModal;
+
+                if (!empresaId && empresaVal && empresaVal !== '---') {
+                    const { data: empresasLista } = await supabase.from('empresas_base').select('*');
+                    const buscaEmp = normalizarTexto(empresaVal);
+                    const empEncontrada = (empresasLista || []).find(
+                        emp => normalizarTexto(emp.nome_fantasia) === buscaEmp || normalizarTexto(emp.razao_social) === buscaEmp
+                    );
+
+                    if (empEncontrada) {
+                        empresaId = empEncontrada.id;
+                        window.empresaIdAtualModal = empresaId;
+                    } else {
+                        const { data: novaEmp, error: errEmp } = await supabase
+                            .from('empresas_base')
+                            .insert([{
+                                nome_fantasia: empresaVal,
+                                razao_social: empresaVal,
+                                cnpj: cnpjVal === '---' ? '' : cnpjVal,
+                                medico_coordenador: medicoVal === '---' ? '' : medicoVal
+                            }])
+                            .select('id')
+                            .single();
+
+                        if (errEmp) throw errEmp;
+                        if (novaEmp) {
+                            empresaId = novaEmp.id;
+                            window.empresaIdAtualModal = empresaId;
+                        }
+                    }
+                }
+
+                if (!empresaId) return;
+
+                const jsonNrs = (nrsNomes || [])
+                    .map(nome => ({ nome: String(nome).trim(), status: '' }))
+                    .filter(n => n.nome);
+
+                const baseDados = {
+                    empresa_id: empresaId,
+                    risco_fisico: riscos.fisico || RISCO_PADRAO_SISTEMA,
+                    risco_quimico: riscos.quimico || RISCO_PADRAO_SISTEMA,
+                    risco_biologico: riscos.biologico || RISCO_PADRAO_SISTEMA,
+                    risco_ergonomico: riscos.ergonomico || RISCO_PADRAO_SISTEMA,
+                    risco_acidente: riscos.acidente || RISCO_PADRAO_SISTEMA,
+                    risco_psicossocial: riscos.psicossocial || RISCO_PADRAO_SISTEMA,
+                    nrs_aplicaveis: jsonNrs
+                };
+
+                const { data: funcoesExistentes, error: errBuscaFunc } = await supabase
+                    .from('funcoes_base')
+                    .select('*')
+                    .eq('empresa_id', empresaId);
+
+                if (errBuscaFunc) throw errBuscaFunc;
+
+                const funcMatch = (funcoesExistentes || []).find(
+                    f => normalizarTexto(f.nome_funcao) === normalizarTexto(funcaoVal)
+                );
+
+                if (funcMatch) {
+                    const { error: errUpd } = await supabase
+                        .from('funcoes_base')
+                        .update({ ...baseDados, nome_funcao: funcMatch.nome_funcao })
+                        .eq('id', funcMatch.id);
+                    if (errUpd) throw errUpd;
+                } else {
+                    const { error: errIns } = await supabase
+                        .from('funcoes_base')
+                        .insert([{ ...baseDados, nome_funcao: funcaoVal }]);
+                    if (errIns) throw errIns;
+                }
+
+                const { data: funcoesAtualizadas } = await supabase.from('funcoes_base').select('*');
+                if (funcoesAtualizadas) window.dbFuncoes = funcoesAtualizadas;
+            }
+
+            function montarHtmlCardsVerificador(dadosCriticos, prefixo = 'aba-v') {
+                const itens = [
+                    { rotulo: 'Nome da Empresa', valor: dadosCriticos.empresa, span2: true },
+                    { rotulo: 'Nome do Colaborador', valor: dadosCriticos.nome, span2: true },
+                    { rotulo: 'Função', valor: dadosCriticos.funcao, span2: false },
+                    { rotulo: 'Tipo de Exame', valor: dadosCriticos.tipoExame, span2: false },
+                    { rotulo: 'CPF', valor: dadosCriticos.cpf || 'Não informado', span2: false },
+                    { rotulo: 'RG', valor: dadosCriticos.rg || 'Não informado', span2: false },
+                    { rotulo: 'Data de Nascimento', valor: dadosCriticos.dataNascimento || 'Não informada', span2: true }
+                ];
+
+                return `
+                    <div class="verificador-grid">
+                        ${itens.map((item, idx) => `
+                            <div class="verificador-item ${item.span2 ? 'span-2' : ''}">
+                                <input type="checkbox" id="${prefixo}-${idx}" checked>
+                                <label for="${prefixo}-${idx}">
+                                    <span class="verificador-rotulo">${escaparHtml(item.rotulo)}</span>
+                                    <span class="verificador-valor">${escaparHtml(item.valor)}</span>
+                                </label>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            function atualizarAbaVerificadoraInterna(dadosCriticos) {
+                const container = document.getElementById('container-verificador-aba');
+                container.innerHTML = `
+                    <p style="font-size: 13.5px; color: var(--text-muted); margin-top: 0; margin-bottom: 16px;">
+                        Confira os 7 dados críticos abaixo antes de liberar a impressão oficial:
+                    </p>
+                    ${montarHtmlCardsVerificador(dadosCriticos, 'aba-v')}
+                    <div style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;">
+                        <button type="button" onclick="reabrirModalParaCorrecao()" style="padding:10px 16px; border-radius:10px; border:1px solid var(--border-strong); background:var(--surface-muted); color: var(--text-strong); cursor:pointer; font-weight:600; font-family:inherit;">✏️ Voltar e Corrigir Dados</button>
+                        <button type="button" onclick="window.print()" class="btn-doc-acao" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #ffffff; padding:10px 22px; font-size: 14px;">🖨️ Confirmar e Imprimir Documentos</button>
+                    </div>
+                `;
+            }
+
+            function abrirNovaJanelaPainelVerificador(janela, dadosCriticos, htmlDocumentosProntos) {
+                if (!janela || janela.closed) {
+                    ativarAbaDocumento('verificador');
+                    return;
+                }
+
+                const doc = janela.document;
+                doc.title = 'Painel Verificador — Informações Críticas do ASO';
+                doc.head.innerHTML = '';
+
+                const baseEl = doc.createElement('base');
+                baseEl.href = window.location.href;
+                doc.head.appendChild(baseEl);
+
+                document.querySelectorAll('style').forEach(st => {
+                    doc.head.appendChild(doc.importNode(st, true));
+                });
+
+                const stylePopup = doc.createElement('style');
+                stylePopup.textContent = `
+                    @media screen {
+                        body { margin: 0; padding: 24px; font-family: 'Segoe UI', Roboto, Arial, sans-serif; background: #f1f5f9; color: #0f172a; }
+                        .area-impressao-popup { display: none !important; }
+                        .card-verificador { max-width: 720px; margin: 0 auto; background: #ffffff; border-radius: 14px; border: 1px solid #cbd5e1; border-top: 5px solid #d97706; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12); padding: 24px; }
+                        .verificador-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+                        .verificador-item { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 14px; display: flex; align-items: flex-start; gap: 10px; }
+                        .verificador-item.span-2 { grid-column: span 2; }
+                        .verificador-item input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; accent-color: #059669; cursor: pointer; }
+                        .verificador-item label { display: flex; flex-direction: column; gap: 3px; cursor: pointer; width: 100%; }
+                        .verificador-rotulo { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b; letter-spacing: 0.4px; }
+                        .verificador-valor { font-size: 15px; font-weight: 700; color: #0f172a; }
+                    }
+                    @media print {
+                        .card-verificador { display: none !important; }
+                        .area-impressao-popup { display: block !important; width: 100%; }
+                    }
+                `;
+                doc.head.appendChild(stylePopup);
+
+                doc.body.innerHTML = `
+                    <div class="card-verificador no-print">
+                        <div style="border-bottom: 1px solid #e2e8f0; padding-bottom: 14px; margin-bottom: 18px;">
+                            <h1 style="margin: 0; font-size: 19px; color: #b45309; text-align: left;">🛡️ Painel Verificador — Informações Críticas</h1>
+                            <p style="margin: 6px 0 0 0; font-size: 13px; color: #475569;">Confira os 7 dados críticos abaixo antes de iniciar a impressão dos documentos oficiais.</p>
+                        </div>
+                        ${montarHtmlCardsVerificador(dadosCriticos, 'pop-v')}
+                        <div style="margin-top: 14px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 8px; padding: 10px 12px; font-size: 12.5px; font-weight: 600;">
+                            ✔ Dados salvos com sucesso. Clique no botão verde abaixo para imprimir os documentos agora.
+                        </div>
+                        <div style="margin-top: 22px; display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;">
+                            <button type="button" id="btn-pop-voltar" style="border:none; border-radius:10px; padding:11px 18px; font-size:13.5px; font-weight:700; cursor:pointer; background:#e2e8f0; color:#1e293b;">✏️ Voltar e Corrigir Dados</button>
+                            <button type="button" id="btn-pop-imprimir" style="border:none; border-radius:10px; padding:11px 18px; font-size:13.5px; font-weight:700; cursor:pointer; background:linear-gradient(135deg, #059669 0%, #047857 100%); color:#ffffff; box-shadow:0 4px 12px rgba(5,150,105,0.3);">🖨️ Confirmar e Imprimir Documentos</button>
+                        </div>
+                    </div>
+                    <div class="area-impressao-popup">${htmlDocumentosProntos}</div>
+                `;
+
+                const btnVoltar = doc.getElementById('btn-pop-voltar');
+                const btnImprimirPop = doc.getElementById('btn-pop-imprimir');
+
+                if (btnVoltar) {
+                    btnVoltar.addEventListener('click', () => {
+                        if (window.opener && !window.opener.closed) {
+                            window.opener.reabrirModalParaCorrecao();
+                            window.opener.focus();
+                        }
+                        janela.close();
+                    });
+                }
+
+                if (btnImprimirPop) {
+                    btnImprimirPop.addEventListener('click', () => {
+                        janela.focus();
+                        janela.print();
+                    });
+                }
+
+                janela.focus();
+            }
+
             document.getElementById('btn-confirmar-impressao').addEventListener('click', async () => {
-                if(!pacienteSelecionadoParaImpressao) return;
+                if (!pacienteSelecionadoParaImpressao) return;
                 const pac = pacienteSelecionadoParaImpressao;
                 const btnImprimir = document.getElementById('btn-confirmar-impressao');
-                
+
+                const novaJanela = window.open(
+                    '',
+                    'PainelVerificadorASO',
+                    'width=820,height=860,menubar=no,toolbar=no,location=no,status=no,scrollbars=yes,resizable=yes'
+                );
+
+                if (novaJanela && !novaJanela.closed) {
+                    novaJanela.document.body.innerHTML = '<div style="font-family:Arial,sans-serif;text-align:center;margin-top:40vh;color:#1e293b;"><strong>⏳ Salvando informações e carregando Painel Verificador...</strong></div>';
+                }
+
                 const dataAsoInputVal = document.getElementById('in-data-aso').value;
                 const dataAsoBR = dataAsoInputVal ? formatarDataBR(dataAsoInputVal) : formatarDataBR(pac.data_exame);
 
@@ -1242,27 +1735,34 @@
                     docPsico.style.display = 'none';
                 }
 
-                const empresaVal = document.getElementById('in-empresa').value || pac.empresa || '---';
+                const empresaVal = document.getElementById('in-empresa').value.trim() || pac.empresa || '---';
+                const cnpjVal = document.getElementById('in-cnpj').value.trim() || '---';
+                const medicoVal = document.getElementById('in-medico-pcmso').value.trim() || '---';
+                const nomeVal = document.getElementById('in-nome').value.trim() || pac.nome || '---';
+                const cpfVal = document.getElementById('in-cpf').value.trim() || pac.cpf || '';
+                const rgVal = document.getElementById('in-rg').value.trim() || pac.rg || '';
+                const dnInputVal = document.getElementById('in-dn').value || formatarDataNascimentoInput(pac.data_nascimento);
+                const dnBR = dnInputVal ? formatarDataBR(dnInputVal) : formatarDataBR(pac.data_nascimento);
+                const funcaoVal = document.getElementById('in-funcao').value.trim() || pac.funcao || '---';
+
+                let tipoExameLimpo = document.getElementById('in-tipo-exame').value.trim() || pac.tipo_exame || '';
+                tipoExameLimpo = tipoExameLimpo.replace(/[\(\)]/g, '').trim();
+                if (tipoExameLimpo.length > 0) {
+                    tipoExameLimpo = tipoExameLimpo.charAt(0).toUpperCase() + tipoExameLimpo.slice(1).toLowerCase();
+                }
+
                 document.querySelectorAll('.out-empresa').forEach(el => el.textContent = empresaVal);
-                document.querySelectorAll('.out-nome').forEach(el => el.textContent = pac.nome);
-                document.querySelectorAll('.out-dn').forEach(el => el.textContent = formatarDataBR(pac.data_nascimento));
+                document.querySelectorAll('.out-nome').forEach(el => el.textContent = nomeVal);
+                document.querySelectorAll('.out-dn').forEach(el => el.textContent = dnBR);
                 
-                // Calcula a idade com base na data de nascimento e na data de cadastro/exame
                 const dataRefCadastro = pac.data_exame || pac.created_at || dataAsoInputVal;
-                const idadeCalculada = calcularIdadeNaData(pac.data_nascimento, dataRefCadastro);
+                const idadeCalculada = calcularIdadeNaData(dnInputVal || pac.data_nascimento, dataRefCadastro);
                 document.querySelectorAll('.out-idade').forEach(el => el.textContent = idadeCalculada);
 
-                document.querySelectorAll('.out-rg').forEach(el => el.textContent = pac.rg || '');
-                document.querySelectorAll('.out-cpf').forEach(el => el.textContent = pac.cpf || '');
-                
-                const funcaoVal = document.getElementById('in-funcao').value || pac.funcao || '---';
+                document.querySelectorAll('.out-rg').forEach(el => el.textContent = rgVal);
+                document.querySelectorAll('.out-cpf').forEach(el => el.textContent = cpfVal);
                 document.querySelectorAll('.out-funcao').forEach(el => el.textContent = funcaoVal);
-                
-                let tipoExameLimpo = pac.tipo_exame || '';
-                tipoExameLimpo = tipoExameLimpo.replace(/[\(\)]/g, '').trim();
-                if (tipoExameLimpo.length > 0) tipoExameLimpo = tipoExameLimpo.charAt(0).toUpperCase() + tipoExameLimpo.slice(1).toLowerCase();
                 document.querySelectorAll('.out-tipo').forEach(el => el.textContent = tipoExameLimpo);
-
                 document.querySelectorAll('.out-data').forEach(el => el.textContent = dataAsoBR);
 
                 const linhasEsocial = document.querySelectorAll('#container-esocial-modal .esocial-linha');
@@ -1274,32 +1774,98 @@
                     if (!nomeStr) return;
 
                     const isExtra = linha.dataset.extra === 'true';
-                    if (isExtra) {
-                        listaNomesExtrasParaBanco.push(nomeStr);
-                    }
-
+                    const isTranscricao = linha.dataset.transcricao === 'true';
                     const dataIndivVal = linha.querySelector('.eso-data-print')?.value;
                     const dataIndivBR = dataIndivVal ? formatarDataBR(dataIndivVal) : dataAsoBR;
                     const codigoStr = linha.querySelector('.eso-codigo-print').value || '______';
-                    examesFinais.push({ nome: nomeStr, data: dataIndivBR, codigo: codigoStr });
+
+                    if (isTranscricao) {
+                        listaNomesExtrasParaBanco.push(`${nomeStr} [Transcrição: ${dataIndivBR}]`);
+                    } else if (isExtra) {
+                        listaNomesExtrasParaBanco.push(nomeStr);
+                    }
+
+                    const nomeExibicaoAso = isTranscricao && !normalizarTexto(nomeStr).includes('transcricao')
+                        ? `${nomeStr} (Transcrição)`
+                        : nomeStr;
+
+                    examesFinais.push({ nome: nomeExibicaoAso, data: dataIndivBR, codigo: codigoStr });
                 });
 
                 const textoExtrasBanco = listaNomesExtrasParaBanco.length > 0 ? listaNomesExtrasParaBanco.join(', ') : 'Nenhum';
 
-                btnImprimir.textContent = "⏳ A gravar exames extras...";
+                const riscosModal = {
+                    fisico: document.getElementById('in-r-fisico').value.trim() || RISCO_PADRAO_SISTEMA,
+                    quimico: document.getElementById('in-r-quimico').value.trim() || RISCO_PADRAO_SISTEMA,
+                    biologico: document.getElementById('in-r-biologico').value.trim() || RISCO_PADRAO_SISTEMA,
+                    ergonomico: document.getElementById('in-r-ergonomico').value.trim() || RISCO_PADRAO_SISTEMA,
+                    acidente: document.getElementById('in-r-acidente').value.trim() || RISCO_PADRAO_SISTEMA,
+                    psicossocial: document.getElementById('in-r-psicossocial').value.trim() || RISCO_PADRAO_SISTEMA
+                };
+
+                const linhasNrModal = document.querySelectorAll('.nr-linha-modal');
+                let listaNrsHtml = [];
+                let listaNrsNomesBase = [];
+
+                linhasNrModal.forEach(linha => {
+                    const nomeNr = linha.querySelector('.modal-nr-nome').value.trim();
+                    const statusNr = linha.querySelector('.modal-nr-status').value;
+                    if (nomeNr) listaNrsNomesBase.push(nomeNr);
+                    if (nomeNr && statusNr) {
+                        const chkApto = statusNr === 'apto' ? '☑' : '☐';
+                        const chkInapto = statusNr === 'inapto' ? '☑' : '☐';
+                        listaNrsHtml.push(`<div style="text-align: left;"><div style="font-weight: bold; margin-bottom: 4px;">${escaparHtml(nomeNr)}</div><div>${chkApto} Apto &nbsp;&nbsp;&nbsp;&nbsp; ${chkInapto} Inapto</div></div>`);
+                    }
+                });
+
+                btnImprimir.textContent = "⏳ A gravar dados e riscos...";
                 btnImprimir.disabled = true;
 
                 try {
+                    const updateAtendimento = {
+                        empresa: empresaVal,
+                        nome: nomeVal,
+                        cpf: cpfVal,
+                        rg: rgVal,
+                        funcao: funcaoVal,
+                        tipo_exame: tipoExameLimpo,
+                        exames_extras: textoExtrasBanco
+                    };
+                    if (dnInputVal) updateAtendimento.data_nascimento = dnInputVal;
+
                     const { error } = await supabase
                         .from('atendimentos')
-                        .update({ exames_extras: textoExtrasBanco })
+                        .update(updateAtendimento)
                         .eq('id', pac.id);
 
-                    if (error) throw error;
-                    pac.exames_extras = textoExtrasBanco;
+                    if (error) {
+                        const { error: errFallback } = await supabase
+                            .from('atendimentos')
+                            .update({
+                                empresa: empresaVal,
+                                nome: nomeVal,
+                                cpf: cpfVal,
+                                funcao: funcaoVal,
+                                exames_extras: textoExtrasBanco
+                            })
+                            .eq('id', pac.id);
+                        if (errFallback) throw errFallback;
+                    }
+                    Object.assign(pac, updateAtendimento);
+
+                    if (document.getElementById('chk-salvar-funcao-base').checked) {
+                        await sincronizarFuncaoBaseComModal({
+                            empresaVal,
+                            cnpjVal,
+                            medicoVal,
+                            funcaoVal,
+                            riscos: riscosModal,
+                            nrsNomes: listaNrsNomesBase
+                        });
+                    }
                 } catch (err) {
-                    console.error("Erro ao salvar exames extras:", err);
-                    alert("⚠️ Não foi possível salvar os exames extras no banco de dados (" + err.message + "), mas o documento será gerado.");
+                    console.error("Erro ao salvar dados no banco:", err);
+                    alert("⚠️ Aviso ao salvar no banco (" + err.message + "). O Painel Verificador será aberto mesmo assim.");
                 } finally {
                     btnImprimir.textContent = "🖨️ Salvar e Imprimir Documentos";
                     btnImprimir.disabled = false;
@@ -1310,7 +1876,7 @@
                 if (imprimirPsico && !temPsico) {
                     let codPsico = '______';
                     if (window.dbEsocial) {
-                        const match = window.dbEsocial.find(e => normalizarTexto(e.exame_nome).includes('psicossocial'));
+                        const match = window.dbEsocial.find(emp => normalizarTexto(emp.exame_nome).includes('psicossocial'));
                         if (match) codPsico = match.codigo;
                     }
                     examesFinais.push({ nome: 'Avaliação Psicossocial', data: dataAsoBR, codigo: codPsico });
@@ -1318,30 +1884,29 @@
                     examesFinais = examesFinais.filter(ex => !normalizarTexto(ex.nome).includes('psicossocial'));
                 }
 
-                let totalLinhas = Math.max(8, Math.ceil(examesFinais.length / 2));
+                const totalLinhas = Math.max(8, Math.ceil(examesFinais.length / 2));
                 let htmlExamesGrade = '';
 
-                for(let r = 0; r < totalLinhas; r++) {
-                    let ex1 = examesFinais[r * 2] || { nome: '', data: '', codigo: '' };
-                    let ex2 = examesFinais[r * 2 + 1] || { nome: '', data: '', codigo: '' };
+                for (let r = 0; r < totalLinhas; r++) {
+                    const ex1 = examesFinais[r * 2] || { nome: '', data: '', codigo: '' };
+                    const ex2 = examesFinais[r * 2 + 1] || { nome: '', data: '', codigo: '' };
                     
                     htmlExamesGrade += `
                         <tr>
-                            <td style="width: 25%; padding: 2px 4px; font-size: 11pt; color: #000;">${ex1.nome || '&nbsp;'}</td>
-                            <td style="width: 14%; padding: 2px 4px; font-size: 11pt; color: #000; white-space: nowrap;">${ex1.nome ? ex1.data : '&nbsp;'}</td>
-                            <td style="width: 11%; padding: 2px 4px; font-size: 11pt; color: #000; white-space: nowrap;">${ex1.nome ? (ex1.codigo !== '______' ? 'Cód. ' + ex1.codigo : 'Cód. ______') : '&nbsp;'}</td>
-                            
-                            <td style="width: 25%; padding: 2px 5px; font-size: 11pt; color: #000;">${ex2.nome || '&nbsp;'}</td>
-                            <td style="width: 14%; padding: 2px 4px; font-size: 11pt; color: #000; white-space: nowrap;">${ex2.nome ? ex2.data : '&nbsp;'}</td>
-                            <td style="width: 11%; padding: 2px 4px; font-size: 11pt; color: #000; white-space: nowrap;">${ex2.nome ? (ex2.codigo !== '______' ? 'Cód. ' + ex2.codigo : 'Cód. ______') : '&nbsp;'}</td>
+                            <td style="width: 25%; padding: 2px 4px; font-size: 11pt; color: #000;">${escaparHtml(ex1.nome) || '&nbsp;'}</td>
+                            <td style="width: 14%; padding: 2px 4px; font-size: 11pt; color: #000; white-space: nowrap;">${ex1.nome ? escaparHtml(ex1.data) : '&nbsp;'}</td>
+                            <td style="width: 11%; padding: 2px 4px; font-size: 11pt; color: #000; white-space: nowrap;">${ex1.nome ? (ex1.codigo !== '______' ? 'Cód. ' + escaparHtml(ex1.codigo) : 'Cód. ______') : '&nbsp;'}</td>
+                            <td style="width: 25%; padding: 2px 5px; font-size: 11pt; color: #000;">${escaparHtml(ex2.nome) || '&nbsp;'}</td>
+                            <td style="width: 14%; padding: 2px 4px; font-size: 11pt; color: #000; white-space: nowrap;">${ex2.nome ? escaparHtml(ex2.data) : '&nbsp;'}</td>
+                            <td style="width: 11%; padding: 2px 4px; font-size: 11pt; color: #000; white-space: nowrap;">${ex2.nome ? (ex2.codigo !== '______' ? 'Cód. ' + escaparHtml(ex2.codigo) : 'Cód. ______') : '&nbsp;'}</td>
                         </tr>
                     `;
                 }
                 document.querySelectorAll('.tabela-exames-aso').forEach(el => el.innerHTML = htmlExamesGrade);
 
-                document.querySelectorAll('.out-cnpj').forEach(el => el.textContent = document.getElementById('in-cnpj').value || '---');
+                document.querySelectorAll('.out-cnpj').forEach(el => el.textContent = cnpjVal);
                 document.querySelectorAll('.out-setor').forEach(el => el.textContent = document.getElementById('in-setor').value || '---');
-                document.querySelectorAll('.out-medico-pcmso').forEach(el => el.textContent = document.getElementById('in-medico-pcmso').value || '---');
+                document.querySelectorAll('.out-medico-pcmso').forEach(el => el.textContent = medicoVal);
                 
                 const valorSexoSelect = document.getElementById('in-sexo').value;
                 document.querySelectorAll('.out-sexo').forEach(el => el.textContent = valorSexoSelect);
@@ -1354,43 +1919,44 @@
 
                 document.querySelectorAll('.out-est-civil').forEach(el => el.textContent = document.getElementById('in-est-civil').value || '');
                 document.querySelectorAll('.out-filhos').forEach(el => el.textContent = document.getElementById('in-filhos').value || '');
-                document.querySelectorAll('.out-r-fisico').forEach(el => el.textContent = document.getElementById('in-r-fisico').value);
-                document.querySelectorAll('.out-r-quimico').forEach(el => el.textContent = document.getElementById('in-r-quimico').value);
-                document.querySelectorAll('.out-r-biologico').forEach(el => el.textContent = document.getElementById('in-r-biologico').value);
-                document.querySelectorAll('.out-r-ergonomico').forEach(el => el.textContent = document.getElementById('in-r-ergonomico').value);
-                document.querySelectorAll('.out-r-acidente').forEach(el => el.textContent = document.getElementById('in-r-acidente').value);
-                document.querySelectorAll('.out-r-psicossocial').forEach(el => el.textContent = document.getElementById('in-r-psicossocial').value);
+                document.querySelectorAll('.out-r-fisico').forEach(el => el.textContent = riscosModal.fisico);
+                document.querySelectorAll('.out-r-quimico').forEach(el => el.textContent = riscosModal.quimico);
+                document.querySelectorAll('.out-r-biologico').forEach(el => el.textContent = riscosModal.biologico);
+                document.querySelectorAll('.out-r-ergonomico').forEach(el => el.textContent = riscosModal.ergonomico);
+                document.querySelectorAll('.out-r-acidente').forEach(el => el.textContent = riscosModal.acidente);
+                document.querySelectorAll('.out-r-psicossocial').forEach(el => el.textContent = riscosModal.psicossocial);
 
                 const valConclusao = document.getElementById('in-conclusao').value;
                 const chkGeralApto = valConclusao === 'apto' ? '☑' : '☐';
                 const chkGeralInapto = valConclusao === 'inapto' ? '☑' : '☐';
                 const txtConclusao = `${chkGeralApto} Apto para função &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ${chkGeralInapto} Inapto`;
                 document.querySelectorAll('.box-conclusao-geral').forEach(el => el.innerHTML = txtConclusao);
-                
-                const linhasNrModal = document.querySelectorAll('.nr-linha-modal');
-                let listaNrsHtml = [];
-                linhasNrModal.forEach(linha => {
-                    const nomeNr = linha.querySelector('.modal-nr-nome').value.trim();
-                    const statusNr = linha.querySelector('.modal-nr-status').value;
-                    if (nomeNr && statusNr) {
-                        let chkApto = statusNr === 'apto' ? '☑' : '☐';
-                        let chkInapto = statusNr === 'inapto' ? '☑' : '☐';
-                        listaNrsHtml.push(`<div style="text-align: left;"><div style="font-weight: bold; margin-bottom: 4px;">${nomeNr}</div><div>${chkApto} Apto &nbsp;&nbsp;&nbsp;&nbsp; ${chkInapto} Inapto</div></div>`);
-                    }
-                });
 
                 if (listaNrsHtml.length > 0) {
-                    let colWidth = Math.floor(100 / listaNrsHtml.length);
-                    let tdsNrs = listaNrsHtml.map(html => `<td style="text-align: left; border: none; width: ${colWidth}%; vertical-align: top; padding: 0;">${html}</td>`).join('');
+                    const colWidth = Math.floor(100 / listaNrsHtml.length);
+                    const tdsNrs = listaNrsHtml.map(html => `<td style="text-align: left; border: none; width: ${colWidth}%; vertical-align: top; padding: 0;">${html}</td>`).join('');
                     document.querySelectorAll('.out-nrs-container').forEach(el => {
-                        el.innerHTML = `<style>@media print { .out-nrs-container table td { border: none !important; } }</style><table style="width: 100%; border: none; font-size: 11pt;"><tr>${tdsNrs}</tr></table>`;
+                        el.innerHTML = `<table style="width: 100%; border: none; font-size: 11pt;"><tr>${tdsNrs}</tr></table>`;
                     });
                 } else {
                     document.querySelectorAll('.out-nrs-container').forEach(el => el.innerHTML = '');
                 }
 
-                fecharModalDocs();
-                setTimeout(() => window.print(), 300);
+                const dadosCriticos = {
+                    empresa: empresaVal,
+                    nome: nomeVal,
+                    funcao: funcaoVal,
+                    tipoExame: tipoExameLimpo,
+                    cpf: cpfVal,
+                    rg: rgVal,
+                    dataNascimento: dnBR
+                };
+
+                atualizarAbaVerificadoraInterna(dadosCriticos);
+                fecharModalDocs(true);
+
+                const htmlDocumentosProntos = document.getElementById('area-documentos-principal').innerHTML;
+                abrirNovaJanelaPainelVerificador(novaJanela, dadosCriticos, htmlDocumentosProntos);
             });
         });
     </script>
