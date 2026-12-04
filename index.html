@@ -42,6 +42,11 @@
             color: var(--text-secondary);
         }
 
+        .obrigatorio-asterisco {
+            color: var(--danger);
+            font-weight: 700;
+        }
+
         .input-moderno {
             padding: 11px 13px;
             border: 1px solid var(--border-strong);
@@ -66,7 +71,7 @@
 
         .tipo-exame-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 10px;
             margin-top: 10px;
         }
@@ -137,6 +142,64 @@
             transform: translateY(0);
         }
 
+        /* =========================================================
+           REGRAS DE MICROFICHA ROMBERG E EXPANSÃO DA FICHA DE COLETA
+           ========================================================= */
+        #setor-audio.microficha-romberg .corpo-setor {
+            display: none !important;
+        }
+
+        @media screen {
+            #setor-audio.microficha-romberg {
+                min-height: auto !important;
+                height: auto !important;
+                padding-top: 10px !important;
+                padding-bottom: 10px !important;
+            }
+            #setor-audio.microficha-romberg .rodape-setor {
+                margin-top: 18px !important;
+            }
+            #setor-lab.coleta-expandida-parcial {
+                min-height: 280px !important;
+            }
+            #setor-lab.coleta-expandida-total {
+                min-height: 360px !important;
+            }
+        }
+
+        @media print {
+            .area-impressao {
+                display: flex !important;
+                flex-direction: column !important;
+                height: 285mm !important;
+                justify-content: space-between !important;
+            }
+            .area-impressao .ficha-setor {
+                flex: 1 1 0;
+                min-height: 0 !important;
+                height: auto !important;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+            }
+            #setor-audio.microficha-romberg {
+                flex: 0 0 auto !important;
+                min-height: auto !important;
+                height: auto !important;
+                padding-top: 5px !important;
+                padding-bottom: 5px !important;
+            }
+            #setor-audio.microficha-romberg .rodape-setor {
+                margin-top: 14px !important;
+            }
+            #setor-lab.coleta-expandida-parcial {
+                flex: 1.65 1 0 !important;
+            }
+            #setor-lab.coleta-expandida-total {
+                flex: 2 1 0 !important;
+            }
+        }
+
         @media (max-width: 768px) {
             .painel-recepcao { padding: 18px 14px; }
             .form-row { flex-direction: column; gap: 14px; margin-bottom: 12px; }
@@ -146,6 +209,8 @@
     </style>
 </head>
 <body>
+    <datalist id="lista-empresas-base"></datalist>
+
     <header class="no-print">
         <h1 style="color: var(--text-strong);">Sistema Interno</h1>
         <h2>Clínica Monad Ocupacional - Oriximiná</h2>
@@ -194,50 +259,50 @@
                         <legend>Dados do Colaborador</legend>
                         <div class="form-row">
                             <div class="form-col">
-                                <label for="in-empresa">Empresa:</label>
-                                <input type="text" class="input-moderno nav-enter" name="empresa" id="in-empresa">
+                                <label for="in-empresa">Empresa: <span id="req-empresa" class="obrigatorio-asterisco">*</span></label>
+                                <input type="text" class="input-moderno master-input nav-enter" name="empresa" id="in-empresa" list="lista-empresas-base" placeholder="Selecione ou digite a empresa...">
                             </div>
                             <div class="form-col">
                                 <label for="in-cpf">CPF:</label>
-                                <input type="text" class="input-moderno nav-enter" name="cpf" id="in-cpf" placeholder="000.000.000-00" maxlength="14">
+                                <input type="text" class="input-moderno master-input nav-enter" name="cpf" id="in-cpf" placeholder="000.000.000-00" maxlength="14">
                                 <span id="cpf-error" style="color: var(--danger); font-size: 12px; display: none;">⚠️ CPF Inválido</span>
                                 <div id="msg-cpf-feedback" style="font-size: 12px; font-weight: bold; margin-top: 2px;"></div>
                             </div>
                         </div>
                         <div class="form-row">
                             <div class="form-col">
-                                <label for="in-nome">Nome:</label>
-                                <input type="text" class="input-moderno nav-enter" name="nome" id="in-nome">
+                                <label for="in-nome">Nome: <span class="obrigatorio-asterisco">*</span></label>
+                                <input type="text" class="input-moderno master-input nav-enter" name="nome" id="in-nome">
                             </div>
                             <div class="form-col">
-                                <label for="in-funcao">Função:</label>
-                                <input type="text" class="input-moderno nav-enter" name="funcao" id="in-funcao">
+                                <label for="in-funcao">Função: <span id="req-funcao" class="obrigatorio-asterisco">*</span></label>
+                                <input type="text" class="input-moderno master-input nav-enter" name="funcao" id="in-funcao">
                             </div>
                         </div>
                         <div class="form-row">
                             <div class="form-col">
-                                <label for="in-dn">Data de Nasc.:</label>
-                                <input type="date" class="input-moderno nav-enter" name="dn" id="in-dn">
+                                <label for="in-dn">Data de Nasc.: <span class="obrigatorio-asterisco">*</span></label>
+                                <input type="date" class="input-moderno master-input nav-enter" name="dn" id="in-dn">
                             </div>
                             <div class="form-col">
                                 <label for="in-rg">RG:</label>
-                                <input type="text" class="input-moderno nav-enter" name="rg" id="in-rg">
+                                <input type="text" class="input-moderno master-input nav-enter" name="rg" id="in-rg">
                             </div>
                         </div>
                         <div class="form-row">
                             <div class="form-col">
                                 <label for="in-telefone">Telefone:</label>
-                                <input type="text" class="input-moderno nav-enter" name="telefone" id="in-telefone" placeholder="(00) 00000-0000" maxlength="15">
+                                <input type="text" class="input-moderno master-input nav-enter" name="telefone" id="in-telefone" placeholder="(00) 00000-0000" maxlength="15">
                             </div>
                             <div class="form-col">
-                                <label for="in-data">Data Exame:</label>
-                                <input type="date" class="input-moderno nav-enter" name="data" id="in-data">
+                                <label for="in-data">Data Exame: <span class="obrigatorio-asterisco">*</span></label>
+                                <input type="date" class="input-moderno master-input nav-enter" name="data" id="in-data">
                             </div>
                         </div>
                     </fieldset>
 
                     <fieldset>
-                        <legend>Tipo de Exame</legend>
+                        <legend>Tipo de Exame <span class="obrigatorio-asterisco">*</span></legend>
                         <div class="tipo-exame-grid" id="container-tipos-exame"></div>
                     </fieldset>
 
@@ -260,6 +325,12 @@
                                 <label style="color: var(--text-strong);">
                                     <input type="checkbox" id="check-psicossocial" class="nav-enter" style="transform: scale(1.25);">
                                     INCLUIR AVALIAÇÃO PSICOSSOCIAL
+                                </label>
+                            </div>
+                            <div class="card-destaque-check" style="background: var(--surface-muted); border: 1px solid var(--border-strong);">
+                                <label style="color: var(--text-strong);">
+                                    <input type="checkbox" id="check-romberg" class="nav-enter" style="transform: scale(1.25);">
+                                    INCLUIR TESTE DE ROMBERG
                                 </label>
                             </div>
                         </div>
@@ -354,6 +425,7 @@
                             <div class="linha-info"><span class="info-maior"><strong>Função:</strong> <span class="out-funcao"></span></span> <span class="info-menor"><strong>CPF:</strong> <span class="out-cpf"></span> | <strong>Tel:</strong> <span class="out-telefone"></span></span></div>
                             <div class="linha-info"><span class="info-maior"><strong>RG:</strong> <span class="out-rg"></span></span></div>
                         </div>
+                        <div id="aviso-romberg-audio" style="display: none; font-weight: bold; margin-top: 6px;">Possui teste de romberg</div>
                     </div>
                     <div class="corpo-setor">
                         <h3>Registro Audiométrico:</h3>
@@ -391,254 +463,5 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase.js"></script>
     <script src="js/script.js"></script>
-
-    <script>
-        (() => {
-            const TIPOS_EXAME = [
-                { value: 'ADMISSIONAL', label: 'ADMISSIONAL' },
-                { value: 'PERIODICO', label: 'PERIÓDICO' },
-                { value: 'DEMISSIONAL', label: 'DEMISSIONAL' },
-                { value: 'MUDANÇA DE FUNÇÃO', label: 'MUD. DE FUNÇÃO' },
-                { value: 'MUDANÇA DE RISCO', label: 'MUD. DE RISCO' },
-                { value: 'COMPLEMENTAR', label: 'COMPLEMENTAR' },
-                { value: 'PARTICULAR', label: 'PARTICULAR' },
-                { value: 'ENCAMINHAMENTO', label: 'ENCAMINHAMENTO' }
-            ];
-
-            const EXAMES_POR_SETOR = {
-                clinico: [
-                    'Eletrocardiograma',
-                    'Espirometria',
-                    'Eletroencefalograma',
-                    'Acuidade visual',
-                    'Campimetria',
-                    'Avaliação oftalmológica'
-                ],
-                raiox: [
-                    { nome: 'Raio-X Tórax PA', rotulo: 'Raio-x torax PA' },
-                    { nome: 'Raio-X Tórax OIT', rotulo: 'Raio-x tórax OIT' },
-                    { nome: 'Raio-X Coluna Total', rotulo: 'Raio-x Coluna Total' },
-                    { nome: 'Raio-X Coluna Lombar', rotulo: 'Raio-x coluna lombar' },
-                    { nome: 'Raio-X Coluna Lombo-Sacra', rotulo: 'Raio-x Coluna Lombo-Sacra' }
-                ],
-                lab: [
-                    { nome: 'HEMOGRAMA', rotulo: 'HEMOGRAMA' },
-                    { nome: 'GLICEMIA', rotulo: 'GLICEMIA' },
-                    { nome: 'TGO/TGP', rotulo: 'TGO/TGP' },
-                    { nome: 'GAMAGT', rotulo: 'GAMA GT' },
-                    { nome: 'ABELHA/MARIMBONDO', rotulo: 'ABELHA/MARIMBONDO' },
-                    { nome: 'GOTA-ESPESSA', rotulo: 'GOTA ESPESSA' },
-                    { nome: 'CROPOCULTURA', rotulo: 'COPROCULTURA' },
-                    { nome: 'TIPAGEM', rotulo: 'TIPAGEM' },
-                    { nome: 'EAS', rotulo: 'EAS' },
-                    { nome: 'EPF', rotulo: 'EPF' },
-                    { nome: 'TOXICOLÓGICO', rotulo: 'TOXICOLÓGICO' },
-                    { nome: 'HEMOG.-GLICADA', rotulo: 'HEMOG. GLICADA' },
-                    { nome: 'MICOLOGICO', rotulo: 'MICOLOGICO' },
-                    { nome: 'ACIDO-HIPURICO', rotulo: 'ACIDO HIPÚRICO' },
-                    { nome: 'ACIDO-METIL-HIPURICO', rotulo: 'ÁCIDO METIL HIPÚRICO' },
-                    { nome: 'PSA', rotulo: 'PSA' },
-                    { nome: 'ACIDO-DELTA-AMINOLEVULINICO', rotulo: 'ACIDO DELTA AMINOLEVULINICO' },
-                    { nome: 'TRICLOROCOMPOSTOS-TOTAIS', rotulo: 'TRICOLOROCOMPOSTOS TOTAIS' }
-                ]
-            };
-
-            function renderizarCheckboxesIniciais() {
-                const containerTipos = document.getElementById('container-tipos-exame');
-                if (containerTipos) {
-                    containerTipos.innerHTML = TIPOS_EXAME.map(t => `
-                        <label><input type="checkbox" class="master-tipo nav-enter" name="tipoExame" value="${t.value}"> ${t.label}</label>
-                    `).join('');
-                }
-
-                Object.entries(EXAMES_POR_SETOR).forEach(([setor, itens]) => {
-                    const target = document.getElementById(`lista-opcoes-${setor}`);
-                    if (!target) return;
-
-                    target.innerHTML = itens.map(item => {
-                        const nome = typeof item === 'string' ? item : item.nome;
-                        const rotulo = typeof item === 'string' ? item : item.rotulo;
-                        return `<label class="exame-item-label"><input type="checkbox" class="master-checkbox nav-enter" data-setor="${setor}" data-nome="${nome}"> ${rotulo}</label><br>`;
-                    }).join('');
-                });
-            }
-
-            function formatarDataBR(dataStr) {
-                if (!dataStr) return '';
-                const limpa = String(dataStr).split('T')[0].trim();
-                if (limpa.includes('/')) return limpa;
-                const partes = limpa.split('-');
-                if (partes.length === 3) return `${partes[2]}/${partes[1]}/${partes[0]}`;
-                return limpa;
-            }
-
-            function formatarDataISO(dataBanco) {
-                if (!dataBanco) return '';
-                const limpa = String(dataBanco).split('T')[0].trim();
-                if (limpa.includes('/')) {
-                    const [dia, mes, ano] = limpa.split('/');
-                    return `${ano}-${mes}-${dia}`;
-                }
-                return limpa;
-            }
-
-            function atualizarEspelhamento() {
-                const getVal = (sel) => document.querySelector(sel)?.value || '';
-
-                const tiposMarcados = Array.from(document.querySelectorAll('.master-tipo:checked')).map(cb => cb.value);
-                const mapaCampos = {
-                    '.out-nome': getVal('#in-nome'),
-                    '.out-empresa': getVal('#in-empresa'),
-                    '.out-cpf': getVal('#in-cpf'),
-                    '.out-funcao': getVal('#in-funcao'),
-                    '.out-rg': getVal('#in-rg'),
-                    '.out-telefone': getVal('#in-telefone'),
-                    '.out-dn': formatarDataBR(getVal('#in-dn')),
-                    '.out-data': formatarDataBR(getVal('#in-data')),
-                    '.out-tipo-exame': tiposMarcados.length > 0 ? `(${tiposMarcados.join(', ')})` : ''
-                };
-
-                Object.entries(mapaCampos).forEach(([seletor, valor]) => {
-                    document.querySelectorAll(seletor).forEach(el => {
-                        el.textContent = valor;
-                    });
-                });
-
-                ['clinico', 'raiox', 'lab'].forEach(setor => {
-                    const marcados = Array.from(document.querySelectorAll(`.master-checkbox[data-setor="${setor}"]:checked`))
-                        .map(cb => cb.dataset.nome);
-                    const ul = document.getElementById(`lista-${setor}`);
-                    if (ul) {
-                        ul.innerHTML = marcados.length > 0
-                            ? marcados.map(ex => `<li>${ex}</li>`).join('')
-                            : '<li class="vazio">Nenhum exame</li>';
-                    }
-                });
-
-                const fono = Boolean(document.getElementById('check-audiometria')?.checked);
-                const setorAudio = document.getElementById('setor-audio');
-                if (setorAudio) {
-                    setorAudio.style.display = fono ? 'flex' : 'none';
-                }
-            }
-
-            document.addEventListener('DOMContentLoaded', () => {
-                renderizarCheckboxesIniciais();
-
-                const inputDataExame = document.getElementById('in-data');
-                if (inputDataExame && !inputDataExame.value) {
-                    const hoje = new Date();
-                    inputDataExame.value = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
-                }
-
-                const btnTheme = document.getElementById('btn-theme-toggle');
-                if (btnTheme) {
-                    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-                    btnTheme.textContent = isDark ? '☀️' : '🌙';
-                    btnTheme.addEventListener('click', () => {
-                        const agoraDark = document.documentElement.getAttribute('data-theme') === 'dark';
-                        if (agoraDark) {
-                            document.documentElement.removeAttribute('data-theme');
-                            localStorage.setItem('monad_theme', 'light');
-                            btnTheme.textContent = '🌙';
-                        } else {
-                            document.documentElement.setAttribute('data-theme', 'dark');
-                            localStorage.setItem('monad_theme', 'dark');
-                            btnTheme.textContent = '☀️';
-                        }
-                    });
-                }
-
-                document.getElementById('btn-sair-sistema')?.addEventListener('click', () => {
-                    localStorage.clear();
-                    window.location.href = 'login.html';
-                });
-
-                const masterForm = document.getElementById('masterForm');
-                if (masterForm) {
-                    masterForm.addEventListener('input', atualizarEspelhamento);
-                    masterForm.addEventListener('change', atualizarEspelhamento);
-                }
-
-                const camposNav = Array.from(document.querySelectorAll('.nav-enter'));
-                camposNav.forEach((campo, index) => {
-                    campo.addEventListener('keydown', (e) => {
-                        if (e.key === 'Enter') {
-                            e.preventDefault();
-                            const proximo = camposNav[index + 1];
-                            if (proximo) {
-                                proximo.focus();
-                            } else {
-                                document.getElementById('btn-salvar-imprimir')?.focus();
-                            }
-                        }
-                    });
-                });
-
-                const cpfInput = document.getElementById('in-cpf');
-                const msgFeedback = document.getElementById('msg-cpf-feedback');
-
-                cpfInput?.addEventListener('input', (e) => {
-                    let digitos = e.target.value.replace(/\D/g, '').slice(0, 11);
-                    digitos = digitos.replace(/(\d{3})(\d)/, '$1.$2');
-                    digitos = digitos.replace(/(\d{3})(\d)/, '$1.$2');
-                    digitos = digitos.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
-                    e.target.value = digitos;
-
-                    if (e.target.value.length === 14) {
-                        buscarDadosAnteriores(e.target.value);
-                    } else if (msgFeedback) {
-                        msgFeedback.textContent = '';
-                    }
-                });
-
-                async function buscarDadosAnteriores(cpfFormatado) {
-                    if (!msgFeedback) return;
-                    msgFeedback.textContent = '⏳ Buscando histórico...';
-                    msgFeedback.style.color = 'var(--text-muted)';
-
-                    try {
-                        const { data, error } = await supabase
-                            .from('atendimentos')
-                            .select('nome, rg, data_nascimento, telefone')
-                            .eq('cpf', cpfFormatado)
-                            .order('created_at', { ascending: false })
-                            .limit(1);
-
-                        if (error) throw error;
-
-                        if (data && data.length > 0) {
-                            const pac = data[0];
-                            if (pac.nome) document.getElementById('in-nome').value = pac.nome;
-                            if (pac.rg) document.getElementById('in-rg').value = pac.rg;
-                            if (pac.data_nascimento) document.getElementById('in-dn').value = formatarDataISO(pac.data_nascimento);
-                            if (pac.telefone) document.getElementById('in-telefone').value = pac.telefone;
-
-                            atualizarEspelhamento();
-                            msgFeedback.textContent = '✅ Dados carregados do último cadastro.';
-                            msgFeedback.style.color = '#10b981';
-                            document.getElementById('in-nome')?.focus();
-                        } else {
-                            msgFeedback.textContent = 'ℹ️ Novo colaborador. Nenhum registro anterior encontrado.';
-                            msgFeedback.style.color = '#3b82f6';
-                        }
-                    } catch (err) {
-                        console.error('Erro na consulta do CPF:', err);
-                        msgFeedback.textContent = '❌ Erro ao consultar o banco de dados.';
-                        msgFeedback.style.color = '#ef4444';
-                    }
-                }
-
-                document.getElementById('in-telefone')?.addEventListener('input', (e) => {
-                    let val = e.target.value.replace(/\D/g, '').slice(0, 11);
-                    val = val.replace(/^(\d{2})(\d)/, '($1) $2');
-                    val = val.replace(/(\d)(\d{4})$/, '$1-$2');
-                    e.target.value = val;
-                });
-
-                atualizarEspelhamento();
-            });
-        })();
-    </script>
 </body>
 </html>

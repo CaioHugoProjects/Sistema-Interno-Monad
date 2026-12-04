@@ -58,6 +58,15 @@
             .secao-medica th, .secao-medica td { padding: 2px 4px !important; line-height: 1.1 !important; }
             .cb-medico { display: inline-block; width: 11px; height: 11px; border: 1.2px solid #000; margin-right: 4px; vertical-align: middle; }
             .parecer-box { margin-top: 4px; margin-bottom: 4px; font-size: 8.5pt !important; line-height: 1.12 !important; }
+            .logo-aso {
+                max-height: 55px !important;
+                max-width: 140px !important;
+                width: auto !important;
+                height: auto !important;
+                object-fit: contain;
+                display: block;
+                margin: 0 auto;
+            }
         }
 
         .area-documentos { display: none; }
@@ -76,6 +85,7 @@
             border-radius: 12px;
             padding: 6px;
             flex-wrap: wrap;
+            align-items: center;
         }
 
         .aba-doc-btn {
@@ -101,6 +111,20 @@
         .aba-doc-btn:hover:not(.active) {
             background: var(--surface);
             color: var(--text-strong);
+        }
+
+        .badge-polling-live {
+            margin-left: auto;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #059669;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 5px 11px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .aba-doc-conteudo { display: none; }
@@ -230,6 +254,11 @@
             border: 1px solid var(--border, var(--border-strong));
             border-top: 4px solid var(--accent);
             box-sizing: border-box;
+        }
+
+        .modal-box.modal-verificador-box {
+            max-width: 740px;
+            border-top: 5px solid #d97706;
         }
 
         .modal-box h3 {
@@ -383,12 +412,24 @@
             word-break: break-word;
         }
 
+        .aviso-verificador-ok {
+            margin-top: 14px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #059669;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
         @media (max-width: 650px) {
             .grid-docs, .verificador-grid { grid-template-columns: 1fr; }
             .verificador-item.span-2 { grid-column: span 1; }
             .esocial-linha { flex-direction: column; align-items: stretch !important; }
             .filtro-linha-input { flex-direction: column; align-items: stretch; }
             .modal-box { padding: 20px 16px; }
+            .badge-polling-live { margin-left: 0; }
         }
     </style>
 </head>
@@ -424,8 +465,8 @@
             }
             if (setorNav === 'admin') {
                 const elAdmin = document.getElementById('menu-admin');
-                if (elAdmin) elAdmin.style.display = 'inline-block';
                 const elFin = document.getElementById('menu-financeiro');
+                if (elAdmin) elAdmin.style.display = 'inline-block';
                 if (elFin) elFin.style.display = 'inline-block';
             }
         </script>
@@ -436,6 +477,7 @@
             <div class="abas-setor-docs" id="abas-setor-docs">
                 <button type="button" class="aba-doc-btn active" data-aba="busca">📋 Buscar Colaborador</button>
                 <button type="button" class="aba-doc-btn" data-aba="verificador" id="btn-aba-verificador">🛡️ Painel Verificador (Informações Críticas)</button>
+                <span id="status-polling-badge" class="badge-polling-live" title="Atualização automática do banco a cada 3 segundos">● Tempo real (3s)</span>
             </div>
 
             <!-- ABA 1: BUSCA DE COLABORADORES -->
@@ -479,14 +521,14 @@
                 <div id="container-verificador-aba">
                     <div class="estado-vazio-docs" style="display: block;">
                         <strong>Nenhum documento em verificação no momento.</strong><br>
-                        <span style="font-size: 13px;">Selecione um colaborador na aba <strong>Buscar Colaborador</strong>, revise o modal e clique em <strong>Salvar e Imprimir Documentos</strong>.</span>
+                        <span style="font-size: 13px;">Selecione um colaborador na aba <strong>Buscar Colaborador</strong>, revise o modal e clique em <strong>Salvar e Verificar Documentos</strong>.</span>
                     </div>
                 </div>
             </div>
         </div>
     </main>
 
-    <!-- MODAL DE PREENCHIMENTO RÁPIDO -->
+    <!-- MODAL 1: PREENCHIMENTO RÁPIDO -->
     <div id="modal-docs" class="modal-overlay no-print" style="display:none;">
         <div class="modal-box">
             <h3>📝 Completar Dados do ASO</h3>
@@ -510,11 +552,13 @@
                     <label for="in-tipo-exame">Tipo de Exame:
                         <input type="text" id="in-tipo-exame" list="lista-tipos-exame" placeholder="Ex: Periódico">
                         <datalist id="lista-tipos-exame">
-                            <option value="Admissional">
-                            <option value="Periódico">
-                            <option value="Demissional">
-                            <option value="Retorno ao Trabalho">
-                            <option value="Mudança de Riscos Ocupacionais">
+                            <option value="ADMISSIONAL">
+                            <option value="DEMISSIONAL">
+                            <option value="PERIÓDICO">
+                            <option value="MUDANÇA DE RISCOS OCUPACIONAIS">
+                            <option value="RETORNO AO TRABALHO">
+                            <option value="COMPLEMENTAR">
+                            <option value="PARTICULAR">
                         </datalist>
                     </label>
                     
@@ -539,14 +583,14 @@
                     <div class="secao-titulo" style="margin-bottom: 0;">2. Mapeamento de Riscos (PGR)</div>
                     <label for="chk-salvar-funcao-base" style="display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--accent); cursor: pointer;">
                         <input type="checkbox" id="chk-salvar-funcao-base" checked style="width: 16px; height: 16px; cursor: pointer;">
-                        <span>Salvar/atualizar riscos no Cadastro Base de Funções</span>
+                        <span>Salvar/atualizar riscos na tabela funcoes_base</span>
                     </label>
                 </div>
                 <div class="grid-docs" style="grid-template-columns: 1fr;">
                     <label for="in-r-fisico">Risco Físico: <input type="text" id="in-r-fisico" value="Ausência de fatores de risco"></label>
                     <label for="in-r-quimico">Risco Químico: <input type="text" id="in-r-quimico" value="Ausência de fatores de risco"></label>
                     <label for="in-r-biologico">Risco Biológico: <input type="text" id="in-r-biologico" value="Ausência de fatores de risco"></label>
-                    <label for="in-r-ergonomico">Risco Ergonômico: <input type="text" id="in-r-ergonomico" value="Ausência de fatores de risco"></label>
+                    <label for="in-r-ergonomico">Risco Ergonômico (somente impressão ASO): <input type="text" id="in-r-ergonomico" value="Ausência de fatores de risco"></label>
                     <label for="in-r-acidente">Risco Acidente: <input type="text" id="in-r-acidente" value="Ausência de fatores de risco"></label>
                     <label for="in-r-psicossocial">Risco Psicossocial: <input type="text" id="in-r-psicossocial" value="Ausência de fatores de risco"></label>
                 </div>
@@ -598,7 +642,28 @@
 
             <div style="margin-top:22px; display:flex; justify-content:flex-end; gap:10px; flex-wrap: wrap;">
                 <button type="button" onclick="fecharModalDocs()" style="padding:10px 16px; border-radius:10px; border:1px solid var(--border-strong); background:var(--surface-muted); color: var(--text-strong); cursor:pointer; font-weight:600; font-family:inherit;">Cancelar</button>
-                <button type="button" id="btn-confirmar-impressao" class="btn-doc-acao" style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong, #003366) 100%); color: #ffffff; padding:10px 22px; font-size: 14px;">🖨️ Salvar e Imprimir Documentos</button>
+                <button type="button" id="btn-confirmar-impressao" class="btn-doc-acao" style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong, #003366) 100%); color: #ffffff; padding:10px 22px; font-size: 14px;">🛡️ Salvar e Abrir Painel Verificador</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: PAINEL VERIFICADOR DE INFORMAÇÕES CRÍTICAS -->
+    <div id="modal-verificador" class="modal-overlay no-print" style="display:none; z-index: 10000;">
+        <div class="modal-box modal-verificador-box">
+            <h3 style="color: #d97706;">🛡️ Painel Verificador — Informações Críticas</h3>
+            <p style="font-size: 13px; color: var(--text-muted); margin-top: -12px; margin-bottom: 16px;">
+                Confira os 7 dados críticos abaixo antes de liberar a impressão dos documentos oficiais.
+            </p>
+
+            <div id="container-verificador-modal"></div>
+
+            <div class="aviso-verificador-ok">
+                ✔ Dados salvos no sistema com sucesso. Confira as informações acima e clique no botão verde para imprimir.
+            </div>
+
+            <div style="margin-top: 22px; display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;">
+                <button type="button" id="btn-modal-verif-voltar" style="padding: 11px 18px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-muted); color: var(--text-strong); cursor: pointer; font-weight: 700; font-size: 13.5px; font-family: inherit;">✏️ Voltar e Corrigir Dados</button>
+                <button type="button" id="btn-modal-verif-imprimir" class="btn-doc-acao" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #ffffff; padding: 11px 20px; font-size: 13.5px;">🖨️ Confirmar e Imprimir Documentos</button>
             </div>
         </div>
     </div>
@@ -610,13 +675,13 @@
         <div class="pagina-a4" id="doc-aso-via1">
             <table class="tabela-sem-borda" style="width: 100%; margin-bottom: 5px;">
                 <tr>
-                    <td style="width: 25%; text-align: center; border: 1px solid #fff; height: 70px;"><img src="logo monad.png" alt="Logo Monad" style="max-width: 100%; max-height: 100%;"></td>
+                    <td style="width: 25%; text-align: center; border: 1px solid #fff; height: 60px; vertical-align: middle;"><img src="logo monad.png" alt="Logo Monad" class="logo-aso" style="max-height: 55px; max-width: 140px; width: auto; height: auto; object-fit: contain;"></td>
                     <td style="width: 50%; text-align: center; font-size: 11pt; font-weight: bold; line-height: 1.1;">
                         CLINICA MONAD – CNPJ: 53.678.700/0001-04<br>
                         Tel.: (93)99196-2206 / (92) 99265-9610<br>
                         E-mail: clinicamonadorixi@outlook.com
                     </td>
-                    <td style="width: 25%; text-align: center; border: 1px solid #fff; height: 70px;"></td>
+                    <td style="width: 25%; text-align: center; border: 1px solid #fff; height: 60px;"></td>
                 </tr>
             </table>
 
@@ -675,13 +740,13 @@
         <div class="pagina-a4" id="doc-aso-via2">
             <table class="tabela-sem-borda" style="width: 100%; margin-bottom: 5px;">
                 <tr>
-                    <td style="width: 25%; text-align: center; border: 1px solid #fff; height: 70px;"><img src="logo monad.png" alt="Logo Monad" style="max-width: 100%; max-height: 100%;"></td>
+                    <td style="width: 25%; text-align: center; border: 1px solid #fff; height: 60px; vertical-align: middle;"><img src="logo monad.png" alt="Logo Monad" class="logo-aso" style="max-height: 55px; max-width: 140px; width: auto; height: auto; object-fit: contain;"></td>
                     <td style="width: 50%; text-align: center; font-size: 11pt; font-weight: bold; line-height: 1.1;">
                         CLINICA MONAD – CNPJ: 53.678.700/0001-04<br>
                         Tel.: (93)99196-2206 / (92) 99265-9610<br>
                         E-mail: clinicamonadorixi@outlook.com
                     </td>
-                    <td style="width: 25%; text-align: center; border: 1px solid #fff; height: 70px;"></td>
+                    <td style="width: 25%; text-align: center; border: 1px solid #fff; height: 60px;"></td>
                 </tr>
             </table>
 
@@ -911,6 +976,14 @@
     <script>
         const RISCO_PADRAO_SISTEMA = 'Ausência de fatores de risco';
 
+        function obterDataAtualISO() {
+            const agora = new Date();
+            const ano = agora.getFullYear();
+            const mes = String(agora.getMonth() + 1).padStart(2, '0');
+            const dia = String(agora.getDate()).padStart(2, '0');
+            return `${ano}-${mes}-${dia}`;
+        }
+
         const normalizarTexto = (texto) => {
             if (!texto) return '';
             return String(texto).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -970,9 +1043,11 @@
                 document.getElementById('in-r-acidente').value = funcMatch.risco_acidente || RISCO_PADRAO_SISTEMA;
                 document.getElementById('in-r-psicossocial').value = funcMatch.risco_psicossocial || RISCO_PADRAO_SISTEMA;
                 try {
-                    let nrsArray = typeof funcMatch.nrs_aplicaveis === 'string' ? JSON.parse(funcMatch.nrs_aplicaveis) : funcMatch.nrs_aplicaveis;
-                    if (nrsArray && nrsArray.length > 0) {
-                        nrsArray.forEach(nr => adicionarLinhaNrModal(nr.nome, nr.status || 'aplica'));
+                    let nrsArray = typeof funcMatch.nrs_aplicaveis === 'string'
+                        ? JSON.parse(funcMatch.nrs_aplicaveis)
+                        : funcMatch.nrs_aplicaveis;
+                    if (Array.isArray(nrsArray) && nrsArray.length > 0) {
+                        nrsArray.forEach(nr => adicionarLinhaNrModal(nr.nome, nr.status ?? 'aplica'));
                     }
                 } catch (err) {}
             } else if (sobrescreverSeVazio) {
@@ -1037,6 +1112,9 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             window.empresaIdAtualModal = null;
+            window.dbEmpresas = [];
+            window.dbFuncoes = [];
+            window.dbEsocial = [];
 
             document.querySelectorAll('#abas-setor-docs .aba-doc-btn').forEach(btn => {
                 btn.addEventListener('click', () => ativarAbaDocumento(btn.dataset.aba));
@@ -1059,31 +1137,24 @@
                 });
             }
 
-            try {
-                const [resEmpSug, resEsoSug] = await Promise.all([
-                    supabase.from('empresas_base').select('nome_fantasia, razao_social'),
-                    supabase.from('esocial_exames').select('exame_nome, codigo')
-                ]);
-
-                if (resEmpSug.data) {
-                    const datalist = document.getElementById('lista-empresas-sugestoes');
-                    datalist.innerHTML = resEmpSug.data.map(e => `<option value="${escaparHtml(e.razao_social || e.nome_fantasia)}">${escaparHtml(e.nome_fantasia)}</option>`).join('');
-                }
-
-                if (resEsoSug.data) {
-                    window.dbEsocial = resEsoSug.data;
-                    const datalistEso = document.getElementById('lista-exames-esocial-sugestoes');
-                    datalistEso.innerHTML = resEsoSug.data.map(e => `<option value="${escaparHtml(e.exame_nome)}">Cód. ${escaparHtml(e.codigo)}</option>`).join('');
-                }
-            } catch (err) {
-                console.error("Erro ao carregar datalists:", err);
-            }
-
             const tabela = document.getElementById('lista-pacientes');
             const inputData = document.getElementById('filtro-data');
             const inputPesq = document.getElementById('pesquisa-paciente');
+            const modalDocsEl = document.getElementById('modal-docs');
+            const modalVerificadorEl = document.getElementById('modal-verificador');
+            const statusPollingBadge = document.getElementById('status-polling-badge');
+
             let databasePacientes = [];
             let pacienteSelecionadoParaImpressao = null;
+            let modoBuscaAtual = 'data';
+            let isPolling = false;
+            let timerPolling = null;
+
+            let ultimoHashPacientes = '';
+            let ultimoHashEmpresas = '';
+            let ultimoHashEsocial = '';
+
+            inputData.value = obterDataAtualISO();
 
             function formatarDataBR(data) {
                 if (!data) return '-';
@@ -1094,7 +1165,7 @@
             }
 
             function formatarDataParaInput(data) {
-                if (!data) return new Date().toISOString().split('T')[0];
+                if (!data) return obterDataAtualISO();
                 if (data.includes('/')) {
                     const partes = data.split('/');
                     if (partes.length === 3) return `${partes[2]}-${partes[1]}-${partes[0]}`;
@@ -1137,6 +1208,170 @@
                 return idade >= 0 ? `${idade} anos` : '';
             }
 
+            function atualizarDatalistsEmMemoria(empresasLista, esocialLista) {
+                const hashEmp = JSON.stringify(empresasLista.map(e => [e.id, e.nome_fantasia, e.razao_social]));
+                if (hashEmp !== ultimoHashEmpresas) {
+                    ultimoHashEmpresas = hashEmp;
+                    const datalist = document.getElementById('lista-empresas-sugestoes');
+                    if (datalist) {
+                        datalist.innerHTML = empresasLista
+                            .map(e => `<option value="${escaparHtml(e.razao_social || e.nome_fantasia)}">${escaparHtml(e.nome_fantasia || '')}</option>`)
+                            .join('');
+                    }
+                }
+
+                const hashEso = JSON.stringify(esocialLista.map(e => [e.exame_nome, e.codigo]));
+                if (hashEso !== ultimoHashEsocial) {
+                    ultimoHashEsocial = hashEso;
+                    const datalistEso = document.getElementById('lista-exames-esocial-sugestoes');
+                    if (datalistEso) {
+                        datalistEso.innerHTML = esocialLista
+                            .map(e => `<option value="${escaparHtml(e.exame_nome)}">Cód. ${escaparHtml(e.codigo)}</option>`)
+                            .join('');
+                    }
+                }
+            }
+
+            function renderizarTabela(pacientes) {
+                const hashNovo = JSON.stringify(pacientes.map(p => [p.id, p.data_exame, p.empresa, p.nome, p.cpf, p.funcao]));
+                if (hashNovo === ultimoHashPacientes) return;
+                ultimoHashPacientes = hashNovo;
+
+                tabela.innerHTML = "";
+                pacientes.forEach((pac) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><div style="font-size: 11px; font-weight:700; color:var(--accent); margin-bottom:4px;">📅 ${formatarDataBR(pac.data_exame)}</div><span style="font-size: 13px;">${escaparHtml(pac.empresa)}</span></td>
+                        <td><strong>${escaparHtml(pac.nome)}</strong></td>
+                        <td>${escaparHtml(pac.cpf || '-')}</td>
+                        <td>${escaparHtml(pac.funcao || '-')}</td>
+                        <td style="text-align: center;"><button type="button" class="btn-gerar-docs" data-id="${pac.id}">📄 Gerar Documentos</button></td>
+                    `;
+                    tabela.appendChild(tr);
+                });
+            }
+
+            function montarQueryAtendimentos(tipo) {
+                let query = supabase.from('atendimentos').select('*').order('created_at', { ascending: false });
+
+                if (tipo === 'texto') {
+                    const termo = inputPesq.value.trim();
+                    if (!termo) return null;
+                    query = query.or(`nome.ilike.%${termo}%,cpf.ilike.%${termo}%`).limit(1000);
+                } else {
+                    query = query.eq('data_exame', inputData.value);
+                }
+                return query;
+            }
+
+            async function sincronizarBancoCompleto({ silencioso = false } = {}) {
+                if (isPolling) return;
+                isPolling = true;
+
+                if (!silencioso) {
+                    document.getElementById('msg-carregando').style.display = "block";
+                    document.getElementById('msg-vazio').style.display = "none";
+                }
+
+                try {
+                    const queryAtendimentos = montarQueryAtendimentos(modoBuscaAtual);
+
+                    const [resAtend, resEmp, resFunc, resEso] = await Promise.all([
+                        queryAtendimentos ? queryAtendimentos : Promise.resolve({ data: [], error: null }),
+                        supabase.from('empresas_base').select('*').order('nome_fantasia', { ascending: true }),
+                        supabase.from('funcoes_base').select('*'),
+                        supabase.from('esocial_exames').select('*')
+                    ]);
+
+                    if (resEmp.data) {
+                        window.dbEmpresas = resEmp.data;
+                    }
+                    if (resFunc.data) {
+                        window.dbFuncoes = resFunc.data;
+                    }
+                    if (resEso.data) {
+                        window.dbEsocial = resEso.data;
+                    }
+
+                    atualizarDatalistsEmMemoria(window.dbEmpresas, window.dbEsocial);
+
+                    if (resAtend.error) throw resAtend.error;
+
+                    const lista = resAtend.data || [];
+                    databasePacientes = lista;
+
+                    if (lista.length > 0) {
+                        document.getElementById('msg-vazio').style.display = "none";
+                        renderizarTabela(lista);
+                    } else {
+                        ultimoHashPacientes = '[]';
+                        tabela.innerHTML = "";
+                        document.getElementById('msg-vazio').style.display = "block";
+                    }
+
+                    if (statusPollingBadge) {
+                        statusPollingBadge.textContent = '● Tempo real (3s)';
+                        statusPollingBadge.style.color = '#059669';
+                    }
+                } catch (err) {
+                    console.error("Erro na sincronização com o banco:", err);
+                    if (statusPollingBadge) {
+                        statusPollingBadge.textContent = '● Reconectando...';
+                        statusPollingBadge.style.color = '#d97706';
+                    }
+                } finally {
+                    if (!silencioso) {
+                        document.getElementById('msg-carregando').style.display = "none";
+                    }
+                    isPolling = false;
+                }
+            }
+
+            function agendarProximoPolling() {
+                clearTimeout(timerPolling);
+                timerPolling = setTimeout(async () => {
+                    if (!document.hidden) {
+                        await sincronizarBancoCompleto({ silencioso: true });
+                    }
+                    agendarProximoPolling();
+                }, 3000);
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) {
+                    sincronizarBancoCompleto({ silencioso: true });
+                }
+            });
+
+            window.executarBusca = async function(tipo) {
+                if (tipo === 'texto') {
+                    const termo = inputPesq.value.trim();
+                    if (!termo) {
+                        alert("Digite um nome ou CPF.");
+                        return;
+                    }
+                    modoBuscaAtual = 'texto';
+                } else {
+                    modoBuscaAtual = 'data';
+                }
+                ultimoHashPacientes = '';
+                await sincronizarBancoCompleto({ silencioso: false });
+            };
+
+            inputData.addEventListener('change', () => {
+                modoBuscaAtual = 'data';
+                ultimoHashPacientes = '';
+                sincronizarBancoCompleto({ silencioso: false });
+            });
+
+            inputPesq.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') window.executarBusca('texto');
+            });
+
+            // Carga inicial + início do ciclo de polling a cada 3 segundos
+            await sincronizarBancoCompleto({ silencioso: false });
+            agendarProximoPolling();
+
             function gerarOpcoesEsocial(exameNome) {
                 const normalizedBusca = normalizarTexto(exameNome);
                 const isPsico = normalizedBusca.includes('psicossocial');
@@ -1145,7 +1380,7 @@
                     window.dbEsocial.forEach(eso => {
                         const normalizedEso = normalizarTexto(eso.exame_nome);
                         const isMatch = (isPsico && normalizedEso.includes('psicossocial')) || (normalizedEso === normalizedBusca);
-                        selectOptions += `<option value="${eso.codigo}" ${isMatch ? 'selected' : ''}>${eso.exame_nome} (Cód: ${eso.codigo})</option>`;
+                        selectOptions += `<option value="${escaparHtml(eso.codigo)}" ${isMatch ? 'selected' : ''}>${escaparHtml(eso.exame_nome)} (Cód: ${escaparHtml(eso.codigo)})</option>`;
                     });
                 }
                 return selectOptions;
@@ -1201,7 +1436,7 @@
                 const pVazio = containerEso.querySelector('p');
                 if (pVazio) pVazio.remove();
 
-                const dataBaseISO = inputDataEx.value || document.getElementById('in-data-aso').value || new Date().toISOString().split('T')[0];
+                const dataBaseISO = inputDataEx.value || document.getElementById('in-data-aso').value || obterDataAtualISO();
                 const opcoes = gerarOpcoesEsocial(nomeBruto);
                 const isTranscricao = modo === 'transcricao';
 
@@ -1214,7 +1449,7 @@
                 );
 
                 inputNome.value = '';
-                inputDataEx.value = document.getElementById('in-data-aso').value || new Date().toISOString().split('T')[0];
+                inputDataEx.value = document.getElementById('in-data-aso').value || obterDataAtualISO();
 
                 if (isTranscricao) {
                     const linhas = containerEso.querySelectorAll('.esocial-linha');
@@ -1234,72 +1469,13 @@
                 }
             });
 
-            inputData.value = new Date().toISOString().split('T')[0];
-
-            window.executarBusca = async function(tipo) {
-                document.getElementById('msg-carregando').style.display = "block";
-                tabela.innerHTML = "";
-                document.getElementById('msg-vazio').style.display = "none";
-
-                try {
-                    let query = supabase.from('atendimentos').select('*').order('created_at', { ascending: false });
-
-                    if (tipo === 'data') {
-                        query = query.eq('data_exame', inputData.value);
-                    } else if (tipo === 'texto') {
-                        const termo = inputPesq.value.trim();
-                        if (!termo) {
-                            alert("Digite um nome ou CPF.");
-                            document.getElementById('msg-carregando').style.display = "none";
-                            return;
-                        }
-                        query = query.or(`nome.ilike.%${termo}%,cpf.ilike.%${termo}%`).limit(1000);
-                    } 
-
-                    const { data, error } = await query;
-                    document.getElementById('msg-carregando').style.display = "none";
-                    if (error) throw error;
-
-                    if (data && data.length > 0) {
-                        databasePacientes = data;
-                        renderizarTabela(data);
-                    } else {
-                        document.getElementById('msg-vazio').style.display = "block";
-                    }
-                } catch (err) {
-                    console.error("Erro na busca:", err);
-                    document.getElementById('msg-carregando').style.display = "none";
-                }
-            };
-
-            inputPesq.addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') window.executarBusca('texto');
-            });
-
-            function renderizarTabela(pacientes) {
-                tabela.innerHTML = "";
-                pacientes.forEach((pac) => {
-                    const tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <td><div style="font-size: 11px; font-weight:700; color:var(--accent); margin-bottom:4px;">📅 ${formatarDataBR(pac.data_exame)}</div><span style="font-size: 13px;">${escaparHtml(pac.empresa)}</span></td>
-                        <td><strong>${escaparHtml(pac.nome)}</strong></td>
-                        <td>${escaparHtml(pac.cpf || '-')}</td>
-                        <td>${escaparHtml(pac.funcao || '-')}</td>
-                        <td style="text-align: center;"><button type="button" class="btn-gerar-docs" data-id="${pac.id}">📄 Gerar Documentos</button></td>
-                    `;
-                    tabela.appendChild(tr);
-                });
-            }
-
-            window.executarBusca('data'); 
-
             document.getElementById('in-funcao').addEventListener('input', (e) => {
                 aplicarDadosFuncaoPorEmpresa(e.target.value, window.empresaIdAtualModal, false);
             });
 
             document.getElementById('chk-imprimir-psico').addEventListener('change', function() {
                 const containerEso = document.getElementById('container-esocial-modal');
-                const dataBaseISO = document.getElementById('in-data-aso').value || new Date().toISOString().split('T')[0];
+                const dataBaseISO = document.getElementById('in-data-aso').value || obterDataAtualISO();
                 
                 if (this.checked) {
                     let exists = false;
@@ -1329,27 +1505,23 @@
                 const nomeSelecionado = normalizarTexto(e.target.value);
                 window.empresaIdAtualModal = null;
 
-                if (!nomeSelecionado) {
+                if (!nomeSelecionado || nomeSelecionado === 'x') {
+                    document.getElementById('in-cnpj').value = '';
                     aplicarDadosFuncaoPorEmpresa(document.getElementById('in-funcao').value, null, false);
                     return;
                 }
 
-                document.getElementById('in-cnpj').placeholder = "Buscando...";
-                try {
-                    const { data } = await supabase.from('empresas_base').select('*');
-                    if (data) {
-                        const empMatch = data.find(emp => normalizarTexto(emp.nome_fantasia) === nomeSelecionado || normalizarTexto(emp.razao_social) === nomeSelecionado);
-                        if (empMatch) {
-                            window.empresaIdAtualModal = empMatch.id;
-                            document.getElementById('in-cnpj').value = empMatch.cnpj || '';
-                            if (empMatch.medico_coordenador) document.getElementById('in-medico-pcmso').value = empMatch.medico_coordenador;
-                        } else {
-                            document.getElementById('in-cnpj').value = '';
-                            document.getElementById('in-cnpj').placeholder = "00.000.000/0000-00";
-                        }
-                    }
-                } catch (err) {
-                    console.error("Erro ao buscar detalhes da empresa", err);
+                const empMatch = (window.dbEmpresas || []).find(
+                    emp => normalizarTexto(emp.nome_fantasia) === nomeSelecionado || normalizarTexto(emp.razao_social) === nomeSelecionado
+                );
+
+                if (empMatch) {
+                    window.empresaIdAtualModal = empMatch.id;
+                    document.getElementById('in-cnpj').value = empMatch.cnpj || '';
+                    if (empMatch.medico_coordenador) document.getElementById('in-medico-pcmso').value = empMatch.medico_coordenador;
+                } else {
+                    document.getElementById('in-cnpj').value = '';
+                    document.getElementById('in-cnpj').placeholder = "00.000.000/0000-00";
                 }
 
                 aplicarDadosFuncaoPorEmpresa(document.getElementById('in-funcao').value, window.empresaIdAtualModal, false);
@@ -1384,7 +1556,9 @@
                     window.dbEsocial = esocialDB;
                     
                     const nomeEmpresaBusca = normalizarTexto(pac.empresa);
-                    const empMatch = empresasDB.find(emp => normalizarTexto(emp.nome_fantasia) === nomeEmpresaBusca || normalizarTexto(emp.razao_social) === nomeEmpresaBusca);
+                    const empMatch = (nomeEmpresaBusca && nomeEmpresaBusca !== 'x')
+                        ? empresasDB.find(emp => normalizarTexto(emp.nome_fantasia) === nomeEmpresaBusca || normalizarTexto(emp.razao_social) === nomeEmpresaBusca)
+                        : null;
                     
                     if (empMatch) {
                         window.empresaIdAtualModal = empMatch.id;
@@ -1401,10 +1575,7 @@
                     document.getElementById('in-rg').value = pac.rg || '';
                     document.getElementById('in-dn').value = formatarDataNascimentoInput(pac.data_nascimento);
 
-                    let tipoInicial = (pac.tipo_exame || '').replace(/[\(\)]/g, '').trim();
-                    if (tipoInicial.length > 0) {
-                        tipoInicial = tipoInicial.charAt(0).toUpperCase() + tipoInicial.slice(1).toLowerCase();
-                    }
+                    const tipoInicial = (pac.tipo_exame || '').replace(/[\(\)]/g, '').trim();
                     document.getElementById('in-tipo-exame').value = tipoInicial;
 
                     document.getElementById('in-funcao').value = pac.funcao || '';
@@ -1423,7 +1594,7 @@
                     let examesStr = [pac.exames_clinicos, pac.exames_raiox, pac.exames_lab].filter(ex => ex && ex !== 'Nenhum' && ex.trim() !== '').join(',');
                     let arrayExames = examesStr ? examesStr.split(',').map(ex => ex.trim()).filter(ex => ex !== '') : [];
                     if (pac.audiometria) arrayExames.push("Audiometria");
-                    if (pac.consulta_clinica) arrayExames.push("Av. Clínica Ocupacional ");
+                    if (pac.consulta_clinica) arrayExames.push("Av. Clínica Ocupacional");
                     
                     arrayExames = arrayExames.filter(ex => !normalizarTexto(ex).includes('psicossocial'));
 
@@ -1487,33 +1658,58 @@
                     console.error("Falha na consulta direta:", error);
                 } finally {
                     document.getElementById('msg-carregando').style.display = "none";
-                    document.getElementById('modal-docs').style.display = 'flex';
+                    modalDocsEl.style.display = 'flex';
                 }
             });
 
             window.fecharModalDocs = function(manterPaciente = false) {
-                document.getElementById('modal-docs').style.display = 'none';
+                modalDocsEl.style.display = 'none';
                 if (!manterPaciente) {
                     pacienteSelecionadoParaImpressao = null;
                     window.empresaIdAtualModal = null;
                 }
             };
 
+            window.fecharModalVerificador = function() {
+                modalVerificadorEl.style.display = 'none';
+            };
+
             window.reabrirModalParaCorrecao = function() {
+                fecharModalVerificador();
                 ativarAbaDocumento('busca');
                 if (pacienteSelecionadoParaImpressao) {
-                    document.getElementById('modal-docs').style.display = 'flex';
+                    modalDocsEl.style.display = 'flex';
                 }
             };
 
-            async function sincronizarFuncaoBaseComModal({ empresaVal, cnpjVal, medicoVal, funcaoVal, riscos, nrsNomes }) {
-                if (!funcaoVal || funcaoVal === '---') return;
+            document.getElementById('btn-modal-verif-voltar').addEventListener('click', () => {
+                window.reabrirModalParaCorrecao();
+            });
+
+            document.getElementById('btn-modal-verif-imprimir').addEventListener('click', () => {
+                fecharModalVerificador();
+                setTimeout(() => {
+                    window.print();
+                }, 120);
+            });
+
+            // Sincronização exata com as colunas reais da tabela funcoes_base:
+            // id, nome_funcao, risco_fisico, risco_quimico, risco_biologico,
+            // risco_acidente, nrs_aplicaveis, created_at, empresa_id, risco_psicossocial
+            async function sincronizarFuncaoBaseComModal({ empresaVal, cnpjVal, medicoVal, funcaoVal, riscos, nrsLista }) {
+                const funcLimpa = String(funcaoVal || '').trim();
+                const empLimpa = String(empresaVal || '').trim();
+
+                if (!funcLimpa || funcLimpa === '---' || normalizarTexto(funcLimpa) === 'x') return;
+                if (!empLimpa || empLimpa === '---' || normalizarTexto(empLimpa) === 'x') return;
 
                 let empresaId = window.empresaIdAtualModal;
 
-                if (!empresaId && empresaVal && empresaVal !== '---') {
-                    const { data: empresasLista } = await supabase.from('empresas_base').select('*');
-                    const buscaEmp = normalizarTexto(empresaVal);
+                if (!empresaId) {
+                    const { data: empresasLista, error: errEmpList } = await supabase.from('empresas_base').select('*');
+                    if (errEmpList) throw errEmpList;
+
+                    const buscaEmp = normalizarTexto(empLimpa);
                     const empEncontrada = (empresasLista || []).find(
                         emp => normalizarTexto(emp.nome_fantasia) === buscaEmp || normalizarTexto(emp.razao_social) === buscaEmp
                     );
@@ -1525,8 +1721,8 @@
                         const { data: novaEmp, error: errEmp } = await supabase
                             .from('empresas_base')
                             .insert([{
-                                nome_fantasia: empresaVal,
-                                razao_social: empresaVal,
+                                nome_fantasia: empLimpa,
+                                razao_social: empLimpa,
                                 cnpj: cnpjVal === '---' ? '' : cnpjVal,
                                 medico_coordenador: medicoVal === '---' ? '' : medicoVal
                             }])
@@ -1543,16 +1739,18 @@
 
                 if (!empresaId) return;
 
-                const jsonNrs = (nrsNomes || [])
-                    .map(nome => ({ nome: String(nome).trim(), status: '' }))
-                    .filter(n => n.nome);
+                const jsonNrs = (nrsLista || [])
+                    .map(nr => ({
+                        nome: String(nr.nome || '').trim(),
+                        status: String(nr.status || '').trim()
+                    }))
+                    .filter(n => n.nome !== '');
 
-                const baseDados = {
+                const payloadFuncaoBase = {
                     empresa_id: empresaId,
                     risco_fisico: riscos.fisico || RISCO_PADRAO_SISTEMA,
                     risco_quimico: riscos.quimico || RISCO_PADRAO_SISTEMA,
                     risco_biologico: riscos.biologico || RISCO_PADRAO_SISTEMA,
-                    risco_ergonomico: riscos.ergonomico || RISCO_PADRAO_SISTEMA,
                     risco_acidente: riscos.acidente || RISCO_PADRAO_SISTEMA,
                     risco_psicossocial: riscos.psicossocial || RISCO_PADRAO_SISTEMA,
                     nrs_aplicaveis: jsonNrs
@@ -1566,19 +1764,19 @@
                 if (errBuscaFunc) throw errBuscaFunc;
 
                 const funcMatch = (funcoesExistentes || []).find(
-                    f => normalizarTexto(f.nome_funcao) === normalizarTexto(funcaoVal)
+                    f => normalizarTexto(f.nome_funcao) === normalizarTexto(funcLimpa)
                 );
 
                 if (funcMatch) {
                     const { error: errUpd } = await supabase
                         .from('funcoes_base')
-                        .update({ ...baseDados, nome_funcao: funcMatch.nome_funcao })
+                        .update({ ...payloadFuncaoBase, nome_funcao: funcMatch.nome_funcao })
                         .eq('id', funcMatch.id);
                     if (errUpd) throw errUpd;
                 } else {
                     const { error: errIns } = await supabase
                         .from('funcoes_base')
-                        .insert([{ ...baseDados, nome_funcao: funcaoVal }]);
+                        .insert([{ ...payloadFuncaoBase, nome_funcao: funcLimpa }]);
                     if (errIns) throw errIns;
                 }
 
@@ -1586,7 +1784,7 @@
                 if (funcoesAtualizadas) window.dbFuncoes = funcoesAtualizadas;
             }
 
-            function montarHtmlCardsVerificador(dadosCriticos, prefixo = 'aba-v') {
+            function montarHtmlCardsVerificador(dadosCriticos, prefixo = 'modal-v') {
                 const itens = [
                     { rotulo: 'Nome da Empresa', valor: dadosCriticos.empresa, span2: true },
                     { rotulo: 'Nome do Colaborador', valor: dadosCriticos.nome, span2: true },
@@ -1612,114 +1810,34 @@
                 `;
             }
 
-            function atualizarAbaVerificadoraInterna(dadosCriticos) {
-                const container = document.getElementById('container-verificador-aba');
-                container.innerHTML = `
-                    <p style="font-size: 13.5px; color: var(--text-muted); margin-top: 0; margin-bottom: 16px;">
-                        Confira os 7 dados críticos abaixo antes de liberar a impressão oficial:
-                    </p>
-                    ${montarHtmlCardsVerificador(dadosCriticos, 'aba-v')}
-                    <div style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;">
-                        <button type="button" onclick="reabrirModalParaCorrecao()" style="padding:10px 16px; border-radius:10px; border:1px solid var(--border-strong); background:var(--surface-muted); color: var(--text-strong); cursor:pointer; font-weight:600; font-family:inherit;">✏️ Voltar e Corrigir Dados</button>
-                        <button type="button" onclick="window.print()" class="btn-doc-acao" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #ffffff; padding:10px 22px; font-size: 14px;">🖨️ Confirmar e Imprimir Documentos</button>
-                    </div>
-                `;
-            }
-
-            function abrirNovaJanelaPainelVerificador(janela, dadosCriticos, htmlDocumentosProntos) {
-                if (!janela || janela.closed) {
-                    ativarAbaDocumento('verificador');
-                    return;
+            function abrirModalPainelVerificador(dadosCriticos) {
+                const containerModal = document.getElementById('container-verificador-modal');
+                if (containerModal) {
+                    containerModal.innerHTML = montarHtmlCardsVerificador(dadosCriticos, 'modal-v');
                 }
 
-                const doc = janela.document;
-                doc.title = 'Painel Verificador — Informações Críticas do ASO';
-                doc.head.innerHTML = '';
-
-                const baseEl = doc.createElement('base');
-                baseEl.href = window.location.href;
-                doc.head.appendChild(baseEl);
-
-                document.querySelectorAll('style').forEach(st => {
-                    doc.head.appendChild(doc.importNode(st, true));
-                });
-
-                const stylePopup = doc.createElement('style');
-                stylePopup.textContent = `
-                    @media screen {
-                        body { margin: 0; padding: 24px; font-family: 'Segoe UI', Roboto, Arial, sans-serif; background: #f1f5f9; color: #0f172a; }
-                        .area-impressao-popup { display: none !important; }
-                        .card-verificador { max-width: 720px; margin: 0 auto; background: #ffffff; border-radius: 14px; border: 1px solid #cbd5e1; border-top: 5px solid #d97706; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12); padding: 24px; }
-                        .verificador-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-                        .verificador-item { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 14px; display: flex; align-items: flex-start; gap: 10px; }
-                        .verificador-item.span-2 { grid-column: span 2; }
-                        .verificador-item input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; accent-color: #059669; cursor: pointer; }
-                        .verificador-item label { display: flex; flex-direction: column; gap: 3px; cursor: pointer; width: 100%; }
-                        .verificador-rotulo { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b; letter-spacing: 0.4px; }
-                        .verificador-valor { font-size: 15px; font-weight: 700; color: #0f172a; }
-                    }
-                    @media print {
-                        .card-verificador { display: none !important; }
-                        .area-impressao-popup { display: block !important; width: 100%; }
-                    }
-                `;
-                doc.head.appendChild(stylePopup);
-
-                doc.body.innerHTML = `
-                    <div class="card-verificador no-print">
-                        <div style="border-bottom: 1px solid #e2e8f0; padding-bottom: 14px; margin-bottom: 18px;">
-                            <h1 style="margin: 0; font-size: 19px; color: #b45309; text-align: left;">🛡️ Painel Verificador — Informações Críticas</h1>
-                            <p style="margin: 6px 0 0 0; font-size: 13px; color: #475569;">Confira os 7 dados críticos abaixo antes de iniciar a impressão dos documentos oficiais.</p>
+                const containerAba = document.getElementById('container-verificador-aba');
+                if (containerAba) {
+                    containerAba.innerHTML = `
+                        <p style="font-size: 13.5px; color: var(--text-muted); margin-top: 0; margin-bottom: 16px;">
+                            Último documento conferido no Painel Verificador:
+                        </p>
+                        ${montarHtmlCardsVerificador(dadosCriticos, 'aba-v')}
+                        <div style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;">
+                            <button type="button" onclick="reabrirModalParaCorrecao()" style="padding:10px 16px; border-radius:10px; border:1px solid var(--border-strong); background:var(--surface-muted); color: var(--text-strong); cursor:pointer; font-weight:600; font-family:inherit;">✏️ Voltar e Corrigir Dados</button>
+                            <button type="button" onclick="window.print()" class="btn-doc-acao" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #ffffff; padding:10px 22px; font-size: 14px;">🖨️ Confirmar e Imprimir Documentos</button>
                         </div>
-                        ${montarHtmlCardsVerificador(dadosCriticos, 'pop-v')}
-                        <div style="margin-top: 14px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 8px; padding: 10px 12px; font-size: 12.5px; font-weight: 600;">
-                            ✔ Dados salvos com sucesso. Clique no botão verde abaixo para imprimir os documentos agora.
-                        </div>
-                        <div style="margin-top: 22px; display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;">
-                            <button type="button" id="btn-pop-voltar" style="border:none; border-radius:10px; padding:11px 18px; font-size:13.5px; font-weight:700; cursor:pointer; background:#e2e8f0; color:#1e293b;">✏️ Voltar e Corrigir Dados</button>
-                            <button type="button" id="btn-pop-imprimir" style="border:none; border-radius:10px; padding:11px 18px; font-size:13.5px; font-weight:700; cursor:pointer; background:linear-gradient(135deg, #059669 0%, #047857 100%); color:#ffffff; box-shadow:0 4px 12px rgba(5,150,105,0.3);">🖨️ Confirmar e Imprimir Documentos</button>
-                        </div>
-                    </div>
-                    <div class="area-impressao-popup">${htmlDocumentosProntos}</div>
-                `;
-
-                const btnVoltar = doc.getElementById('btn-pop-voltar');
-                const btnImprimirPop = doc.getElementById('btn-pop-imprimir');
-
-                if (btnVoltar) {
-                    btnVoltar.addEventListener('click', () => {
-                        if (window.opener && !window.opener.closed) {
-                            window.opener.reabrirModalParaCorrecao();
-                            window.opener.focus();
-                        }
-                        janela.close();
-                    });
+                    `;
                 }
 
-                if (btnImprimirPop) {
-                    btnImprimirPop.addEventListener('click', () => {
-                        janela.focus();
-                        janela.print();
-                    });
-                }
-
-                janela.focus();
+                modalVerificadorEl.style.display = 'flex';
+                document.getElementById('btn-modal-verif-imprimir')?.focus();
             }
 
             document.getElementById('btn-confirmar-impressao').addEventListener('click', async () => {
                 if (!pacienteSelecionadoParaImpressao) return;
                 const pac = pacienteSelecionadoParaImpressao;
                 const btnImprimir = document.getElementById('btn-confirmar-impressao');
-
-                const novaJanela = window.open(
-                    '',
-                    'PainelVerificadorASO',
-                    'width=820,height=860,menubar=no,toolbar=no,location=no,status=no,scrollbars=yes,resizable=yes'
-                );
-
-                if (novaJanela && !novaJanela.closed) {
-                    novaJanela.document.body.innerHTML = '<div style="font-family:Arial,sans-serif;text-align:center;margin-top:40vh;color:#1e293b;"><strong>⏳ Salvando informações e carregando Painel Verificador...</strong></div>';
-                }
 
                 const dataAsoInputVal = document.getElementById('in-data-aso').value;
                 const dataAsoBR = dataAsoInputVal ? formatarDataBR(dataAsoInputVal) : formatarDataBR(pac.data_exame);
@@ -1745,11 +1863,9 @@
                 const dnBR = dnInputVal ? formatarDataBR(dnInputVal) : formatarDataBR(pac.data_nascimento);
                 const funcaoVal = document.getElementById('in-funcao').value.trim() || pac.funcao || '---';
 
-                let tipoExameLimpo = document.getElementById('in-tipo-exame').value.trim() || pac.tipo_exame || '';
-                tipoExameLimpo = tipoExameLimpo.replace(/[\(\)]/g, '').trim();
-                if (tipoExameLimpo.length > 0) {
-                    tipoExameLimpo = tipoExameLimpo.charAt(0).toUpperCase() + tipoExameLimpo.slice(1).toLowerCase();
-                }
+                const tipoExameLimpo = (document.getElementById('in-tipo-exame').value.trim() || pac.tipo_exame || '')
+                    .replace(/[\(\)]/g, '')
+                    .trim();
 
                 document.querySelectorAll('.out-empresa').forEach(el => el.textContent = empresaVal);
                 document.querySelectorAll('.out-nome').forEach(el => el.textContent = nomeVal);
@@ -1805,12 +1921,14 @@
 
                 const linhasNrModal = document.querySelectorAll('.nr-linha-modal');
                 let listaNrsHtml = [];
-                let listaNrsNomesBase = [];
+                let listaNrsParaBase = [];
 
                 linhasNrModal.forEach(linha => {
                     const nomeNr = linha.querySelector('.modal-nr-nome').value.trim();
                     const statusNr = linha.querySelector('.modal-nr-status').value;
-                    if (nomeNr) listaNrsNomesBase.push(nomeNr);
+                    if (nomeNr) {
+                        listaNrsParaBase.push({ nome: nomeNr, status: statusNr });
+                    }
                     if (nomeNr && statusNr) {
                         const chkApto = statusNr === 'apto' ? '☑' : '☐';
                         const chkInapto = statusNr === 'inapto' ? '☑' : '☐';
@@ -1860,14 +1978,14 @@
                             medicoVal,
                             funcaoVal,
                             riscos: riscosModal,
-                            nrsNomes: listaNrsNomesBase
+                            nrsLista: listaNrsParaBase
                         });
                     }
                 } catch (err) {
                     console.error("Erro ao salvar dados no banco:", err);
                     alert("⚠️ Aviso ao salvar no banco (" + err.message + "). O Painel Verificador será aberto mesmo assim.");
                 } finally {
-                    btnImprimir.textContent = "🖨️ Salvar e Imprimir Documentos";
+                    btnImprimir.textContent = "🛡️ Salvar e Abrir Painel Verificador";
                     btnImprimir.disabled = false;
                 }
 
@@ -1952,11 +2070,8 @@
                     dataNascimento: dnBR
                 };
 
-                atualizarAbaVerificadoraInterna(dadosCriticos);
                 fecharModalDocs(true);
-
-                const htmlDocumentosProntos = document.getElementById('area-documentos-principal').innerHTML;
-                abrirNovaJanelaPainelVerificador(novaJanela, dadosCriticos, htmlDocumentosProntos);
+                abrirModalPainelVerificador(dadosCriticos);
             });
         });
     </script>

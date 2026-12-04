@@ -104,7 +104,7 @@
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 16px;
-            margin-bottom: 22px;
+            margin-bottom: 18px;
         }
 
         .card-kpi {
@@ -139,6 +139,23 @@
         .card-kpi.destaque {
             border-left: 4px solid var(--accent);
             background: linear-gradient(135deg, var(--surface) 0%, var(--accent-soft) 100%);
+        }
+
+        .alerta-sem-valor-banner {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: var(--warning-soft);
+            color: var(--warning);
+            border: 1px solid rgba(217, 119, 6, 0.4);
+            border-left: 4px solid var(--warning);
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            font-weight: 600;
         }
 
         .titulo-faturamento-box {
@@ -176,6 +193,19 @@
             padding: 3px 8px;
             border-radius: 999px;
             text-transform: uppercase;
+        }
+
+        .badge-sem-valor {
+            display: inline-block;
+            background: var(--warning-soft);
+            color: var(--warning);
+            border: 1px solid rgba(217, 119, 6, 0.4);
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            margin-right: 6px;
+            vertical-align: middle;
         }
 
         .estado-vazio-financeiro {
@@ -233,6 +263,11 @@
             padding: 12px 14px;
             border-radius: 10px;
             margin-bottom: 10px;
+        }
+
+        .linha-preco-modal.zerado {
+            border-color: rgba(217, 119, 6, 0.45);
+            background: var(--warning-soft);
         }
 
         .linha-preco-modal input {
@@ -414,6 +449,11 @@
                     </div>
                 </div>
 
+                <div id="alerta-exames-sem-valor" class="alerta-sem-valor-banner">
+                    <span id="texto-alerta-sem-valor">⚠️ Existem exames com valor R$ 0,00 neste faturamento.</span>
+                    <button type="button" id="btn-corrigir-valores-alerta" class="btn-fin-acao" style="background: var(--warning); color: #ffffff; padding: 6px 12px; font-size: 12px;">Configurar Valores Agora</button>
+                </div>
+
                 <div class="titulo-faturamento-box">
                     <div>
                         <h3 id="titulo-tabela-empresa">Faturamento "Empresa"</h3>
@@ -575,8 +615,28 @@
                 ? ''
                 : String(texto).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
 
+            const capitalizarSomentePrimeira = (texto) => {
+                const limpo = String(texto || '').trim();
+                if (!limpo) return '';
+                return limpo.charAt(0).toUpperCase() + limpo.slice(1).toLowerCase();
+            };
+
+            const escaparHtml = (str) => String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+
             const formatarMoeda = (valor) => (Number(valor) || 0)
                 .toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+            function obterDataLocalISO(data = new Date()) {
+                const ano = data.getFullYear();
+                const mes = String(data.getMonth() + 1).padStart(2, '0');
+                const dia = String(data.getDate()).padStart(2, '0');
+                return `${ano}-${mes}-${dia}`;
+            }
 
             const formatarDataBR = (data) => {
                 if (!data) return '-';
@@ -585,6 +645,42 @@
                 const partes = limpo.split('T')[0].split('-');
                 return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : limpo;
             };
+
+            const MAPA_ROTULOS_EXAMES = {
+                'consulta medica': 'Av. clínica ocupacional',
+                'consulta clínica': 'Av. clínica ocupacional',
+                'consulta clinica': 'Av. clínica ocupacional',
+                'gota-espessa': 'Gota espessa',
+                'gota espessa': 'Gota espessa',
+                'hemog.-glicada': 'Hemoglobina glicada',
+                'hemog. glicada': 'Hemoglobina glicada',
+                'acido-hipurico': 'Ácido hipúrico',
+                'acido hipurico': 'Ácido hipúrico',
+                'acido-metil-hipurico': 'Ácido metil hipúrico',
+                'acido metil hipurico': 'Ácido metil hipúrico',
+                'acido-delta-aminolevulinico': 'Ácido delta aminolevulínico',
+                'acido delta aminolevulinico': 'Ácido delta aminolevulínico',
+                'triclorocompostos-totais': 'Triclorocompostos totais',
+                'triclorocompostos totais': 'Triclorocompostos totais',
+                'gamagt': 'Gama gt',
+                'gama gt': 'Gama gt',
+                'micologico': 'Micológico',
+                'toxicologico': 'Toxicológico',
+                'abelha/marimbondo': 'Abelha / marimbondo'
+            };
+
+            function formatarNomeExameExibicao(rawExame) {
+                const limpo = String(rawExame || '').trim();
+                if (!limpo) return '';
+                const norm = normalizarTexto(limpo);
+                if (MAPA_ROTULOS_EXAMES[norm]) {
+                    return capitalizarSomentePrimeira(MAPA_ROTULOS_EXAMES[norm]);
+                }
+                const semHifen = (norm.includes('raio') || norm.includes('rx'))
+                    ? limpo
+                    : limpo.replace(/-/g, ' ');
+                return capitalizarSomentePrimeira(semHifen);
+            }
 
             function construirResumoPorExame(linhas) {
                 const resumoMap = new Map();
@@ -644,8 +740,8 @@
 
                 const hoje = new Date();
                 const primeiroDiaMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
-                document.getElementById('data-inicio').value = primeiroDiaMes.toISOString().split('T')[0];
-                document.getElementById('data-fim').value = hoje.toISOString().split('T')[0];
+                document.getElementById('data-inicio').value = obterDataLocalISO(primeiroDiaMes);
+                document.getElementById('data-fim').value = obterDataLocalISO(hoje);
 
                 const state = {
                     empresas: [],
@@ -655,49 +751,143 @@
                     isPrimeiroRegistro: false
                 };
 
+                function limparResultadosNaTela() {
+                    state.empresaAtual = null;
+                    state.linhas = [];
+                    document.getElementById('painel-resultados').style.display = 'none';
+                    document.getElementById('msg-vazio').style.display = 'none';
+                    document.getElementById('alerta-exames-sem-valor').style.display = 'none';
+                }
+
+                ['sel-empresa', 'data-inicio', 'data-fim'].forEach(id => {
+                    document.getElementById(id)?.addEventListener('change', limparResultadosNaTela);
+                });
+
+                async function buscarTodasEmpresasAtendimentos() {
+                    const todasLinhas = [];
+                    const tamanhoPagina = 1000;
+                    let inicio = 0;
+
+                    while (true) {
+                        const { data, error } = await supabase
+                            .from('atendimentos')
+                            .select('empresa')
+                            .range(inicio, inicio + tamanhoPagina - 1);
+
+                        if (error) throw error;
+                        if (!data || data.length === 0) break;
+
+                        todasLinhas.push(...data);
+                        if (data.length < tamanhoPagina) break;
+                        inicio += tamanhoPagina;
+                    }
+
+                    return todasLinhas;
+                }
+
                 async function carregarEmpresas() {
                     const sel = document.getElementById('sel-empresa');
                     try {
-                        const [resBase, resAtend] = await Promise.all([
+                        const [resBase, linhasAtend] = await Promise.all([
                             supabase.from('empresas_base').select('*').order('nome_fantasia', { ascending: true }),
-                            supabase.from('atendimentos').select('empresa')
+                            buscarTodasEmpresasAtendimentos()
                         ]);
 
-                        const mapa = new Map();
+                        if (resBase.error) throw resBase.error;
+
+                        const empresasUnificadas = [];
+                        const indicePorChave = new Map();
+
+                        const registrarChavesEmpresa = (empresaObj, chaves) => {
+                            chaves.forEach(ch => {
+                                if (!ch) return;
+                                empresaObj.chavesEquivalentes.add(ch);
+                                if (!indicePorChave.has(ch)) {
+                                    indicePorChave.set(ch, empresaObj);
+                                }
+                            });
+                        };
 
                         (resBase.data || []).forEach(emp => {
-                            const nomeExibicao = emp.razao_social || emp.nome_fantasia;
-                            const chave = normalizarTexto(emp.nome_fantasia || emp.razao_social);
-                            if (chave && !mapa.has(chave)) {
-                                mapa.set(chave, {
-                                    chave,
-                                    nomeFantasia: emp.nome_fantasia || nomeExibicao,
-                                    razaoSocial: emp.razao_social || emp.nome_fantasia,
-                                    cnpj: emp.cnpj || '---'
-                                });
+                            const fantasia = (emp.nome_fantasia || '').trim();
+                            const razao = (emp.razao_social || '').trim();
+                            const chaveFantasia = normalizarTexto(fantasia);
+                            const chaveRazao = normalizarTexto(razao);
+                            const chavePrincipal = chaveFantasia || chaveRazao;
+
+                            if (!chavePrincipal) return;
+
+                            const existente = indicePorChave.get(chaveFantasia) || indicePorChave.get(chaveRazao);
+                            if (existente) {
+                                registrarChavesEmpresa(existente, [chaveFantasia, chaveRazao]);
+                                if ((!existente.cnpj || existente.cnpj === '---') && emp.cnpj) {
+                                    existente.cnpj = emp.cnpj;
+                                }
+                                return;
                             }
+
+                            const novaEmpresa = {
+                                id: `base_${emp.id}`,
+                                chavePrincipal,
+                                chavesEquivalentes: new Set(),
+                                nomeFantasia: fantasia || razao,
+                                razaoSocial: razao || fantasia,
+                                cnpj: emp.cnpj || '---',
+                                isParticular: false,
+                                origem: 'empresas_base'
+                            };
+
+                            registrarChavesEmpresa(novaEmpresa, [chaveFantasia, chaveRazao]);
+                            empresasUnificadas.push(novaEmpresa);
                         });
 
-                        (resAtend.data || []).forEach(row => {
-                            if (!row.empresa) return;
-                            const chave = normalizarTexto(row.empresa);
-                            if (chave && !mapa.has(chave)) {
-                                mapa.set(chave, {
-                                    chave,
-                                    nomeFantasia: row.empresa.trim(),
-                                    razaoSocial: row.empresa.trim(),
-                                    cnpj: '---'
-                                });
+                        (linhasAtend || []).forEach(row => {
+                            const nomeBruto = (row.empresa || '').trim();
+                            const chave = normalizarTexto(nomeBruto);
+                            if (!chave) return;
+
+                            const existente = indicePorChave.get(chave);
+                            if (existente) {
+                                registrarChavesEmpresa(existente, [chave]);
+                                return;
                             }
+
+                            const isParticular = chave === 'x' || chave === 'particular';
+                            const novaAvulsa = {
+                                id: `atend_${chave}`,
+                                chavePrincipal: chave,
+                                chavesEquivalentes: new Set([chave]),
+                                nomeFantasia: isParticular ? 'PARTICULAR' : nomeBruto,
+                                razaoSocial: isParticular
+                                    ? 'ATENDIMENTOS PARTICULARES / AVULSOS'
+                                    : nomeBruto,
+                                cnpj: '---',
+                                isParticular,
+                                origem: 'atendimentos'
+                            };
+
+                            registrarChavesEmpresa(novaAvulsa, [chave]);
+                            empresasUnificadas.push(novaAvulsa);
                         });
 
-                        state.empresas = Array.from(mapa.values()).sort((a, b) => a.razaoSocial.localeCompare(b.razaoSocial));
+                        empresasUnificadas.sort((a, b) => {
+                            if (a.isParticular !== b.isParticular) return a.isParticular ? 1 : -1;
+                            return a.razaoSocial.localeCompare(b.razaoSocial, 'pt-BR');
+                        });
+
+                        state.empresas = empresasUnificadas;
+                        sel.innerHTML = '<option value="">-- Selecione uma empresa --</option>';
+
                         state.empresas.forEach(emp => {
                             const opt = document.createElement('option');
-                            opt.value = emp.chave;
-                            opt.textContent = emp.razaoSocial !== emp.nomeFantasia
-                                ? `${emp.razaoSocial} (${emp.nomeFantasia})`
-                                : emp.razaoSocial;
+                            opt.value = emp.id;
+                            if (emp.isParticular) {
+                                opt.textContent = '👤 Atendimentos Particulares / Avulsos (Recepção "X")';
+                            } else if (emp.razaoSocial !== emp.nomeFantasia) {
+                                opt.textContent = `${emp.razaoSocial} (${emp.nomeFantasia})`;
+                            } else {
+                                opt.textContent = emp.razaoSocial;
+                            }
                             sel.appendChild(opt);
                         });
                     } catch (err) {
@@ -719,47 +909,55 @@
                     });
 
                     if (pac.audiometria) examesBrutos.push('Audiometria');
-                    if (pac.consulta_clinica) examesBrutos.push('Av. Clínica Ocupacional');
-                    if (pac.avaliacao_psicossocial) examesBrutos.push('Avaliação Psicossocial');
+                    if (pac.consulta_clinica) examesBrutos.push('Av. clínica ocupacional');
+                    if (pac.avaliacao_psicossocial) examesBrutos.push('Avaliação psicossocial');
+                    if (pac.teste_romberg) examesBrutos.push('Teste de romberg');
 
                     const vistos = new Set();
                     const resultado = [];
 
                     examesBrutos.forEach(ex => {
-                        let nome = ex.trim();
-                        const lower = normalizarTexto(nome);
-                        if (lower === 'consulta medica' || lower === 'consulta médica') {
-                            nome = 'Av. Clínica Ocupacional';
-                        } else if (!lower.includes('raio') && !lower.includes('rx') && nome.length > 0) {
-                            nome = nome.charAt(0).toUpperCase() + nome.slice(1);
-                        }
+                        const nomeExibicao = formatarNomeExameExibicao(ex);
+                        const chaveEspaco = normalizarTexto(nomeExibicao);
+                        const chaveOriginal = normalizarTexto(ex);
 
-                        const chave = normalizarTexto(nome);
-                        if (chave && !vistos.has(chave)) {
-                            vistos.add(chave);
-                            resultado.push({ nome, chave });
+                        if (chaveEspaco && !vistos.has(chaveEspaco)) {
+                            vistos.add(chaveEspaco);
+                            resultado.push({
+                                nome: nomeExibicao,
+                                chave: chaveEspaco,
+                                chaveLegado: chaveOriginal
+                            });
                         }
                     });
 
                     return resultado;
                 }
 
-                async function carregarPrecosSalvosDaEmpresa(empresaChave) {
+                async function carregarPrecosSalvosDaEmpresa(empresaObj) {
                     state.precos = {};
                     state.isPrimeiroRegistro = true;
+
+                    const chavesConsulta = Array.from(empresaObj.chavesEquivalentes);
+                    if (chavesConsulta.length === 0) return;
 
                     try {
                         const { data, error } = await supabase
                             .from('empresa_precos_exames')
                             .select('*')
-                            .eq('empresa_chave', empresaChave);
+                            .in('empresa_chave', chavesConsulta)
+                            .order('updated_at', { ascending: true });
 
                         if (error) throw error;
 
                         if (data && data.length > 0) {
                             state.isPrimeiroRegistro = false;
                             data.forEach(row => {
-                                state.precos[row.exame_chave] = Number(row.valor) || 0;
+                                const valorNum = Number(row.valor) || 0;
+                                const chaveBanco = normalizarTexto(row.exame_chave);
+                                const chaveNormalizadaEspaco = normalizarTexto(formatarNomeExameExibicao(row.exame_nome || row.exame_chave));
+                                if (chaveBanco) state.precos[chaveBanco] = valorNum;
+                                if (chaveNormalizadaEspaco) state.precos[chaveNormalizadaEspaco] = valorNum;
                             });
                         }
                     } catch (err) {
@@ -767,33 +965,64 @@
                     }
                 }
 
+                function obterPrecoExame(item) {
+                    if (state.precos[item.exameChave] !== undefined) {
+                        return Number(state.precos[item.exameChave]);
+                    }
+                    if (item.exameChaveLegado && state.precos[item.exameChaveLegado] !== undefined) {
+                        return Number(state.precos[item.exameChaveLegado]);
+                    }
+                    return null;
+                }
+
                 function renderizarTabelaFaturamento() {
                     const tbody = document.getElementById('tbody-faturamento');
                     tbody.innerHTML = '';
 
                     let totalGeral = 0;
+                    let qtdItensSemValor = 0;
                     const colaboradoresUnicos = new Set();
 
                     state.linhas.forEach(item => {
-                        const precoUnit = state.precos[item.exameChave] !== undefined
-                            ? Number(state.precos[item.exameChave])
-                            : 0;
+                        const precoEncontrado = obterPrecoExame(item);
+                        const precoUnit = precoEncontrado !== null ? precoEncontrado : 0;
                         item.valor = precoUnit;
+                        item.semPrecoDefinido = precoEncontrado === null || precoUnit <= 0;
+
+                        if (item.semPrecoDefinido) qtdItensSemValor += 1;
+
                         totalGeral += precoUnit;
                         colaboradoresUnicos.add(`${item.nome}|${item.cpf}`);
 
+                        const badgeSemValor = item.semPrecoDefinido
+                            ? `<span class="badge-sem-valor">Sem valor</span>`
+                            : '';
+
+                        const estiloCelulaValor = item.semPrecoDefinido
+                            ? 'text-align: right; font-weight: bold; color: var(--warning);'
+                            : 'text-align: right; font-weight: bold;';
+
                         const tr = document.createElement('tr');
                         tr.innerHTML = `
-                            <td>${item.dataBR}</td>
-                            <td><strong>${item.nome}</strong></td>
-                            <td>${item.cpf}</td>
-                            <td>${item.dn}</td>
-                            <td>${item.funcao}</td>
-                            <td>${item.exameNome}</td>
-                            <td style="text-align: right; font-weight: bold;">${formatarMoeda(precoUnit)}</td>
+                            <td>${escaparHtml(item.dataBR)}</td>
+                            <td><strong>${escaparHtml(item.nome)}</strong></td>
+                            <td>${escaparHtml(item.cpf)}</td>
+                            <td>${escaparHtml(item.dn)}</td>
+                            <td>${escaparHtml(item.funcao)}</td>
+                            <td>${escaparHtml(item.exameNome)}</td>
+                            <td style="${estiloCelulaValor}">${badgeSemValor}${formatarMoeda(precoUnit)}</td>
                         `;
                         tbody.appendChild(tr);
                     });
+
+                    const alertaBanner = document.getElementById('alerta-exames-sem-valor');
+                    if (qtdItensSemValor > 0) {
+                        document.getElementById('texto-alerta-sem-valor').textContent =
+                            `⚠️ Atenção: ${qtdItensSemValor} procedimento(s) estão com valor R$ 0,00 nesta medição.`;
+                        alertaBanner.style.display = 'flex';
+                    } else {
+                        alertaBanner.style.display = 'none';
+                    }
 
                     document.getElementById('kpi-colaboradores').textContent = colaboradoresUnicos.size;
                     document.getElementById('kpi-exames').textContent = state.linhas.length;
@@ -812,24 +1041,29 @@
 
                     resumoMap.forEach(ex => {
                         const temPrecoSalvo = state.precos[ex.chave] !== undefined;
-                        const valorAtual = temPrecoSalvo ? Number(state.precos[ex.chave]).toFixed(2) : '0.00';
+                        const valorNum = temPrecoSalvo ? Number(state.precos[ex.chave]) : 0;
+                        const valorAtual = valorNum.toFixed(2);
+                        const isZerado = !temPrecoSalvo || valorNum <= 0;
+
                         const badge = (!temPrecoSalvo || autoAbertoPrimeiroRegistro)
                             ? `<span class="badge-novo-preco">Novo</span>`
-                            : `<span style="font-size: 11px; color: var(--text-muted);">Salvo</span>`;
+                            : (isZerado
+                                ? `<span class="badge-novo-preco">R$ 0,00</span>`
+                                : `<span style="font-size: 11px; color: var(--text-muted);">Salvo</span>`);
 
                         const div = document.createElement('div');
-                        div.className = 'linha-preco-modal';
+                        div.className = `linha-preco-modal ${isZerado ? 'zerado' : ''}`;
                         div.innerHTML = `
                             <div>
-                                <strong style="color: var(--text-strong); font-size: 14px;">${ex.nome}</strong>
+                                <strong style="color: var(--text-strong); font-size: 14px;">${escaparHtml(ex.nome)}</strong>
                                 <div style="font-size: 12px; color: var(--text-muted);">${ex.qtd} realização(ões) no período</div>
                             </div>
                             <div>${badge}</div>
                             <div style="display: flex; align-items: center; gap: 6px;">
                                 <span style="font-size: 13px; font-weight: bold; color: var(--text-muted);">R$</span>
                                 <input type="number" step="0.01" min="0" class="input-valor-exame"
-                                    data-chave="${ex.chave}"
-                                    data-nome="${ex.nome}"
+                                    data-chave="${escaparHtml(ex.chave)}"
+                                    data-nome="${escaparHtml(ex.nome)}"
                                     value="${valorAtual}">
                             </div>
                         `;
@@ -839,12 +1073,14 @@
                     document.getElementById('modal-precos').style.display = 'flex';
                 }
 
+                document.getElementById('btn-corrigir-valores-alerta')?.addEventListener('click', () => abrirModalPrecos(false));
+
                 document.getElementById('btn-buscar-faturamento')?.addEventListener('click', async () => {
-                    const empresaChave = document.getElementById('sel-empresa').value;
+                    const empresaId = document.getElementById('sel-empresa').value;
                     const dtIni = document.getElementById('data-inicio').value;
                     const dtFim = document.getElementById('data-fim').value;
 
-                    if (!empresaChave) {
+                    if (!empresaId) {
                         alert('Selecione uma empresa para consultar o faturamento.');
                         return;
                     }
@@ -852,8 +1088,15 @@
                         alert('Informe a data inicial e a data final.');
                         return;
                     }
+                    if (dtIni > dtFim) {
+                        alert('A data inicial não pode ser maior que a data final.');
+                        return;
+                    }
 
-                    state.empresaAtual = state.empresas.find(e => e.chave === empresaChave);
+                    const empresaSelecionada = state.empresas.find(e => e.id === empresaId);
+                    if (!empresaSelecionada) return;
+
+                    state.empresaAtual = empresaSelecionada;
                     const msgStatus = document.getElementById('msg-status');
                     const painelRes = document.getElementById('painel-resultados');
                     const msgVazio = document.getElementById('msg-vazio');
@@ -871,21 +1114,24 @@
                                 .gte('data_exame', dtIni)
                                 .lte('data_exame', dtFim)
                                 .order('data_exame', { ascending: true }),
-                            carregarPrecosSalvosDaEmpresa(empresaChave)
+                            carregarPrecosSalvosDaEmpresa(empresaSelecionada)
                         ]);
 
                         if (resAtend.error) throw resAtend.error;
 
                         const atendimentosEmpresa = (resAtend.data || []).filter(pac => {
                             const ch = normalizarTexto(pac.empresa);
-                            return ch === state.empresaAtual.chave
-                                || ch === normalizarTexto(state.empresaAtual.nomeFantasia)
-                                || ch === normalizarTexto(state.empresaAtual.razaoSocial);
+                            return empresaSelecionada.chavesEquivalentes.has(ch);
                         });
 
                         state.linhas = [];
                         atendimentosEmpresa.forEach(pac => {
                             extrairExamesDoAtendimento(pac).forEach(ex => {
+                                const precoEncontrado = obterPrecoExame({
+                                    exameChave: ex.chave,
+                                    exameChaveLegado: ex.chaveLegado
+                                });
+
                                 state.linhas.push({
                                     dataISO: pac.data_exame || '',
                                     dataBR: formatarDataBR(pac.data_exame),
@@ -895,9 +1141,16 @@
                                     funcao: pac.funcao || '-',
                                     exameNome: ex.nome,
                                     exameChave: ex.chave,
-                                    valor: state.precos[ex.chave] || 0
+                                    exameChaveLegado: ex.chaveLegado,
+                                    valor: precoEncontrado !== null ? precoEncontrado : 0
                                 });
                             });
+                        });
+
+                        state.linhas.sort((a, b) => {
+                            const cmpData = String(a.dataISO).localeCompare(String(b.dataISO));
+                            if (cmpData !== 0) return cmpData;
+                            return a.nome.localeCompare(b.nome, 'pt-BR');
                         });
 
                         msgStatus.style.display = 'none';
@@ -913,7 +1166,7 @@
                         renderizarTabelaFaturamento();
                         painelRes.style.display = 'block';
 
-                        const temExameSemPreco = state.linhas.some(l => state.precos[l.exameChave] === undefined);
+                        const temExameSemPreco = state.linhas.some(l => obterPrecoExame(l) === null);
                         if (state.isPrimeiroRegistro || temExameSemPreco) {
                             abrirModalPrecos(state.isPrimeiroRegistro);
                         }
@@ -941,7 +1194,7 @@
                         state.precos[exameChave] = valorNum;
 
                         return {
-                            empresa_chave: state.empresaAtual.chave,
+                            empresa_chave: state.empresaAtual.chavePrincipal,
                             empresa_nome: state.empresaAtual.razaoSocial,
                             exame_chave: exameChave,
                             exame_nome: exameNome,
@@ -1138,12 +1391,12 @@
                     const tbodyAnalitico = document.getElementById('print-tbody-analitico');
                     tbodyAnalitico.innerHTML = state.linhas.map(item => `
                         <tr>
-                            <td>${item.dataBR}</td>
-                            <td>${item.nome}</td>
-                            <td>${item.cpf}</td>
-                            <td>${item.dn}</td>
-                            <td>${item.funcao}</td>
-                            <td>${item.exameNome}</td>
+                            <td>${escaparHtml(item.dataBR)}</td>
+                            <td>${escaparHtml(item.nome)}</td>
+                            <td>${escaparHtml(item.cpf)}</td>
+                            <td>${escaparHtml(item.dn)}</td>
+                            <td>${escaparHtml(item.funcao)}</td>
+                            <td>${escaparHtml(item.exameNome)}</td>
                             <td class="print-right">${formatarMoeda(item.valor)}</td>
                         </tr>
                     `).join('');
@@ -1151,7 +1404,7 @@
                     const tbodyResumo = document.getElementById('print-tbody-resumo');
                     tbodyResumo.innerHTML = Array.from(resumoMap.values()).map(reg => `
                         <tr>
-                            <td>${reg.nome}</td>
+                            <td>${escaparHtml(reg.nome)}</td>
                             <td class="print-center">${reg.qtd}</td>
                             <td class="print-right">${formatarMoeda(reg.unitario)}</td>
                             <td class="print-right"><strong>${formatarMoeda(reg.subtotal)}</strong></td>

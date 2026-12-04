@@ -33,19 +33,23 @@
             border-radius: 12px;
             padding: 6px;
             flex-wrap: wrap;
+            align-items: center;
         }
 
         .tab-btn {
             background: transparent;
             color: var(--text-secondary);
             border: 1px solid transparent;
-            padding: 10px 18px;
+            padding: 10px 16px;
             border-radius: 9px;
             cursor: pointer;
             font-weight: 600;
             font-size: 13.5px;
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
             font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
         }
 
         .tab-btn.active {
@@ -59,6 +63,36 @@
             background: var(--surface);
             color: var(--text-primary);
             border-color: var(--border);
+        }
+
+        .tab-contador {
+            background: var(--surface-muted);
+            color: var(--text-strong);
+            border: 1px solid var(--border-strong);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 1px 7px;
+            border-radius: 999px;
+        }
+
+        .tab-btn.active .tab-contador {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+
+        .badge-polling-live {
+            margin-left: auto;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #059669;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 5px 11px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .btn-cancelar-modal {
@@ -85,9 +119,39 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 18px;
+            margin-bottom: 14px;
             flex-wrap: wrap;
             gap: 12px;
+        }
+
+        .toolbar-acoes-direita {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            flex: 1;
+            justify-content: flex-end;
+        }
+
+        .input-busca-aba {
+            padding: 9px 13px;
+            border-radius: 10px;
+            border: 1px solid var(--border-strong);
+            background: var(--surface-muted);
+            color: var(--text-strong);
+            font-family: inherit;
+            font-size: 13px;
+            min-width: 240px;
+            max-width: 340px;
+            flex: 1;
+            transition: all 0.2s ease;
+        }
+
+        .input-busca-aba:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: var(--surface);
+            box-shadow: 0 0 0 3px var(--accent-ring, rgba(59, 130, 246, 0.2));
         }
 
         .btn-novo {
@@ -102,6 +166,7 @@
             box-shadow: 0 6px 16px -4px rgba(5, 150, 105, 0.35);
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
             font-family: inherit;
+            white-space: nowrap;
         }
 
         .btn-novo:hover {
@@ -132,8 +197,8 @@
             border: 1px solid var(--border);
             border-top: 4px solid var(--accent);
             width: 100%;
-            max-width: 620px;
-            max-height: 90vh;
+            max-width: 720px;
+            max-height: 92vh;
             overflow-y: auto;
             box-shadow: var(--shadow-hover);
             box-sizing: border-box;
@@ -142,7 +207,7 @@
         .modal-box h3 {
             color: var(--accent);
             margin-top: 0;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
             border-bottom: 1px solid var(--border);
             padding-bottom: 12px;
             font-size: 18px;
@@ -167,7 +232,7 @@
             padding: 10px 12px;
             border: 1px solid var(--border-strong);
             border-radius: 8px;
-            font-size: 14px;
+            font-size: 13.5px;
             background: var(--surface-muted);
             color: var(--text-strong);
             font-family: inherit;
@@ -189,7 +254,7 @@
             gap: 8px;
             overflow-x: auto;
             padding-bottom: 10px;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
             scrollbar-width: thin;
         }
 
@@ -223,22 +288,102 @@
             border-color: var(--accent);
         }
 
+        .atalhos-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 2px;
+        }
+
+        .chip-atalho {
+            background: var(--surface-muted);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-strong);
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.15s ease;
+        }
+
+        .chip-atalho:hover {
+            background: var(--surface);
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .chip-atalho.chip-nr {
+            background: rgba(37, 99, 235, 0.08);
+            color: var(--accent);
+            border-color: rgba(37, 99, 235, 0.3);
+        }
+
+        .chip-atalho.chip-nr:hover {
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        .nr-linha-cadastro {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            background: var(--surface-muted);
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+
+        .nr-linha-cadastro input,
+        .nr-linha-cadastro select {
+            padding: 7px 10px;
+            border: 1px solid var(--border-strong);
+            border-radius: 7px;
+            background: var(--surface);
+            color: var(--text-strong);
+            font-size: 12.5px;
+            font-family: inherit;
+        }
+
+        .badge-nr-tabela {
+            display: inline-block;
+            background: rgba(37, 99, 235, 0.12);
+            color: var(--accent);
+            border: 1px solid rgba(37, 99, 235, 0.28);
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 10.5px;
+            font-weight: 700;
+            margin: 1px 2px;
+        }
+
         #btn-add-nome-func:hover {
             background: var(--surface) !important;
             border-color: var(--accent) !important;
             color: var(--accent) !important;
         }
 
+        .estado-vazio-tabela {
+            text-align: center;
+            padding: 22px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
         @media (max-width: 768px) {
             .form-grid { grid-template-columns: 1fr; }
             .full-width { grid-column: span 1; }
             .modal-box { padding: 20px 16px; }
+            .badge-polling-live { margin-left: 0; }
+            .toolbar-acoes-direita { justify-content: stretch; }
+            .input-busca-aba { max-width: 100%; }
         }
     </style>
 </head>
 <body>
-    <datalist id="lista-empresas-sugestoes"></datalist>
-
     <header class="no-print">
         <h1 style="color: #fca5a5;">Gestão de Cadastros Base</h1>
         <h2 style="color: #dbeafe;">Dicionários de Automação (Empresas, Funções e e-Social)</h2>
@@ -280,22 +425,26 @@
     <main>
         <div class="painel-recepcao painel-cadastros-card">
             <div class="tabs-container" id="tabs-cadastros">
-                <button type="button" class="tab-btn active" data-aba="empresas">🏢 Empresas</button>
-                <button type="button" class="tab-btn" data-aba="funcoes">👷 Funções e Riscos</button>
-                <button type="button" class="tab-btn" data-aba="esocial">📋 Códigos e-Social</button>
+                <button type="button" class="tab-btn active" data-aba="empresas">🏢 Empresas <span class="tab-contador" id="count-empresas">0</span></button>
+                <button type="button" class="tab-btn" data-aba="funcoes">👷 Funções e Riscos <span class="tab-contador" id="count-funcoes">0</span></button>
+                <button type="button" class="tab-btn" data-aba="esocial">📋 Códigos e-Social <span class="tab-contador" id="count-esocial">0</span></button>
+                <span id="status-polling-badge" class="badge-polling-live" title="Atualização automática do banco a cada 3 segundos">● Tempo real (3s)</span>
             </div>
 
-            <div id="msg-carregando" style="text-align: center; padding: 20px; font-weight: bold; color: var(--accent); display: none;">⏳ A sincronizar com o banco de dados...</div>
+            <div id="msg-carregando" style="text-align: center; padding: 16px; font-weight: bold; color: var(--accent); display: none;">⏳ A sincronizar com o banco de dados...</div>
 
             <!-- ABA EMPRESAS -->
             <div id="tab-empresas" class="tab-content active">
                 <div class="toolbar-cadastros">
                     <h3 style="margin:0; color: var(--text-strong);">Empresas Cadastradas</h3>
-                    <button type="button" class="btn-novo" data-abrir-modal="modal-empresa">+ Nova Empresa</button>
+                    <div class="toolbar-acoes-direita">
+                        <input type="text" id="busca-empresas" class="input-busca-aba" placeholder="🔎 Filtrar por Nome, Razão Social ou CNPJ...">
+                        <button type="button" class="btn-novo" data-abrir-modal="modal-empresa">+ Nova Empresa</button>
+                    </div>
                 </div>
                 <div class="table-responsive">
                     <table class="tabela-liberacao">
-                        <thead><tr><th>Nome Fantasia (Recepção)</th><th>Razão Social (ASO)</th><th>CNPJ</th><th>Médico Coordenador</th><th style="text-align:center; width: 150px;">Ações</th></tr></thead>
+                        <thead><tr><th>Nome Fantasia (Recepção)</th><th>Razão Social (ASO)</th><th>CNPJ</th><th>Médico Coordenador</th><th style="text-align:center; width: 140px;">Ações</th></tr></thead>
                         <tbody id="lista-empresas"></tbody>
                     </table>
                 </div>
@@ -305,14 +454,17 @@
             <div id="tab-funcoes" class="tab-content">
                 <div class="toolbar-cadastros">
                     <h3 style="margin:0; color: var(--text-strong);">Padrões de Funções e Riscos</h3>
-                    <button type="button" class="btn-novo" data-abrir-modal="modal-funcao">+ Novas Funções</button>
+                    <div class="toolbar-acoes-direita">
+                        <input type="text" id="busca-funcoes" class="input-busca-aba" placeholder="🔎 Filtrar por Função, Risco ou NR...">
+                        <button type="button" class="btn-novo" data-abrir-modal="modal-funcao">+ Novas Funções</button>
+                    </div>
                 </div>
 
                 <div id="filtros-funcoes" class="filtros-scroll"></div>
 
                 <div class="table-responsive">
                     <table class="tabela-liberacao">
-                        <thead><tr><th>Empresa</th><th>Função (Individual)</th><th>Físico / Químico / Biológico</th><th>Ergonómico / Acidente / Psicossoc.</th><th>NRs Padrão</th><th style="text-align:center; width: 150px;">Ações</th></tr></thead>
+                        <thead><tr><th>Empresa</th><th>Função (Individual)</th><th>Físico / Químico / Biológico</th><th>Acidente / Psicossocial</th><th>NRs Padrão</th><th style="text-align:center; width: 175px;">Ações</th></tr></thead>
                         <tbody id="lista-funcoes"></tbody>
                     </table>
                 </div>
@@ -322,11 +474,14 @@
             <div id="tab-esocial" class="tab-content">
                 <div class="toolbar-cadastros">
                     <h3 style="margin:0; color: var(--text-strong);">Tabela e-Social de Exames</h3>
-                    <button type="button" class="btn-novo" data-abrir-modal="modal-esocial">+ Novo Exame</button>
+                    <div class="toolbar-acoes-direita">
+                        <input type="text" id="busca-esocial" class="input-busca-aba" placeholder="🔎 Filtrar por Exame ou Código e-Social...">
+                        <button type="button" class="btn-novo" data-abrir-modal="modal-esocial">+ Novo Exame</button>
+                    </div>
                 </div>
                 <div class="table-responsive">
                     <table class="tabela-liberacao">
-                        <thead><tr><th>Nome do Exame (Idêntico à Recepção)</th><th>Código e-Social</th><th style="text-align:center; width: 150px;">Ações</th></tr></thead>
+                        <thead><tr><th>Nome do Exame (Idêntico à Recepção)</th><th>Código e-Social</th><th style="text-align:center; width: 140px;">Ações</th></tr></thead>
                         <tbody id="lista-esocial"></tbody>
                     </table>
                 </div>
@@ -336,14 +491,14 @@
 
     <!-- MODAL EMPRESAS -->
     <div id="modal-empresa" class="modal-overlay" style="display:none;">
-        <div class="modal-box">
+        <div class="modal-box" style="max-width: 620px;">
             <h3 id="titulo-modal-empresa">🏢 Adicionar Empresa</h3>
             <input type="hidden" id="emp-id">
             <div class="form-grid">
                 <label>Nome Fantasia (Abreviação rápida): <input type="text" id="emp-fantasia" placeholder="Ex: MANSERV"></label>
-                <label>CNPJ: <input type="text" id="emp-cnpj" placeholder="00.000.000/0000-00"></label>
+                <label>CNPJ: <input type="text" id="emp-cnpj" maxlength="18" placeholder="00.000.000/0000-00"></label>
                 <label class="full-width">Razão Social (Nome Oficial do ASO): <input type="text" id="emp-razao" placeholder="Ex: MANSERV FACILIDADES E SERVIÇOS"></label>
-                <label class="full-width">Médico Coordenador do PCMSO: <input type="text" id="emp-medico" placeholder="Ex: Dra. Nome - CRM 1234/PA"></label>
+                <label class="full-width">Médico Coordenador do PCMSO: <input type="text" id="emp-medico" placeholder="Ex: Dra. Morganna Bárbara Lopes Dantas CRM -16.560/PA"></label>
             </div>
             <div style="margin-top:22px; display:flex; justify-content:flex-end; gap:10px;">
                 <button type="button" data-fechar-modal="modal-empresa" class="btn-cancelar-modal">Cancelar</button>
@@ -364,22 +519,76 @@
                     </select>
                 </label>
 
-                <label class="full-width">Nome(s) da(s) Função(ões):
-                    <div id="container-nomes-funcao" style="display: flex; flex-direction: column; gap: 8px; margin-top: 5px;"></div>
-                    <button type="button" id="btn-add-nome-func" style="margin-top: 8px; background: var(--surface-muted); color: var(--text-strong); border: 1px dashed var(--border-strong); padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; width: fit-content; transition: 0.2s;">+ Adicionar variação (Mesmos Riscos/NRs)</button>
+                <div class="full-width" style="font-size: 12.5px; font-weight: 600; color: var(--text-secondary); display: flex; flex-direction: column; gap: 6px;">
+                    <span>Nome(s) da(s) Função(ões) <small style="font-weight: 400; color: var(--text-muted);">(Dica: cole várias linhas de uma vez para cadastrar em lote)</small>:</span>
+                    <div id="container-nomes-funcao" style="display: flex; flex-direction: column; gap: 8px;"></div>
+                    <button type="button" id="btn-add-nome-func" style="margin-top: 4px; background: var(--surface-muted); color: var(--text-strong); border: 1px dashed var(--border-strong); padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; width: fit-content; transition: 0.2s;">+ Adicionar variação (Mesmos Riscos/NRs)</button>
+                </div>
+
+                <label>Risco Físico:
+                    <input type="text" id="func-rf">
+                    <div class="atalhos-chips">
+                        <button type="button" class="chip-atalho" data-risco-alvo="func-rf" data-risco-valor="Ausência">Ausência</button>
+                        <button type="button" class="chip-atalho" data-risco-alvo="func-rf" data-risco-valor="Ruído contínuo ou intermitente">Ruído</button>
+                        <button type="button" class="chip-atalho" data-risco-alvo="func-rf" data-risco-valor="Vibração">Vibração</button>
+                        <button type="button" class="chip-atalho" data-risco-alvo="func-rf" data-risco-valor="Calor / Radiação não ionizante">Calor/Sol</button>
+                    </div>
                 </label>
 
-                <label>Risco Físico: <input type="text" id="func-rf"></label>
-                <label>Risco Químico: <input type="text" id="func-rq"></label>
-                <label>Risco Biológico: <input type="text" id="func-rb"></label>
-                <label>Risco Ergonómico: <input type="text" id="func-re"></label>
-                <label>Risco de Acidente: <input type="text" id="func-ra"></label>
-                <label>Risco Psicossocial: <input type="text" id="func-rp"></label>
-
-                <label class="full-width">NRs Aplicáveis (Separe por vírgula):
-                    <input type="text" id="func-nrs" placeholder="Ex: NR35, NR33 - Espaço Confinado">
-                    <small style="color:var(--accent); font-weight:500;">O sistema fará a conversão automática para as caixas de aptidão do ASO.</small>
+                <label>Risco Químico:
+                    <input type="text" id="func-rq">
+                    <div class="atalhos-chips">
+                        <button type="button" class="chip-atalho" data-risco-alvo="func-rq" data-risco-valor="Ausência">Ausência</button>
+                        <button type="button" class="chip-atalho" data-risco-alvo="func-rq" data-risco-valor="Poeiras minerais">Poeiras</button>
+                        <button type="button" class="chip-atalho" data-risco-alvo="func-rq" data-risco-valor="Óleos, graxas e hidrocarbonetos">Óleos/Graxas</button>
+                        <button type="button" class="chip-atalho" data-risco-alvo="func-rq" data-risco-valor="Fumos metálicos">Fumos</button>
+                    </div>
                 </label>
+
+                <label>Risco Biológico:
+                    <input type="text" id="func-rb">
+                    <div class="atalhos-chips">
+                        <button type="button" class="chip-atalho" data-risco-alvo="func-rb" data-risco-valor="Ausência">Ausência</button>
+                        <button type="button" class="chip-atalho" data-risco-alvo="func-rb" data-risco-valor="Vírus, bactérias e fungos">Vírus/Bactérias</button>
+                        <button type="button" class="chip-atalho" data-risco-alvo="func-rb" data-risco-valor="Contato com resíduos / esgoto">Resíduos</button>
+                    </div>
+                </label>
+
+                <label>Risco de Acidente:
+                    <input type="text" id="func-ra">
+                    <div class="atalhos-chips">
+                        <button type="button" class="chip-atalho" data-risco-alvo="func-ra" data-risco-valor="Ausência">Ausência</button>
+                        <button type="button" class="chip-atalho" data-risco-alvo="func-ra" data-risco-valor="Queda de nível diferente">Altura</button>
+                        <button type="button" class="chip-atalho" data-risco-alvo="func-ra" data-risco-valor="Choque elétrico">Eletricidade</button>
+                        <button type="button" class="chip-atalho" data-risco-alvo="func-ra" data-risco-valor="Máquinas e equipamentos">Máquinas</button>
+                        <button type="button" class="chip-atalho" data-risco-alvo="func-ra" data-risco-valor="Atropelamento / Colisão">Trânsito</button>
+                    </div>
+                </label>
+
+                <label class="full-width">Risco Psicossocial:
+                    <input type="text" id="func-rp">
+                    <div class="atalhos-chips">
+                        <button type="button" class="chip-atalho" data-risco-alvo="func-rp" data-risco-valor="Ausência">Ausência</button>
+                        <button type="button" class="chip-atalho" data-risco-alvo="func-rp" data-risco-valor="Trabalho em altura / espaço confinado">Altura / Confinado</button>
+                        <button type="button" class="chip-atalho" data-risco-alvo="func-rp" data-risco-valor="Atenção concentrada / responsabilidade operacional">Atenção Concentrada</button>
+                    </div>
+                </label>
+
+                <div class="full-width" style="font-size: 12.5px; font-weight: 600; color: var(--text-secondary); display: flex; flex-direction: column; gap: 6px;">
+                    <span>Normas Regulamentadoras (NRs Aplicáveis):</span>
+                    <div class="atalhos-chips" style="margin-bottom: 4px;">
+                        <button type="button" class="chip-atalho chip-nr" data-nr-rapida="NR-06 - EPI">+ NR-06</button>
+                        <button type="button" class="chip-atalho chip-nr" data-nr-rapida="NR-10 - Eletricidade">+ NR-10</button>
+                        <button type="button" class="chip-atalho chip-nr" data-nr-rapida="NR-11 - Movimentação de Cargas">+ NR-11</button>
+                        <button type="button" class="chip-atalho chip-nr" data-nr-rapida="NR-12 - Máquinas e Equipamentos">+ NR-12</button>
+                        <button type="button" class="chip-atalho chip-nr" data-nr-rapida="NR-18 - Construção Civil">+ NR-18</button>
+                        <button type="button" class="chip-atalho chip-nr" data-nr-rapida="NR-20 - Inflamáveis">+ NR-20</button>
+                        <button type="button" class="chip-atalho chip-nr" data-nr-rapida="NR-33 - Espaço Confinado">+ NR-33</button>
+                        <button type="button" class="chip-atalho chip-nr" data-nr-rapida="NR-35 - Trabalho em Altura">+ NR-35</button>
+                    </div>
+                    <div id="container-nrs-funcao"></div>
+                    <button type="button" id="btn-add-nr-func" style="background: var(--surface-muted); color: var(--text-strong); border: 1px dashed var(--border-strong); padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; width: fit-content;">+ Adicionar NR personalizada</button>
+                </div>
             </div>
             <div style="margin-top:22px; display:flex; justify-content:flex-end; gap:10px;">
                 <button type="button" data-fechar-modal="modal-funcao" class="btn-cancelar-modal">Cancelar</button>
@@ -390,7 +599,7 @@
 
     <!-- MODAL E-SOCIAL -->
     <div id="modal-esocial" class="modal-overlay" style="display:none;">
-        <div class="modal-box" style="max-width: 420px;">
+        <div class="modal-box" style="max-width: 440px;">
             <h3 id="titulo-modal-esocial">📋 Adicionar Código e-Social</h3>
             <input type="hidden" id="eso-id">
             <div class="form-grid" style="grid-template-columns: 1fr;">
@@ -409,26 +618,82 @@
     <script>
         (() => {
             const RISCO_PADRAO = 'Ausência de fatores de risco';
-            const CAMPOS_RISCO = ['func-rf', 'func-rq', 'func-rb', 'func-re', 'func-ra', 'func-rp'];
+            const CAMPOS_RISCO = ['func-rf', 'func-rq', 'func-rb', 'func-ra', 'func-rp'];
 
             const state = {
                 empresas: [],
                 funcoes: [],
                 esocial: [],
-                filtroEmpresaAtivo: 'Todas'
+                filtroEmpresaAtivo: 'Todas',
+                buscaEmpresas: '',
+                buscaFuncoes: '',
+                buscaEsocial: ''
             };
 
-            const msgCarregando = document.getElementById('msg-carregando');
+            let isPolling = false;
+            let timerPolling = null;
+            let ultimoHashBanco = '';
 
-            function formatarNrsTexto(nrsRaw) {
-                if (!nrsRaw) return '-';
+            const msgCarregando = document.getElementById('msg-carregando');
+            const statusPollingBadge = document.getElementById('status-polling-badge');
+
+            const escaparHtml = (str) => String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+
+            const normalizarTexto = (texto) => {
+                if (!texto) return '';
+                return String(texto).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            };
+
+            const apenasDigitos = (str) => String(str ?? '').replace(/\D/g, '');
+
+            function formatarCNPJ(valor) {
+                const d = apenasDigitos(valor).slice(0, 14);
+                if (d.length <= 2) return d;
+                if (d.length <= 5) return `${d.slice(0, 2)}.${d.slice(2)}`;
+                if (d.length <= 8) return `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5)}`;
+                if (d.length <= 12) return `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8)}`;
+                return `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8, 12)}-${d.slice(12)}`;
+            }
+
+            function parseNrsLista(nrsRaw) {
+                if (!nrsRaw) return [];
                 try {
                     const obj = typeof nrsRaw === 'string' ? JSON.parse(nrsRaw) : nrsRaw;
-                    if (Array.isArray(obj) && obj.length > 0) {
-                        return obj.map(n => n.nome).filter(Boolean).join(', ') || '-';
+                    if (Array.isArray(obj)) {
+                        return obj
+                            .map(n => ({
+                                nome: String(n?.nome || '').trim(),
+                                status: String(n?.status ?? 'aplica').trim()
+                            }))
+                            .filter(n => n.nome !== '');
                     }
                 } catch (_) {}
-                return '-';
+                return [];
+            }
+
+            function renderizarBadgesNrs(nrsRaw) {
+                const lista = parseNrsLista(nrsRaw);
+                if (lista.length === 0) return '-';
+                const mapaRotuloStatus = {
+                    apto: ' (Apto)',
+                    inapto: ' (Inapto)',
+                    aplica: '',
+                    '': ''
+                };
+                return lista
+                    .map(n => `<span class="badge-nr-tabela">${escaparHtml(n.nome)}${escaparHtml(mapaRotuloStatus[n.status] || '')}</span>`)
+                    .join(' ');
+            }
+
+            function atualizarContadoresAbas() {
+                document.getElementById('count-empresas').textContent = state.empresas.length;
+                document.getElementById('count-funcoes').textContent = state.funcoes.length;
+                document.getElementById('count-esocial').textContent = state.esocial.length;
             }
 
             function mudarAba(aba, btnElement) {
@@ -438,48 +703,110 @@
                 btnElement?.classList.add('active');
             }
 
+            function adicionarLinhaNrCadastro(nome = '', status = 'aplica') {
+                const container = document.getElementById('container-nrs-funcao');
+                const div = document.createElement('div');
+                div.className = 'nr-linha-cadastro';
+                div.innerHTML = `
+                    <input type="text" class="func-nr-nome" value="${escaparHtml(nome)}" placeholder="Ex: NR-35 - Trabalho em Altura" style="flex: 2; min-width: 180px;">
+                    <select class="func-nr-status" style="flex: 1; min-width: 145px;">
+                        <option value="aplica" ${status === 'aplica' ? 'selected' : ''}>Se aplica (Sem marcar)</option>
+                        <option value="apto" ${status === 'apto' ? 'selected' : ''}>Apto</option>
+                        <option value="inapto" ${status === 'inapto' ? 'selected' : ''}>Inapto</option>
+                        <option value="" ${status === '' ? 'selected' : ''}>Não se aplica</option>
+                    </select>
+                    <button type="button" class="btn-remover-nr" style="background: var(--danger); color: #ffffff; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-weight: bold;">✕</button>
+                `;
+                div.querySelector('.btn-remover-nr').addEventListener('click', () => div.remove());
+                container.appendChild(div);
+            }
+
             function resetarCamposNomesFuncao(valorInicial = '', mostrarBotaoAdd = true) {
                 const container = document.getElementById('container-nomes-funcao');
                 container.innerHTML = `
                     <div style="display: flex; gap: 10px; align-items: center;">
-                        <input type="text" class="input-nome-funcao" value="${valorInicial}" placeholder="Ex: AJUDANTE I" style="flex: 1; padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface-muted); color: var(--text-strong);">
+                        <input type="text" class="input-nome-funcao" value="${escaparHtml(valorInicial)}" placeholder="Ex: AJUDANTE I" style="flex: 1; padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface-muted); color: var(--text-strong);">
                     </div>
                 `;
                 document.getElementById('btn-add-nome-func').style.display = mostrarBotaoAdd ? 'block' : 'none';
             }
 
-            function adicionarCampoFuncao() {
+            function adicionarCampoFuncao(valorInicial = '') {
                 const container = document.getElementById('container-nomes-funcao');
                 const div = document.createElement('div');
                 div.style.cssText = 'display: flex; gap: 10px; align-items: center;';
                 div.innerHTML = `
-                    <input type="text" class="input-nome-funcao" placeholder="Ex: AJUDANTE II" style="flex: 1; padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface-muted); color: var(--text-strong);">
+                    <input type="text" class="input-nome-funcao" value="${escaparHtml(valorInicial)}" placeholder="Ex: AJUDANTE II" style="flex: 1; padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface-muted); color: var(--text-strong);">
                     <button type="button" class="btn-remover-var" style="background: var(--danger); color: #ffffff; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: bold;">✕</button>
                 `;
                 div.querySelector('.btn-remover-var').addEventListener('click', () => div.remove());
                 container.appendChild(div);
             }
 
+            function aplicarAtalhoRisco(inputId, valorAtalho) {
+                const input = document.getElementById(inputId);
+                if (!input) return;
+
+                if (valorAtalho === 'Ausência') {
+                    input.value = RISCO_PADRAO;
+                    return;
+                }
+
+                const atual = input.value.trim();
+                if (!atual || normalizarTexto(atual) === normalizarTexto(RISCO_PADRAO)) {
+                    input.value = valorAtalho;
+                } else if (!normalizarTexto(atual).includes(normalizarTexto(valorAtalho))) {
+                    input.value = `${atual}; ${valorAtalho}`;
+                }
+            }
+
             function limparFormularios() {
-                document.querySelectorAll('input[type="hidden"], select').forEach(el => {
-                    el.value = '';
-                });
-                document.querySelectorAll('input[type="text"]').forEach(el => {
-                    if (!CAMPOS_RISCO.includes(el.id)) el.value = '';
-                });
+                document.getElementById('emp-id').value = '';
+                document.getElementById('func-id').value = '';
+                document.getElementById('eso-id').value = '';
+
+                document.getElementById('emp-fantasia').value = '';
+                document.getElementById('emp-cnpj').value = '';
+                document.getElementById('emp-razao').value = '';
+                document.getElementById('emp-medico').value = '';
+
+                document.getElementById('func-empresa').value = '';
                 CAMPOS_RISCO.forEach(id => {
                     const input = document.getElementById(id);
                     if (input) input.value = RISCO_PADRAO;
                 });
+                document.getElementById('container-nrs-funcao').innerHTML = '';
+
+                document.getElementById('eso-nome').value = '';
+                document.getElementById('eso-codigo').value = '';
+
                 document.getElementById('titulo-modal-empresa').textContent = '🏢 Adicionar Empresa';
                 document.getElementById('titulo-modal-funcao').textContent = '👷 Adicionar Função';
                 document.getElementById('titulo-modal-esocial').textContent = '📋 Adicionar Código e-Social';
                 resetarCamposNomesFuncao('', true);
             }
 
+            function existeModalAberto() {
+                return Array.from(document.querySelectorAll('.modal-overlay'))
+                    .some(el => el.style.display !== 'none');
+            }
+
             function abrirModal(id) {
                 const modal = document.getElementById(id);
-                if (modal) modal.style.display = 'flex';
+                if (!modal) return;
+
+                if (id === 'modal-funcao' && !document.getElementById('func-id').value) {
+                    if (state.filtroEmpresaAtivo !== 'Todas' && state.filtroEmpresaAtivo !== 'Sem empresa vinculada') {
+                        const empFiltro = state.empresas.find(
+                            e => (e.razao_social || e.nome_fantasia) === state.filtroEmpresaAtivo
+                        );
+                        if (empFiltro) {
+                            document.getElementById('func-empresa').value = empFiltro.id;
+                        }
+                    }
+                }
+
+                modal.style.display = 'flex';
             }
 
             function fecharModal(id) {
@@ -489,21 +816,46 @@
             }
 
             function btnAcoes(id, tipo) {
+                const btnDuplicar = tipo === 'funcoes'
+                    ? `<button type="button" class="btn-acao-duplicar" data-id="${escaparHtml(id)}" title="Duplicar função e riscos" style="background:#0d9488; color:#ffffff; border:none; padding:6px 10px; border-radius:8px; cursor:pointer;">📋</button>`
+                    : '';
+
                 return `
-                    <button type="button" class="btn-acao-editar" data-id="${id}" data-tipo="${tipo}" style="background:var(--accent); color:#ffffff; border:none; padding:6px 10px; border-radius:8px; cursor:pointer;">✏️</button>
-                    <button type="button" class="btn-acao-apagar" data-id="${id}" data-tipo="${tipo}" style="background:var(--danger); color:#ffffff; border:none; padding:6px 10px; border-radius:8px; cursor:pointer;">🗑️</button>
+                    <div style="display: inline-flex; gap: 5px; justify-content: center;">
+                        ${btnDuplicar}
+                        <button type="button" class="btn-acao-editar" data-id="${escaparHtml(id)}" data-tipo="${escaparHtml(tipo)}" title="Editar" style="background:var(--accent); color:#ffffff; border:none; padding:6px 10px; border-radius:8px; cursor:pointer;">✏️</button>
+                        <button type="button" class="btn-acao-apagar" data-id="${escaparHtml(id)}" data-tipo="${escaparHtml(tipo)}" title="Apagar" style="background:var(--danger); color:#ffffff; border:none; padding:6px 10px; border-radius:8px; cursor:pointer;">🗑️</button>
+                    </div>
                 `;
             }
 
-            function renderEmpresas(dados) {
+            function renderEmpresas(dados = state.empresas) {
                 state.empresas = dados;
+                atualizarContadoresAbas();
+
+                const termo = normalizarTexto(state.buscaEmpresas);
+                const filtrados = termo
+                    ? dados.filter(e =>
+                        normalizarTexto(e.nome_fantasia).includes(termo) ||
+                        normalizarTexto(e.razao_social).includes(termo) ||
+                        apenasDigitos(e.cnpj).includes(apenasDigitos(termo) || '___') ||
+                        normalizarTexto(e.cnpj).includes(termo) ||
+                        normalizarTexto(e.medico_coordenador).includes(termo)
+                    )
+                    : dados;
+
                 const tbody = document.getElementById('lista-empresas');
-                tbody.innerHTML = dados.map(e => `
+                if (filtrados.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="estado-vazio-tabela">Nenhuma empresa encontrada.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = filtrados.map(e => `
                     <tr>
-                        <td><strong>${e.nome_fantasia}</strong></td>
-                        <td>${e.razao_social || '-'}</td>
-                        <td>${e.cnpj || '-'}</td>
-                        <td>${e.medico_coordenador || '-'}</td>
+                        <td><strong>${escaparHtml(e.nome_fantasia)}</strong></td>
+                        <td>${escaparHtml(e.razao_social || '-')}</td>
+                        <td>${escaparHtml(e.cnpj || '-')}</td>
+                        <td>${escaparHtml(e.medico_coordenador || '-')}</td>
                         <td style="text-align:center;">${btnAcoes(e.id, 'empresas')}</td>
                     </tr>
                 `).join('');
@@ -511,6 +863,7 @@
 
             function renderFuncoes(dados = state.funcoes) {
                 state.funcoes = dados;
+                atualizarContadoresAbas();
 
                 const funcoesCompletas = dados.map(f => {
                     const empInfo = state.empresas.find(e => String(e.id) === String(f.empresa_id));
@@ -522,14 +875,18 @@
                 });
 
                 const empresasUnicas = [...new Set(funcoesCompletas.map(f => f.nome_empresa_visual))].sort();
+                if (state.filtroEmpresaAtivo !== 'Todas' && !empresasUnicas.includes(state.filtroEmpresaAtivo)) {
+                    state.filtroEmpresaAtivo = 'Todas';
+                }
+
                 const containerFiltros = document.getElementById('filtros-funcoes');
                 containerFiltros.innerHTML = '';
 
-                const criarBotaoFiltro = (rotulo, valorFiltro) => {
+                const criarBotaoFiltro = (rotulo, valorFiltro, qtd) => {
                     const btn = document.createElement('button');
                     btn.type = 'button';
                     btn.className = `btn-filtro ${state.filtroEmpresaAtivo === valorFiltro ? 'active' : ''}`;
-                    btn.textContent = rotulo;
+                    btn.textContent = `${rotulo} (${qtd})`;
                     btn.addEventListener('click', () => {
                         state.filtroEmpresaAtivo = valorFiltro;
                         renderFuncoes();
@@ -537,14 +894,39 @@
                     containerFiltros.appendChild(btn);
                 };
 
-                criarBotaoFiltro('Todas as Funções', 'Todas');
-                empresasUnicas.forEach(emp => criarBotaoFiltro(emp, emp));
+                criarBotaoFiltro('Todas as Funções', 'Todas', funcoesCompletas.length);
+                empresasUnicas.forEach(emp => {
+                    const qtdEmp = funcoesCompletas.filter(f => f.nome_empresa_visual === emp).length;
+                    criarBotaoFiltro(emp, emp, qtdEmp);
+                });
 
-                const dadosFiltrados = state.filtroEmpresaAtivo === 'Todas'
+                let dadosFiltrados = state.filtroEmpresaAtivo === 'Todas'
                     ? funcoesCompletas
                     : funcoesCompletas.filter(f => f.nome_empresa_visual === state.filtroEmpresaAtivo);
 
+                const termo = normalizarTexto(state.buscaFuncoes);
+                if (termo) {
+                    dadosFiltrados = dadosFiltrados.filter(f => {
+                        const nrsTxt = parseNrsLista(f.nrs_aplicaveis).map(n => n.nome).join(' ');
+                        return (
+                            normalizarTexto(f.nome_funcao).includes(termo) ||
+                            normalizarTexto(f.nome_empresa_visual).includes(termo) ||
+                            normalizarTexto(f.risco_fisico).includes(termo) ||
+                            normalizarTexto(f.risco_quimico).includes(termo) ||
+                            normalizarTexto(f.risco_biologico).includes(termo) ||
+                            normalizarTexto(f.risco_acidente).includes(termo) ||
+                            normalizarTexto(f.risco_psicossocial).includes(termo) ||
+                            normalizarTexto(nrsTxt).includes(termo)
+                        );
+                    });
+                }
+
                 const tbody = document.getElementById('lista-funcoes');
+                if (dadosFiltrados.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="estado-vazio-tabela">Nenhuma função encontrada para os filtros atuais.</td></tr>`;
+                    return;
+                }
+
                 tbody.innerHTML = dadosFiltrados.map(f => {
                     const estiloEmpresa = f.sem_vinculo
                         ? 'color: var(--danger); font-weight: bold;'
@@ -552,31 +934,68 @@
 
                     return `
                         <tr>
-                            <td style="font-size:11px; ${estiloEmpresa}">${f.nome_empresa_visual}</td>
-                            <td><strong>${f.nome_funcao}</strong></td>
-                            <td style="font-size:11px;">F: ${f.risco_fisico}<br>Q: ${f.risco_quimico}<br>B: ${f.risco_biologico}</td>
-                            <td style="font-size:11px;">E: ${f.risco_ergonomico}<br>A: ${f.risco_acidente}<br>P: ${f.risco_psicossocial || '-'}</td>
-                            <td style="font-size:11px; color:var(--accent); font-weight:bold;">${formatarNrsTexto(f.nrs_aplicaveis)}</td>
+                            <td style="font-size:11.5px; ${estiloEmpresa}">${escaparHtml(f.nome_empresa_visual)}</td>
+                            <td><strong>${escaparHtml(f.nome_funcao)}</strong></td>
+                            <td style="font-size:11.5px; line-height:1.35;">
+                                <strong>F:</strong> ${escaparHtml(f.risco_fisico || RISCO_PADRAO)}<br>
+                                <strong>Q:</strong> ${escaparHtml(f.risco_quimico || RISCO_PADRAO)}<br>
+                                <strong>B:</strong> ${escaparHtml(f.risco_biologico || RISCO_PADRAO)}
+                            </td>
+                            <td style="font-size:11.5px; line-height:1.35;">
+                                <strong>A:</strong> ${escaparHtml(f.risco_acidente || RISCO_PADRAO)}<br>
+                                <strong>P:</strong> ${escaparHtml(f.risco_psicossocial || RISCO_PADRAO)}
+                            </td>
+                            <td style="font-size:11px;">${renderizarBadgesNrs(f.nrs_aplicaveis)}</td>
                             <td style="text-align:center;">${btnAcoes(f.id, 'funcoes')}</td>
                         </tr>
                     `;
                 }).join('');
             }
 
-            function renderEsocial(dados) {
+            function renderEsocial(dados = state.esocial) {
                 state.esocial = dados;
+                atualizarContadoresAbas();
+
+                const termo = normalizarTexto(state.buscaEsocial);
+                const filtrados = termo
+                    ? dados.filter(e =>
+                        normalizarTexto(e.exame_nome).includes(termo) ||
+                        normalizarTexto(e.codigo).includes(termo)
+                    )
+                    : dados;
+
                 const tbody = document.getElementById('lista-esocial');
-                tbody.innerHTML = dados.map(e => `
+                if (filtrados.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="3" class="estado-vazio-tabela">Nenhum exame e-Social encontrado.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = filtrados.map(e => `
                     <tr>
-                        <td><strong>${e.exame_nome}</strong></td>
-                        <td style="color:var(--warning); font-weight:bold;">${e.codigo}</td>
+                        <td><strong>${escaparHtml(e.exame_nome)}</strong></td>
+                        <td style="color:var(--warning); font-weight:bold;">${escaparHtml(e.codigo)}</td>
                         <td style="text-align:center;">${btnAcoes(e.id, 'esocial')}</td>
                     </tr>
                 `).join('');
             }
 
-            async function carregarDados() {
-                msgCarregando.style.display = 'block';
+            function atualizarSelectEmpresasModal(empresasLista) {
+                const selectEmp = document.getElementById('func-empresa');
+                if (!selectEmp) return;
+                const valorAtual = selectEmp.value;
+                selectEmp.innerHTML = '<option value="">-- Selecione uma empresa --</option>' +
+                    empresasLista.map(e => `<option value="${escaparHtml(e.id)}">${escaparHtml(e.razao_social || e.nome_fantasia)}</option>`).join('');
+                if (valorAtual) selectEmp.value = valorAtual;
+            }
+
+            async function carregarDados({ silencioso = false } = {}) {
+                if (isPolling) return;
+                isPolling = true;
+
+                if (!silencioso) {
+                    msgCarregando.style.display = 'block';
+                }
+
                 try {
                     const [resEmp, resFunc, resEso] = await Promise.all([
                         supabase.from('empresas_base').select('*').order('nome_fantasia'),
@@ -588,21 +1007,59 @@
                     if (resFunc.error) throw resFunc.error;
                     if (resEso.error) throw resEso.error;
 
-                    if (resEmp.data) {
-                        renderEmpresas(resEmp.data);
-                        const selectEmp = document.getElementById('func-empresa');
-                        selectEmp.innerHTML = '<option value="">-- Selecione uma empresa --</option>' +
-                            resEmp.data.map(e => `<option value="${e.id}">${e.razao_social || e.nome_fantasia}</option>`).join('');
+                    const empresasNovas = resEmp.data || [];
+                    const funcoesNovas = resFunc.data || [];
+                    const esocialNovos = resEso.data || [];
+
+                    const hashAtual = JSON.stringify([empresasNovas, funcoesNovas, esocialNovos]);
+                    if (hashAtual !== ultimoHashBanco) {
+                        ultimoHashBanco = hashAtual;
+                        state.empresas = empresasNovas;
+                        state.funcoes = funcoesNovas;
+                        state.esocial = esocialNovos;
+
+                        atualizarSelectEmpresasModal(empresasNovas);
+                        renderEmpresas(empresasNovas);
+                        renderFuncoes(funcoesNovas);
+                        renderEsocial(esocialNovos);
                     }
-                    if (resFunc.data) renderFuncoes(resFunc.data);
-                    if (resEso.data) renderEsocial(resEso.data);
+
+                    if (statusPollingBadge) {
+                        statusPollingBadge.textContent = '● Tempo real (3s)';
+                        statusPollingBadge.style.color = '#059669';
+                    }
                 } catch (e) {
-                    alert('Erro ao sincronizar base de dados.');
+                    if (!silencioso) {
+                        alert('Erro ao sincronizar base de dados.');
+                    }
+                    if (statusPollingBadge) {
+                        statusPollingBadge.textContent = '● Reconectando...';
+                        statusPollingBadge.style.color = '#d97706';
+                    }
                     console.error(e);
                 } finally {
-                    msgCarregando.style.display = 'none';
+                    if (!silencioso) {
+                        msgCarregando.style.display = 'none';
+                    }
+                    isPolling = false;
                 }
             }
+
+            function agendarProximoPolling() {
+                clearTimeout(timerPolling);
+                timerPolling = setTimeout(async () => {
+                    if (!document.hidden && !existeModalAberto()) {
+                        await carregarDados({ silencioso: true });
+                    }
+                    agendarProximoPolling();
+                }, 3000);
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && !existeModalAberto()) {
+                    carregarDados({ silencioso: true });
+                }
+            });
 
             async function salvarEmpresa() {
                 const id = document.getElementById('emp-id').value;
@@ -612,8 +1069,22 @@
                     cnpj: document.getElementById('emp-cnpj').value.trim(),
                     medico_coordenador: document.getElementById('emp-medico').value.trim()
                 };
+
                 if (!dados.nome_fantasia) {
                     alert('O Nome Fantasia é obrigatório.');
+                    return;
+                }
+
+                const cnpjLimpo = apenasDigitos(dados.cnpj);
+                const duplicada = state.empresas.find(e => {
+                    if (String(e.id) === String(id)) return false;
+                    const mesmoFantasia = normalizarTexto(e.nome_fantasia) === normalizarTexto(dados.nome_fantasia);
+                    const mesmoCnpj = cnpjLimpo.length >= 11 && apenasDigitos(e.cnpj) === cnpjLimpo;
+                    return mesmoFantasia || mesmoCnpj;
+                });
+
+                if (duplicada) {
+                    alert(`Já existe uma empresa cadastrada com este Nome Fantasia ou CNPJ (${duplicada.nome_fantasia}).`);
                     return;
                 }
 
@@ -624,6 +1095,7 @@
                         : await supabase.from('empresas_base').insert([dados]);
                     if (error) throw error;
 
+                    ultimoHashBanco = '';
                     fecharModal('modal-empresa');
                     await carregarDados();
                 } catch (e) {
@@ -643,28 +1115,51 @@
                     return;
                 }
 
-                const nomesValidos = Array.from(document.querySelectorAll('.input-nome-funcao'))
+                const nomesBrutos = Array.from(document.querySelectorAll('.input-nome-funcao'))
                     .map(inp => inp.value.trim())
                     .filter(Boolean);
 
-                if (nomesValidos.length === 0) {
+                if (nomesBrutos.length === 0) {
                     alert('Adicione pelo menos um Nome de Função.');
                     return;
                 }
 
-                const nrsRaw = document.getElementById('func-nrs').value;
-                const jsonNrs = nrsRaw.trim() !== ''
-                    ? nrsRaw.split(',').map(n => ({ nome: n.trim(), status: '' })).filter(n => n.nome)
-                    : [];
+                const vistos = new Set();
+                const nomesValidos = [];
+                nomesBrutos.forEach(nome => {
+                    const chave = normalizarTexto(nome);
+                    if (!vistos.has(chave)) {
+                        vistos.add(chave);
+                        nomesValidos.push(nome);
+                    }
+                });
 
+                const conflito = state.funcoes.find(f => {
+                    if (String(f.id) === String(id)) return false;
+                    if (String(f.empresa_id) !== String(valorSelectEmpresa)) return false;
+                    return nomesValidos.some(n => normalizarTexto(n) === normalizarTexto(f.nome_funcao));
+                });
+
+                if (conflito) {
+                    alert(`A função "${conflito.nome_funcao}" já está cadastrada para esta empresa.`);
+                    return;
+                }
+
+                const jsonNrs = Array.from(document.querySelectorAll('#container-nrs-funcao .nr-linha-cadastro'))
+                    .map(linha => ({
+                        nome: linha.querySelector('.func-nr-nome').value.trim(),
+                        status: linha.querySelector('.func-nr-status').value
+                    }))
+                    .filter(n => n.nome !== '');
+
+                // Colunas alinhadas estritamente ao schema real da tabela funcoes_base
                 const baseDados = {
                     empresa_id: valorSelectEmpresa,
-                    risco_fisico: document.getElementById('func-rf').value,
-                    risco_quimico: document.getElementById('func-rq').value,
-                    risco_biologico: document.getElementById('func-rb').value,
-                    risco_ergonomico: document.getElementById('func-re').value,
-                    risco_acidente: document.getElementById('func-ra').value,
-                    risco_psicossocial: document.getElementById('func-rp').value,
+                    risco_fisico: document.getElementById('func-rf').value.trim() || RISCO_PADRAO,
+                    risco_quimico: document.getElementById('func-rq').value.trim() || RISCO_PADRAO,
+                    risco_biologico: document.getElementById('func-rb').value.trim() || RISCO_PADRAO,
+                    risco_acidente: document.getElementById('func-ra').value.trim() || RISCO_PADRAO,
+                    risco_psicossocial: document.getElementById('func-rp').value.trim() || RISCO_PADRAO,
                     nrs_aplicaveis: jsonNrs
                 };
 
@@ -675,6 +1170,7 @@
                         : await supabase.from('funcoes_base').insert(nomesValidos.map(nome => ({ ...baseDados, nome_funcao: nome })));
                     if (error) throw error;
 
+                    ultimoHashBanco = '';
                     fecharModal('modal-funcao');
                     await carregarDados();
                 } catch (error) {
@@ -691,8 +1187,20 @@
                     exame_nome: document.getElementById('eso-nome').value.trim(),
                     codigo: document.getElementById('eso-codigo').value.trim()
                 };
+
                 if (!dados.exame_nome || !dados.codigo) {
                     alert('Nome e Código são obrigatórios.');
+                    return;
+                }
+
+                const duplicado = state.esocial.find(e => {
+                    if (String(e.id) === String(id)) return false;
+                    return normalizarTexto(e.exame_nome) === normalizarTexto(dados.exame_nome) ||
+                        String(e.codigo).trim() === dados.codigo;
+                });
+
+                if (duplicado) {
+                    alert(`Já existe um registro e-Social com este nome ou código (${duplicado.exame_nome} - Cód. ${duplicado.codigo}).`);
                     return;
                 }
 
@@ -703,6 +1211,7 @@
                         : await supabase.from('esocial_exames').insert([dados]);
                     if (error) throw error;
 
+                    ultimoHashBanco = '';
                     fecharModal('modal-esocial');
                     await carregarDados();
                 } catch (e) {
@@ -713,6 +1222,39 @@
                 }
             }
 
+            function preencherModalFuncaoComRegistro(reg, { modoDuplicar = false } = {}) {
+                document.getElementById('func-id').value = modoDuplicar ? '' : reg.id;
+                document.getElementById('func-empresa').value = reg.empresa_id || '';
+
+                const nomeBase = reg.nome_funcao || '';
+                resetarCamposNomesFuncao(modoDuplicar ? `${nomeBase} (CÓPIA)` : nomeBase, modoDuplicar);
+
+                document.getElementById('func-rf').value = reg.risco_fisico || RISCO_PADRAO;
+                document.getElementById('func-rq').value = reg.risco_quimico || RISCO_PADRAO;
+                document.getElementById('func-rb').value = reg.risco_biologico || RISCO_PADRAO;
+                document.getElementById('func-ra').value = reg.risco_acidente || RISCO_PADRAO;
+                document.getElementById('func-rp').value = reg.risco_psicossocial || RISCO_PADRAO;
+
+                const containerNrs = document.getElementById('container-nrs-funcao');
+                containerNrs.innerHTML = '';
+                const nrsLista = parseNrsLista(reg.nrs_aplicaveis);
+                nrsLista.forEach(nr => adicionarLinhaNrCadastro(nr.nome, nr.status));
+
+                document.getElementById('titulo-modal-funcao').textContent = modoDuplicar
+                    ? '📋 Duplicar Função e Riscos'
+                    : '✏️ Editar Função';
+
+                abrirModal('modal-funcao');
+
+                if (modoDuplicar) {
+                    const primeiroInput = document.querySelector('#container-nomes-funcao .input-nome-funcao');
+                    if (primeiroInput) {
+                        primeiroInput.focus();
+                        primeiroInput.select();
+                    }
+                }
+            }
+
             function editarRegistro(id, tipo) {
                 if (tipo === 'empresas') {
                     const reg = state.empresas.find(e => String(e.id) === String(id));
@@ -720,29 +1262,14 @@
                     document.getElementById('emp-id').value = reg.id;
                     document.getElementById('emp-fantasia').value = reg.nome_fantasia || '';
                     document.getElementById('emp-razao').value = reg.razao_social || '';
-                    document.getElementById('emp-cnpj').value = reg.cnpj || '';
+                    document.getElementById('emp-cnpj').value = formatarCNPJ(reg.cnpj || '');
                     document.getElementById('emp-medico').value = reg.medico_coordenador || '';
                     document.getElementById('titulo-modal-empresa').textContent = '✏️ Editar Empresa';
                     abrirModal('modal-empresa');
                 } else if (tipo === 'funcoes') {
                     const reg = state.funcoes.find(f => String(f.id) === String(id));
                     if (!reg) return;
-                    document.getElementById('func-id').value = reg.id;
-                    document.getElementById('func-empresa').value = reg.empresa_id || '';
-                    resetarCamposNomesFuncao(reg.nome_funcao || '', false);
-
-                    document.getElementById('func-rf').value = reg.risco_fisico || RISCO_PADRAO;
-                    document.getElementById('func-rq').value = reg.risco_quimico || RISCO_PADRAO;
-                    document.getElementById('func-rb').value = reg.risco_biologico || RISCO_PADRAO;
-                    document.getElementById('func-re').value = reg.risco_ergonomico || RISCO_PADRAO;
-                    document.getElementById('func-ra').value = reg.risco_acidente || RISCO_PADRAO;
-                    document.getElementById('func-rp').value = reg.risco_psicossocial || RISCO_PADRAO;
-
-                    const nrsFormatadas = formatarNrsTexto(reg.nrs_aplicaveis);
-                    document.getElementById('func-nrs').value = nrsFormatadas === '-' ? '' : nrsFormatadas;
-
-                    document.getElementById('titulo-modal-funcao').textContent = '✏️ Editar Função';
-                    abrirModal('modal-funcao');
+                    preencherModalFuncaoComRegistro(reg, { modoDuplicar: false });
                 } else if (tipo === 'esocial') {
                     const reg = state.esocial.find(e => String(e.id) === String(id));
                     if (!reg) return;
@@ -764,6 +1291,7 @@
                 try {
                     const { error } = await supabase.from(mapaTabelas[tipo]).delete().eq('id', id);
                     if (error) throw error;
+                    ultimoHashBanco = '';
                     await carregarDados();
                 } catch (e) {
                     alert('Erro ao apagar registo: ' + e.message);
@@ -798,7 +1326,7 @@
                 });
             }
 
-            document.addEventListener('DOMContentLoaded', () => {
+            document.addEventListener('DOMContentLoaded', async () => {
                 configurarHeader();
                 limparFormularios();
 
@@ -814,12 +1342,89 @@
                     btn.addEventListener('click', () => fecharModal(btn.dataset.fecharModal));
                 });
 
-                document.getElementById('btn-add-nome-func')?.addEventListener('click', adicionarCampoFuncao);
+                document.getElementById('emp-cnpj')?.addEventListener('input', (e) => {
+                    e.target.value = formatarCNPJ(e.target.value);
+                });
+
+                document.getElementById('busca-empresas')?.addEventListener('input', (e) => {
+                    state.buscaEmpresas = e.target.value;
+                    renderEmpresas();
+                });
+
+                document.getElementById('busca-funcoes')?.addEventListener('input', (e) => {
+                    state.buscaFuncoes = e.target.value;
+                    renderFuncoes();
+                });
+
+                document.getElementById('busca-esocial')?.addEventListener('input', (e) => {
+                    state.buscaEsocial = e.target.value;
+                    renderEsocial();
+                });
+
+                document.getElementById('btn-add-nome-func')?.addEventListener('click', () => adicionarCampoFuncao(''));
+                document.getElementById('btn-add-nr-func')?.addEventListener('click', () => adicionarLinhaNrCadastro('', 'aplica'));
+
+                // Colagem em lote de funções (uma por linha)
+                document.getElementById('container-nomes-funcao')?.addEventListener('paste', (e) => {
+                    const inputAlvo = e.target.closest('.input-nome-funcao');
+                    if (!inputAlvo || document.getElementById('func-id').value) return;
+
+                    const textoColado = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+                    if (!/\r|\n/.test(textoColado)) return;
+
+                    const linhas = textoColado
+                        .split(/\r?\n/)
+                        .map(l => l.replace(/^[-•*]\s*/, '').trim())
+                        .filter(Boolean);
+
+                    if (linhas.length <= 1) return;
+
+                    e.preventDefault();
+                    const vistas = new Set();
+                    const unicas = [];
+                    linhas.forEach(l => {
+                        const chave = normalizarTexto(l);
+                        if (!vistas.has(chave)) {
+                            vistas.add(chave);
+                            unicas.push(l);
+                        }
+                    });
+
+                    inputAlvo.value = unicas[0];
+                    unicas.slice(1).forEach(item => adicionarCampoFuncao(item));
+                });
+
+                // Atalhos de riscos e NRs no modal de funções
+                document.getElementById('modal-funcao')?.addEventListener('click', (e) => {
+                    const btnRisco = e.target.closest('[data-risco-alvo]');
+                    if (btnRisco) {
+                        aplicarAtalhoRisco(btnRisco.dataset.riscoAlvo, btnRisco.dataset.riscoValor);
+                        return;
+                    }
+
+                    const btnNrRapida = e.target.closest('[data-nr-rapida]');
+                    if (btnNrRapida) {
+                        const textoNr = btnNrRapida.dataset.nrRapida;
+                        const prefixoNr = normalizarTexto(textoNr.split('-').slice(0, 2).join('-'));
+                        const jaExiste = Array.from(document.querySelectorAll('#container-nrs-funcao .func-nr-nome'))
+                            .some(inp => normalizarTexto(inp.value).startsWith(prefixoNr));
+                        if (!jaExiste) {
+                            adicionarLinhaNrCadastro(textoNr, 'aplica');
+                        }
+                    }
+                });
+
                 document.getElementById('btn-salvar-empresa')?.addEventListener('click', salvarEmpresa);
                 document.getElementById('btn-salvar-funcao')?.addEventListener('click', salvarFuncao);
                 document.getElementById('btn-salvar-esocial')?.addEventListener('click', salvarEsocial);
 
                 document.querySelector('main')?.addEventListener('click', (e) => {
+                    const btnDuplicar = e.target.closest('.btn-acao-duplicar');
+                    if (btnDuplicar) {
+                        const reg = state.funcoes.find(f => String(f.id) === String(btnDuplicar.dataset.id));
+                        if (reg) preencherModalFuncaoComRegistro(reg, { modoDuplicar: true });
+                        return;
+                    }
                     const btnEditar = e.target.closest('.btn-acao-editar');
                     if (btnEditar) {
                         editarRegistro(btnEditar.dataset.id, btnEditar.dataset.tipo);
@@ -831,7 +1436,8 @@
                     }
                 });
 
-                carregarDados();
+                await carregarDados();
+                agendarProximoPolling();
             });
         })();
     </script>
