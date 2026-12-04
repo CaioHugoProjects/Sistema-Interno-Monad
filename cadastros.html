@@ -464,7 +464,7 @@
 
                 <div class="table-responsive">
                     <table class="tabela-liberacao">
-                        <thead><tr><th>Empresa</th><th>Função (Individual)</th><th>Físico / Químico / Biológico</th><th>Acidente / Psicossocial</th><th>NRs Padrão</th><th style="text-align:center; width: 175px;">Ações</th></tr></thead>
+                        <thead><tr><th>Empresa</th><th>Função (Individual)</th><th>Físico / Químico / Biológico</th><th>Ergonômico / Acidente / Psicossocial</th><th>NRs Padrão</th><th style="text-align:center; width: 175px;">Ações</th></tr></thead>
                         <tbody id="lista-funcoes"></tbody>
                     </table>
                 </div>
@@ -554,6 +554,16 @@
                     </div>
                 </label>
 
+                <label>Risco Ergonômico:
+                    <input type="text" id="func-re">
+                    <div class="atalhos-chips">
+                        <button type="button" class="chip-atalho" data-risco-alvo="func-re" data-risco-valor="Ausência">Ausência</button>
+                        <button type="button" class="chip-atalho" data-risco-alvo="func-re" data-risco-valor="Exigência de postura inadequada">Postura</button>
+                        <button type="button" class="chip-atalho" data-risco-alvo="func-re" data-risco-valor="Levantamento e transporte manual de peso">Peso</button>
+                        <button type="button" class="chip-atalho" data-risco-alvo="func-re" data-risco-valor="Movimentos repetitivos">Repetitivos</button>
+                    </div>
+                </label>
+
                 <label>Risco de Acidente:
                     <input type="text" id="func-ra">
                     <div class="atalhos-chips">
@@ -565,7 +575,7 @@
                     </div>
                 </label>
 
-                <label class="full-width">Risco Psicossocial:
+                <label>Risco Psicossocial:
                     <input type="text" id="func-rp">
                     <div class="atalhos-chips">
                         <button type="button" class="chip-atalho" data-risco-alvo="func-rp" data-risco-valor="Ausência">Ausência</button>
@@ -618,7 +628,7 @@
     <script>
         (() => {
             const RISCO_PADRAO = 'Ausência de fatores de risco';
-            const CAMPOS_RISCO = ['func-rf', 'func-rq', 'func-rb', 'func-ra', 'func-rp'];
+            const CAMPOS_RISCO = ['func-rf', 'func-rq', 'func-rb', 'func-re', 'func-ra', 'func-rp'];
 
             const state = {
                 empresas: [],
@@ -914,6 +924,7 @@
                             normalizarTexto(f.risco_fisico).includes(termo) ||
                             normalizarTexto(f.risco_quimico).includes(termo) ||
                             normalizarTexto(f.risco_biologico).includes(termo) ||
+                            normalizarTexto(f.risco_ergonomico).includes(termo) ||
                             normalizarTexto(f.risco_acidente).includes(termo) ||
                             normalizarTexto(f.risco_psicossocial).includes(termo) ||
                             normalizarTexto(nrsTxt).includes(termo)
@@ -942,6 +953,7 @@
                                 <strong>B:</strong> ${escaparHtml(f.risco_biologico || RISCO_PADRAO)}
                             </td>
                             <td style="font-size:11.5px; line-height:1.35;">
+                                <strong>E:</strong> ${escaparHtml(f.risco_ergonomico || RISCO_PADRAO)}<br>
                                 <strong>A:</strong> ${escaparHtml(f.risco_acidente || RISCO_PADRAO)}<br>
                                 <strong>P:</strong> ${escaparHtml(f.risco_psicossocial || RISCO_PADRAO)}
                             </td>
@@ -1152,12 +1164,12 @@
                     }))
                     .filter(n => n.nome !== '');
 
-                // Colunas alinhadas estritamente ao schema real da tabela funcoes_base
                 const baseDados = {
                     empresa_id: valorSelectEmpresa,
                     risco_fisico: document.getElementById('func-rf').value.trim() || RISCO_PADRAO,
                     risco_quimico: document.getElementById('func-rq').value.trim() || RISCO_PADRAO,
                     risco_biologico: document.getElementById('func-rb').value.trim() || RISCO_PADRAO,
+                    risco_ergonomico: document.getElementById('func-re').value.trim() || RISCO_PADRAO,
                     risco_acidente: document.getElementById('func-ra').value.trim() || RISCO_PADRAO,
                     risco_psicossocial: document.getElementById('func-rp').value.trim() || RISCO_PADRAO,
                     nrs_aplicaveis: jsonNrs
@@ -1232,6 +1244,7 @@
                 document.getElementById('func-rf').value = reg.risco_fisico || RISCO_PADRAO;
                 document.getElementById('func-rq').value = reg.risco_quimico || RISCO_PADRAO;
                 document.getElementById('func-rb').value = reg.risco_biologico || RISCO_PADRAO;
+                document.getElementById('func-re').value = reg.risco_ergonomico || RISCO_PADRAO;
                 document.getElementById('func-ra').value = reg.risco_acidente || RISCO_PADRAO;
                 document.getElementById('func-rp').value = reg.risco_psicossocial || RISCO_PADRAO;
 
@@ -1364,7 +1377,6 @@
                 document.getElementById('btn-add-nome-func')?.addEventListener('click', () => adicionarCampoFuncao(''));
                 document.getElementById('btn-add-nr-func')?.addEventListener('click', () => adicionarLinhaNrCadastro('', 'aplica'));
 
-                // Colagem em lote de funções (uma por linha)
                 document.getElementById('container-nomes-funcao')?.addEventListener('paste', (e) => {
                     const inputAlvo = e.target.closest('.input-nome-funcao');
                     if (!inputAlvo || document.getElementById('func-id').value) return;
@@ -1394,7 +1406,6 @@
                     unicas.slice(1).forEach(item => adicionarCampoFuncao(item));
                 });
 
-                // Atalhos de riscos e NRs no modal de funções
                 document.getElementById('modal-funcao')?.addEventListener('click', (e) => {
                     const btnRisco = e.target.closest('[data-risco-alvo]');
                     if (btnRisco) {
