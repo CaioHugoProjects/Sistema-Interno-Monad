@@ -34,14 +34,56 @@
 
         .filtro-box-financeiro {
             display: flex;
-            gap: 16px;
-            flex-wrap: wrap;
-            align-items: flex-end;
+            flex-direction: column;
+            gap: 14px;
             background: var(--surface-muted);
             padding: 16px;
             border-radius: 12px;
             border: 1px solid var(--border);
             margin-bottom: 22px;
+        }
+
+        .filtro-linha-principal {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .filtro-linha-atalhos {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--border-strong);
+        }
+
+        .grupo-atalhos-periodo {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn-atalho-periodo {
+            background: var(--surface);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-strong);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.18s ease;
+        }
+
+        .btn-atalho-periodo:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-soft);
         }
 
         .filtro-campo-financeiro {
@@ -54,6 +96,12 @@
             font-size: 12px;
             font-weight: 600;
             color: var(--text-secondary);
+        }
+
+        .empresa-select-wrap {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
         .input-financeiro-moderno {
@@ -91,13 +139,18 @@
             white-space: nowrap;
         }
 
-        .btn-fin-acao:hover {
+        .btn-fin-acao:hover:not(:disabled) {
             transform: translateY(-1px);
             filter: brightness(1.05);
         }
 
-        .btn-fin-acao:active {
+        .btn-fin-acao:active:not(:disabled) {
             transform: translateY(0);
+        }
+
+        .btn-fin-acao:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
         }
 
         .resumo-cards {
@@ -134,6 +187,12 @@
             font-weight: 700;
             color: var(--text-strong);
             margin-top: 8px;
+        }
+
+        .card-kpi .kpi-sub {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-top: 4px;
         }
 
         .card-kpi.destaque {
@@ -177,11 +236,51 @@
             font-size: 17px;
         }
 
+        .barra-filtro-tabela {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: var(--surface-muted);
+            border-left: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            padding: 10px 16px;
+        }
+
+        .grupo-filtros-tabela-esq {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
         .tabela-financeiro-wrap {
             border: 1px solid var(--border);
             border-radius: 0 0 12px 12px;
             overflow-x: auto;
             background: var(--surface);
+        }
+
+        tr.linha-desconsiderada {
+            opacity: 0.52;
+            background: var(--surface-muted);
+        }
+
+        tr.linha-desconsiderada td.celula-texto-item {
+            text-decoration: line-through;
+        }
+
+        .badge-tipo-exame {
+            display: inline-block;
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid rgba(37, 99, 235, 0.25);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
         }
 
         .badge-novo-preco {
@@ -206,6 +305,28 @@
             border-radius: 999px;
             margin-right: 6px;
             vertical-align: middle;
+        }
+
+        .badge-status-setor {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 6px;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        .badge-status-setor.liberado {
+            background: rgba(16, 185, 129, 0.14);
+            color: #059669;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .badge-status-setor.pendente {
+            background: rgba(245, 158, 11, 0.14);
+            color: #d97706;
+            border: 1px solid rgba(245, 158, 11, 0.35);
         }
 
         .estado-vazio-financeiro {
@@ -236,7 +357,7 @@
             padding: 26px;
             border-radius: var(--radius-lg);
             width: 100%;
-            max-width: 720px;
+            max-width: 740px;
             max-height: 92vh;
             overflow-y: auto;
             border: 1px solid var(--border);
@@ -251,6 +372,24 @@
             border-bottom: 1px solid var(--border);
             padding-bottom: 12px;
             font-size: 18px;
+        }
+
+        .utilitarios-modal-precos {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: var(--surface-muted);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 14px;
+        }
+
+        .linha-importacao-precos {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
         }
 
         .linha-preco-modal {
@@ -287,6 +426,17 @@
             outline: none;
             border-color: var(--accent);
             box-shadow: 0 0 0 3px var(--accent-ring);
+        }
+
+        .rodape-modal-precos {
+            margin-top: 20px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
         }
 
         .area-impressao-faturamento {
@@ -327,7 +477,7 @@
                 width: 100%;
                 border-collapse: collapse;
                 margin-bottom: 10px;
-                font-size: 9pt;
+                font-size: 8.8pt;
             }
             .print-table tr {
                 break-inside: avoid;
@@ -409,25 +559,49 @@
             <h2 class="titulo-secao-financeiro">Apuração de Faturamento por Empresa</h2>
 
             <div class="filtro-box-financeiro">
-                <div class="filtro-campo-financeiro" style="flex: 2; min-width: 240px;">
-                    <label for="sel-empresa">🏢 Empresa Cliente:</label>
-                    <select id="sel-empresa" class="input-financeiro-moderno" style="font-weight: 600;">
-                        <option value="">-- Selecione uma empresa --</option>
-                    </select>
+                <div class="filtro-linha-principal">
+                    <div class="filtro-campo-financeiro" style="flex: 2.4; min-width: 260px;">
+                        <label for="sel-empresa">🏢 Empresa Cliente:</label>
+                        <div class="empresa-select-wrap">
+                            <input type="text" id="busca-empresa-rapida" class="input-financeiro-moderno" placeholder="🔎 Filtrar empresa..." style="width: 175px; flex-shrink: 0;">
+                            <select id="sel-empresa" class="input-financeiro-moderno" style="font-weight: 600; flex: 1; min-width: 200px;">
+                                <option value="">-- Selecione uma empresa --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="filtro-campo-financeiro" style="min-width: 145px;">
+                        <label for="data-inicio">📅 Data Inicial:</label>
+                        <input type="date" id="data-inicio" class="input-financeiro-moderno">
+                    </div>
+
+                    <div class="filtro-campo-financeiro" style="min-width: 145px;">
+                        <label for="data-fim">📅 Data Final:</label>
+                        <input type="date" id="data-fim" class="input-financeiro-moderno">
+                    </div>
+
+                    <div class="filtro-campo-financeiro" style="min-width: 195px;">
+                        <label for="filtro-status-execucao">✅ Critério de Exames:</label>
+                        <select id="filtro-status-execucao" class="input-financeiro-moderno">
+                            <option value="todos">Todos os lançados</option>
+                            <option value="liberados">Somente liberados nos setores</option>
+                        </select>
+                    </div>
+
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button type="button" id="btn-buscar-faturamento" class="btn-fin-acao" style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%); color: #ffffff;">🔎 Consultar Período</button>
+                    </div>
                 </div>
 
-                <div class="filtro-campo-financeiro" style="min-width: 150px;">
-                    <label for="data-inicio">📅 Data Inicial:</label>
-                    <input type="date" id="data-inicio" class="input-financeiro-moderno">
-                </div>
-
-                <div class="filtro-campo-financeiro" style="min-width: 150px;">
-                    <label for="data-fim">📅 Data Final:</label>
-                    <input type="date" id="data-fim" class="input-financeiro-moderno">
-                </div>
-
-                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                    <button type="button" id="btn-buscar-faturamento" class="btn-fin-acao" style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%); color: #ffffff;">🔎 Consultar Período</button>
+                <div class="filtro-linha-atalhos">
+                    <div class="grupo-atalhos-periodo">
+                        <span style="font-size: 11.5px; font-weight: 600; color: var(--text-muted); margin-right: 4px;">Atalhos de período:</span>
+                        <button type="button" class="btn-atalho-periodo" data-atalho="mes_atual">Mês Atual</button>
+                        <button type="button" class="btn-atalho-periodo" data-atalho="mes_anterior">Mês Anterior</button>
+                        <button type="button" class="btn-atalho-periodo" data-atalho="quinzena_1">1ª Quinzena (01–15)</button>
+                        <button type="button" class="btn-atalho-periodo" data-atalho="quinzena_2">2ª Quinzena (16–Fim)</button>
+                    </div>
+                    <span id="info-qtd-empresas" style="font-size: 11.5px; color: var(--text-muted);"></span>
                 </div>
             </div>
 
@@ -438,14 +612,17 @@
                     <div class="card-kpi">
                         <div class="kpi-label">Colaboradores Atendidos</div>
                         <div class="kpi-valor" id="kpi-colaboradores">0</div>
+                        <div class="kpi-sub" id="kpi-sub-colaboradores">Ativos nesta medição</div>
                     </div>
                     <div class="card-kpi">
-                        <div class="kpi-label">Exames Realizados</div>
+                        <div class="kpi-label">Exames na Medição</div>
                         <div class="kpi-valor" id="kpi-exames">0</div>
+                        <div class="kpi-sub" id="kpi-sub-exames">Procedimentos contabilizados</div>
                     </div>
                     <div class="card-kpi destaque">
                         <div class="kpi-label">Valor Total Faturado</div>
                         <div class="kpi-valor" id="kpi-total" style="color: var(--accent);">R$ 0,00</div>
+                        <div class="kpi-sub" id="kpi-ticket-medio">Ticket médio: R$ 0,00 / exame</div>
                     </div>
                 </div>
 
@@ -466,15 +643,32 @@
                     </div>
                 </div>
 
+                <div class="barra-filtro-tabela">
+                    <div class="grupo-filtros-tabela-esq">
+                        <input type="text" id="filtro-linhas-medicao" class="input-financeiro-moderno" placeholder="🔍 Localizar colaborador, CPF, tipo ou exame..." style="padding: 7px 11px; font-size: 12.5px; min-width: 280px;">
+                        <select id="filtro-tipo-exame" class="input-financeiro-moderno" style="padding: 7px 11px; font-size: 12.5px;">
+                            <option value="">Todos os tipos</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <span id="resumo-itens-desmarcados" style="font-size: 12px; color: var(--text-muted);"></span>
+                        <button type="button" id="btn-remarcar-todos" class="btn-atalho-periodo" style="display: none;">☑️ Reincluir Todos</button>
+                    </div>
+                </div>
+
                 <div class="table-responsive tabela-financeiro-wrap">
                     <table class="tabela-liberacao" style="margin-bottom: 0;">
                         <thead>
                             <tr>
+                                <th style="width: 36px; text-align: center;" title="Incluir ou desconsiderar item desta medição">
+                                    <input type="checkbox" id="check-todos-itens-medicao" checked style="transform: scale(1.15); cursor: pointer;">
+                                </th>
                                 <th>Data</th>
                                 <th>Nome</th>
                                 <th>CPF</th>
                                 <th>DN</th>
                                 <th>Função</th>
+                                <th>Tipo</th>
                                 <th>Exame</th>
                                 <th style="text-align: right;">Valor</th>
                             </tr>
@@ -482,7 +676,7 @@
                         <tbody id="tbody-faturamento"></tbody>
                         <tfoot>
                             <tr style="background: var(--surface-muted); font-weight: bold;">
-                                <td colspan="6" style="text-align: right; padding: 12px;">TOTAL DO FATURAMENTO:</td>
+                                <td colspan="8" style="text-align: right; padding: 12px;">TOTAL DO FATURAMENTO:</td>
                                 <td id="tfoot-total" style="text-align: right; padding: 12px; color: var(--accent); font-size: 15px;">R$ 0,00</td>
                             </tr>
                         </tfoot>
@@ -491,7 +685,7 @@
             </div>
 
             <div id="msg-vazio" class="estado-vazio-financeiro">
-                <strong>Nenhum atendimento encontrado para esta empresa no período selecionado.</strong>
+                <strong>Nenhum atendimento encontrado para esta empresa no período e critério selecionados.</strong>
             </div>
         </div>
     </main>
@@ -500,15 +694,30 @@
     <div id="modal-precos" class="modal-overlay no-print" style="display: none;">
         <div class="modal-box">
             <h3>💲 Tabela de Valores — <span id="modal-nome-empresa"></span></h3>
-            <p style="font-size: 13px; color: var(--text-muted); margin-top: -8px; margin-bottom: 16px;">
-                Os valores salvos ficam vinculados <strong>exclusivamente a esta empresa</strong> e serão carregados automaticamente nos próximos faturamentos (podendo ser alterados a qualquer momento).
+            <p style="font-size: 13px; color: var(--text-muted); margin-top: -8px; margin-bottom: 14px;">
+                Os valores salvos ficam vinculados <strong>exclusivamente a esta empresa</strong> e serão carregados automaticamente nos próximos faturamentos.
             </p>
+
+            <div class="utilitarios-modal-precos">
+                <div class="linha-importacao-precos">
+                    <select id="sel-importar-tabela-preco" class="input-financeiro-moderno" style="flex: 1; min-width: 240px; padding: 8px 10px; font-size: 12.5px;">
+                        <option value="__ULTIMOS_CLINICA__">📋 Últimos valores praticados na clínica (todas as empresas)</option>
+                    </select>
+                    <button type="button" id="btn-importar-precos" class="btn-fin-acao" style="background: var(--surface); color: var(--text-strong); border: 1px solid var(--border-strong); padding: 8px 12px; font-size: 12.5px; box-shadow: none;">📥 Preencher Valores</button>
+                </div>
+                <input type="text" id="filtro-exames-modal" class="input-financeiro-moderno" placeholder="🔎 Filtrar procedimento na lista abaixo..." style="padding: 7px 10px; font-size: 12.5px;">
+            </div>
 
             <div id="lista-inputs-precos"></div>
 
-            <div style="margin-top: 22px; display: flex; justify-content: flex-end; gap: 10px;">
-                <button type="button" id="btn-fechar-modal-precos" style="padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-muted); color: var(--text-strong); cursor: pointer; font-weight: 600; font-family: inherit;">Cancelar</button>
-                <button type="button" id="btn-salvar-precos" class="btn-fin-acao" style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%); color: #ffffff; padding: 10px 20px;">💾 Salvar Valores da Empresa</button>
+            <div class="rodape-modal-precos">
+                <div style="font-size: 13px; color: var(--text-secondary);">
+                    Total estimado da medição: <strong id="modal-preview-total" style="color: var(--accent); font-size: 15px;">R$ 0,00</strong>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button type="button" id="btn-fechar-modal-precos" style="padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-muted); color: var(--text-strong); cursor: pointer; font-weight: 600; font-family: inherit;">Cancelar</button>
+                    <button type="button" id="btn-salvar-precos" class="btn-fin-acao" style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%); color: #ffffff; padding: 10px 20px;">💾 Salvar Valores da Empresa</button>
+                </div>
             </div>
         </div>
     </div>
@@ -570,16 +779,17 @@
         <table class="print-table" style="margin-bottom: 0;">
             <thead>
                 <tr>
-                    <th colspan="7" style="text-align: center;">RELAÇÃO ANALÍTICA DE EXAMES REALIZADOS</th>
+                    <th colspan="8" style="text-align: center;">RELAÇÃO ANALÍTICA DE EXAMES REALIZADOS</th>
                 </tr>
                 <tr>
-                    <th style="width: 10%;">Data</th>
-                    <th style="width: 25%;">Nome</th>
-                    <th style="width: 13%;">CPF</th>
-                    <th style="width: 10%;">DN</th>
-                    <th style="width: 17%;">Função</th>
-                    <th style="width: 14%;">Exame</th>
-                    <th class="print-right" style="width: 11%;">Valor</th>
+                    <th style="width: 9%;">Data</th>
+                    <th style="width: 22%;">Nome</th>
+                    <th style="width: 12%;">CPF</th>
+                    <th style="width: 9%;">DN</th>
+                    <th style="width: 14%;">Função</th>
+                    <th style="width: 11%;">Tipo</th>
+                    <th style="width: 13%;">Exame</th>
+                    <th class="print-right" style="width: 10%;">Valor</th>
                 </tr>
             </thead>
             <tbody id="print-tbody-analitico"></tbody>
@@ -588,8 +798,8 @@
         <div class="print-fechamento-ultima-folha" id="print-fechamento-final">
             <table class="print-table" style="margin-top: -1px;">
                 <tr class="print-total-row">
-                    <td style="width: 89%;" class="print-right">VALOR TOTAL DA MEDIÇÃO:</td>
-                    <td style="width: 11%;" class="print-right" id="print-total-final-medicao">R$ 0,00</td>
+                    <td style="width: 90%;" class="print-right">VALOR TOTAL DA MEDIÇÃO:</td>
+                    <td style="width: 10%;" class="print-right" id="print-total-final-medicao">R$ 0,00</td>
                 </tr>
             </table>
 
@@ -613,7 +823,13 @@
         (() => {
             const normalizarTexto = (texto) => (!texto
                 ? ''
-                : String(texto).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+                : String(texto)
+                    .replace(/\u00A0/g, ' ')
+                    .trim()
+                    .toLowerCase()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .replace(/\s+/g, ' '));
 
             const capitalizarSomentePrimeira = (texto) => {
                 const limpo = String(texto || '').trim();
@@ -646,6 +862,23 @@
                 return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : limpo;
             };
 
+            function formatarTipoExame(rawTipo) {
+                const semParenteses = String(rawTipo || '')
+                    .replace(/^\(+|\)+$/g, '')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+
+                if (!semParenteses) return '-';
+
+                const corrigido = semParenteses
+                    .replace(/\bperiodico\b/gi, 'Periódico')
+                    .replace(/\bmundanca\b|\bmundança\b|\bmudanca\b/gi, 'Mudança')
+                    .replace(/\bfuncao\b/gi, 'Função')
+                    .replace(/\bmonitoracao\b/gi, 'Monitoração');
+
+                return capitalizarSomentePrimeira(corrigido);
+            }
+
             const MAPA_ROTULOS_EXAMES = {
                 'consulta medica': 'Av. clínica ocupacional',
                 'consulta clínica': 'Av. clínica ocupacional',
@@ -669,8 +902,15 @@
                 'abelha/marimbondo': 'Abelha / marimbondo'
             };
 
+            function limparMetadadosExame(rawExame) {
+                return String(rawExame || '')
+                    .replace(/\s*\[Transcrição:[^\]]*\]/gi, '')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+            }
+
             function formatarNomeExameExibicao(rawExame) {
-                const limpo = String(rawExame || '').trim();
+                const limpo = limparMetadadosExame(rawExame);
                 if (!limpo) return '';
                 const norm = normalizarTexto(limpo);
                 if (MAPA_ROTULOS_EXAMES[norm]) {
@@ -747,20 +987,117 @@
                     empresas: [],
                     empresaAtual: null,
                     linhas: [],
+                    filtroTextoTabela: '',
+                    filtroTipoTabela: '',
                     precos: {},
                     isPrimeiroRegistro: false
                 };
 
+                const obterLinhasAtivas = () => state.linhas.filter(l => l.incluido);
+
                 function limparResultadosNaTela() {
                     state.empresaAtual = null;
                     state.linhas = [];
+                    state.filtroTextoTabela = '';
+                    state.filtroTipoTabela = '';
+                    const inpFiltroTabela = document.getElementById('filtro-linhas-medicao');
+                    if (inpFiltroTabela) inpFiltroTabela.value = '';
+                    const selFiltroTipo = document.getElementById('filtro-tipo-exame');
+                    if (selFiltroTipo) selFiltroTipo.innerHTML = '<option value="">Todos os tipos</option>';
                     document.getElementById('painel-resultados').style.display = 'none';
                     document.getElementById('msg-vazio').style.display = 'none';
                     document.getElementById('alerta-exames-sem-valor').style.display = 'none';
                 }
 
-                ['sel-empresa', 'data-inicio', 'data-fim'].forEach(id => {
+                ['sel-empresa', 'data-inicio', 'data-fim', 'filtro-status-execucao'].forEach(id => {
                     document.getElementById(id)?.addEventListener('change', limparResultadosNaTela);
+                });
+
+                document.querySelectorAll('.btn-atalho-periodo').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const tipo = btn.dataset.atalho;
+                        if (!tipo) return;
+
+                        const agora = new Date();
+                        const dtIniAtual = document.getElementById('data-inicio').value;
+                        let anoRef = agora.getFullYear();
+                        let mesRef = agora.getMonth();
+
+                        if ((tipo === 'quinzena_1' || tipo === 'quinzena_2') && /^\d{4}-\d{2}-\d{2}$/.test(dtIniAtual)) {
+                            const [a, m] = dtIniAtual.split('-').map(Number);
+                            anoRef = a;
+                            mesRef = m - 1;
+                        }
+
+                        let inicio;
+                        let fim;
+
+                        if (tipo === 'mes_atual') {
+                            inicio = new Date(agora.getFullYear(), agora.getMonth(), 1);
+                            fim = agora;
+                        } else if (tipo === 'mes_anterior') {
+                            inicio = new Date(agora.getFullYear(), agora.getMonth() - 1, 1);
+                            fim = new Date(agora.getFullYear(), agora.getMonth(), 0);
+                        } else if (tipo === 'quinzena_1') {
+                            inicio = new Date(anoRef, mesRef, 1);
+                            fim = new Date(anoRef, mesRef, 15);
+                        } else if (tipo === 'quinzena_2') {
+                            inicio = new Date(anoRef, mesRef, 16);
+                            fim = new Date(anoRef, mesRef + 1, 0);
+                        }
+
+                        if (inicio && fim) {
+                            document.getElementById('data-inicio').value = obterDataLocalISO(inicio);
+                            document.getElementById('data-fim').value = obterDataLocalISO(fim);
+                            limparResultadosNaTela();
+                        }
+                    });
+                });
+
+                function popularSelectEmpresas(termoFiltro = '') {
+                    const sel = document.getElementById('sel-empresa');
+                    const valorAnterior = sel.value;
+                    const termoNorm = normalizarTexto(termoFiltro);
+
+                    const filtradas = termoNorm
+                        ? state.empresas.filter(emp =>
+                            normalizarTexto(`${emp.razaoSocial} ${emp.nomeFantasia} ${emp.cnpj}`).includes(termoNorm))
+                        : state.empresas;
+
+                    sel.innerHTML = '<option value="">-- Selecione uma empresa --</option>';
+
+                    filtradas.forEach(emp => {
+                        const opt = document.createElement('option');
+                        opt.value = emp.id;
+                        if (emp.isParticular) {
+                            opt.textContent = '👤 Atendimentos Particulares / Avulsos (Recepção "X")';
+                        } else if (emp.razaoSocial !== emp.nomeFantasia) {
+                            opt.textContent = `${emp.razaoSocial} (${emp.nomeFantasia})`;
+                        } else {
+                            opt.textContent = emp.razaoSocial;
+                        }
+                        sel.appendChild(opt);
+                    });
+
+                    if (filtradas.length === 1) {
+                        sel.value = filtradas[0].id;
+                        if (valorAnterior !== sel.value) limparResultadosNaTela();
+                    } else if (filtradas.some(e => e.id === valorAnterior)) {
+                        sel.value = valorAnterior;
+                    } else if (valorAnterior) {
+                        limparResultadosNaTela();
+                    }
+
+                    const infoEl = document.getElementById('info-qtd-empresas');
+                    if (infoEl) {
+                        infoEl.textContent = termoNorm
+                            ? `${filtradas.length} de ${state.empresas.length} empresa(s)`
+                            : `${state.empresas.length} empresa(s) disponível(is)`;
+                    }
+                }
+
+                document.getElementById('busca-empresa-rapida')?.addEventListener('input', (e) => {
+                    popularSelectEmpresas(e.target.value);
                 });
 
                 async function buscarTodasEmpresasAtendimentos() {
@@ -785,8 +1122,33 @@
                     return todasLinhas;
                 }
 
+                async function buscarAtendimentosPorPeriodoPaginado(dtIni, dtFim) {
+                    const todasLinhas = [];
+                    const tamanhoPagina = 1000;
+                    let inicio = 0;
+
+                    while (true) {
+                        const { data, error } = await supabase
+                            .from('atendimentos')
+                            .select('*')
+                            .gte('data_exame', dtIni)
+                            .lte('data_exame', dtFim)
+                            .order('data_exame', { ascending: true })
+                            .order('id', { ascending: true })
+                            .range(inicio, inicio + tamanhoPagina - 1);
+
+                        if (error) throw error;
+                        if (!data || data.length === 0) break;
+
+                        todasLinhas.push(...data);
+                        if (data.length < tamanhoPagina) break;
+                        inicio += tamanhoPagina;
+                    }
+
+                    return todasLinhas;
+                }
+
                 async function carregarEmpresas() {
-                    const sel = document.getElementById('sel-empresa');
                     try {
                         const [resBase, linhasAtend] = await Promise.all([
                             supabase.from('empresas_base').select('*').order('nome_fantasia', { ascending: true }),
@@ -846,17 +1208,21 @@
                             const chave = normalizarTexto(nomeBruto);
                             if (!chave) return;
 
-                            const existente = indicePorChave.get(chave);
+                            const isParticular = chave === 'x' || chave === 'particular';
+                            const existente = isParticular
+                                ? (indicePorChave.get('x') || indicePorChave.get('particular'))
+                                : indicePorChave.get(chave);
+
                             if (existente) {
-                                registrarChavesEmpresa(existente, [chave]);
+                                registrarChavesEmpresa(existente, isParticular ? ['x', 'particular'] : [chave]);
                                 return;
                             }
 
-                            const isParticular = chave === 'x' || chave === 'particular';
+                            const chavesIniciais = isParticular ? ['x', 'particular'] : [chave];
                             const novaAvulsa = {
-                                id: `atend_${chave}`,
-                                chavePrincipal: chave,
-                                chavesEquivalentes: new Set([chave]),
+                                id: isParticular ? 'atend_particular' : `atend_${chave}`,
+                                chavePrincipal: isParticular ? 'particular' : chave,
+                                chavesEquivalentes: new Set(chavesIniciais),
                                 nomeFantasia: isParticular ? 'PARTICULAR' : nomeBruto,
                                 razaoSocial: isParticular
                                     ? 'ATENDIMENTOS PARTICULARES / AVULSOS'
@@ -866,7 +1232,7 @@
                                 origem: 'atendimentos'
                             };
 
-                            registrarChavesEmpresa(novaAvulsa, [chave]);
+                            registrarChavesEmpresa(novaAvulsa, chavesIniciais);
                             empresasUnificadas.push(novaAvulsa);
                         });
 
@@ -876,20 +1242,7 @@
                         });
 
                         state.empresas = empresasUnificadas;
-                        sel.innerHTML = '<option value="">-- Selecione uma empresa --</option>';
-
-                        state.empresas.forEach(emp => {
-                            const opt = document.createElement('option');
-                            opt.value = emp.id;
-                            if (emp.isParticular) {
-                                opt.textContent = '👤 Atendimentos Particulares / Avulsos (Recepção "X")';
-                            } else if (emp.razaoSocial !== emp.nomeFantasia) {
-                                opt.textContent = `${emp.razaoSocial} (${emp.nomeFantasia})`;
-                            } else {
-                                opt.textContent = emp.razaoSocial;
-                            }
-                            sel.appendChild(opt);
-                        });
+                        popularSelectEmpresas();
                     } catch (err) {
                         console.error('Erro ao carregar empresas:', err);
                     }
@@ -898,36 +1251,50 @@
                 await carregarEmpresas();
 
                 function extrairExamesDoAtendimento(pac) {
-                    const examesBrutos = [];
-                    [pac.exames_clinicos, pac.exames_raiox, pac.exames_lab, pac.exames_extras].forEach(campo => {
+                    const itensBrutos = [];
+
+                    const adicionarCampoLista = (campo, liberado) => {
                         if (campo && campo !== 'Nenhum' && String(campo).trim() !== '') {
                             String(campo).split(',').forEach(item => {
-                                const limpo = item.trim();
-                                if (limpo && limpo.toLowerCase() !== 'nenhum') examesBrutos.push(limpo);
+                                const limpo = limparMetadadosExame(item);
+                                if (limpo && limpo.toLowerCase() !== 'nenhum') {
+                                    itensBrutos.push({ texto: limpo, liberado: Boolean(liberado) });
+                                }
                             });
                         }
-                    });
+                    };
 
-                    if (pac.audiometria) examesBrutos.push('Audiometria');
-                    if (pac.consulta_clinica) examesBrutos.push('Av. clínica ocupacional');
-                    if (pac.avaliacao_psicossocial) examesBrutos.push('Avaliação psicossocial');
-                    if (pac.teste_romberg) examesBrutos.push('Teste de romberg');
+                    adicionarCampoLista(pac.exames_clinicos, pac.liberado_clinico);
+                    adicionarCampoLista(pac.exames_raiox, pac.liberado_raiox);
+                    adicionarCampoLista(pac.exames_lab, pac.liberado_lab);
+                    adicionarCampoLista(pac.exames_extras, true);
 
-                    const vistos = new Set();
+                    if (pac.audiometria) itensBrutos.push({ texto: 'Audiometria', liberado: Boolean(pac.liberado_fono) });
+                    if (pac.teste_romberg) itensBrutos.push({ texto: 'Teste de romberg', liberado: Boolean(pac.liberado_fono) });
+                    if (pac.consulta_clinica) itensBrutos.push({ texto: 'Av. clínica ocupacional', liberado: Boolean(pac.liberado_consulta) });
+                    if (pac.avaliacao_psicossocial) itensBrutos.push({ texto: 'Avaliação psicossocial', liberado: Boolean(pac.liberado_consulta) });
+
+                    const vistos = new Map();
                     const resultado = [];
 
-                    examesBrutos.forEach(ex => {
-                        const nomeExibicao = formatarNomeExameExibicao(ex);
+                    itensBrutos.forEach(entry => {
+                        const nomeExibicao = formatarNomeExameExibicao(entry.texto);
                         const chaveEspaco = normalizarTexto(nomeExibicao);
-                        const chaveOriginal = normalizarTexto(ex);
+                        const chaveOriginal = normalizarTexto(entry.texto);
 
-                        if (chaveEspaco && !vistos.has(chaveEspaco)) {
-                            vistos.add(chaveEspaco);
-                            resultado.push({
+                        if (!chaveEspaco) return;
+
+                        if (!vistos.has(chaveEspaco)) {
+                            const obj = {
                                 nome: nomeExibicao,
                                 chave: chaveEspaco,
-                                chaveLegado: chaveOriginal
-                            });
+                                chaveLegado: chaveOriginal,
+                                liberado: entry.liberado
+                            };
+                            vistos.set(chaveEspaco, obj);
+                            resultado.push(obj);
+                        } else if (entry.liberado) {
+                            vistos.get(chaveEspaco).liberado = true;
                         }
                     });
 
@@ -975,69 +1342,214 @@
                     return null;
                 }
 
+                function popularFiltroTipoExame() {
+                    const selTipo = document.getElementById('filtro-tipo-exame');
+                    if (!selTipo) return;
+
+                    const tiposUnicos = Array.from(new Set(
+                        state.linhas.map(l => l.tipoExame).filter(t => t && t !== '-')
+                    )).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+                    selTipo.innerHTML = '<option value="">Todos os tipos</option>';
+                    tiposUnicos.forEach(tipo => {
+                        const opt = document.createElement('option');
+                        opt.value = normalizarTexto(tipo);
+                        opt.textContent = tipo;
+                        selTipo.appendChild(opt);
+                    });
+
+                    if (state.linhas.some(l => l.tipoExame === '-')) {
+                        const optVazio = document.createElement('option');
+                        optVazio.value = '__sem_tipo__';
+                        optVazio.textContent = 'Sem tipo informado (-)';
+                        selTipo.appendChild(optVazio);
+                    }
+                }
+
                 function renderizarTabelaFaturamento() {
                     const tbody = document.getElementById('tbody-faturamento');
                     tbody.innerHTML = '';
 
                     let totalGeral = 0;
                     let qtdItensSemValor = 0;
+                    let qtdDesmarcados = 0;
                     const colaboradoresUnicos = new Set();
+                    const termoBusca = normalizarTexto(state.filtroTextoTabela);
+                    const filtroTipo = state.filtroTipoTabela;
 
-                    state.linhas.forEach(item => {
+                    state.linhas.forEach((item, idx) => {
                         const precoEncontrado = obterPrecoExame(item);
                         const precoUnit = precoEncontrado !== null ? precoEncontrado : 0;
                         item.valor = precoUnit;
                         item.semPrecoDefinido = precoEncontrado === null || precoUnit <= 0;
 
-                        if (item.semPrecoDefinido) qtdItensSemValor += 1;
+                        if (!item.incluido) {
+                            qtdDesmarcados += 1;
+                        } else {
+                            if (item.semPrecoDefinido) qtdItensSemValor += 1;
+                            totalGeral += precoUnit;
+                            colaboradoresUnicos.add(`${item.nome}|${item.cpf}`);
+                        }
 
-                        totalGeral += precoUnit;
-                        colaboradoresUnicos.add(`${item.nome}|${item.cpf}`);
+                        if (filtroTipo) {
+                            if (filtroTipo === '__sem_tipo__' && item.tipoExame !== '-') return;
+                            if (filtroTipo !== '__sem_tipo__' && normalizarTexto(item.tipoExame) !== filtroTipo) return;
+                        }
+
+                        if (termoBusca) {
+                            const alvoBusca = normalizarTexto(`${item.nome} ${item.cpf} ${item.funcao} ${item.tipoExame} ${item.exameNome} ${item.dataBR}`);
+                            if (!alvoBusca.includes(termoBusca)) return;
+                        }
 
                         const badgeSemValor = item.semPrecoDefinido
                             ? `<span class="badge-sem-valor">Sem valor</span>`
                             : '';
+
+                        const badgeStatusSetor = item.liberado
+                            ? `<span class="badge-status-setor liberado">Liberado</span>`
+                            : `<span class="badge-status-setor pendente">Pendente</span>`;
+
+                        const htmlTipoExame = item.tipoExame && item.tipoExame !== '-'
+                            ? `<span class="badge-tipo-exame">${escaparHtml(item.tipoExame)}</span>`
+                            : `<span style="color: var(--text-muted);">-</span>`;
 
                         const estiloCelulaValor = item.semPrecoDefinido
                             ? 'text-align: right; font-weight: bold; color: var(--warning);'
                             : 'text-align: right; font-weight: bold;';
 
                         const tr = document.createElement('tr');
+                        if (!item.incluido) tr.className = 'linha-desconsiderada';
+
                         tr.innerHTML = `
-                            <td>${escaparHtml(item.dataBR)}</td>
-                            <td><strong>${escaparHtml(item.nome)}</strong></td>
-                            <td>${escaparHtml(item.cpf)}</td>
-                            <td>${escaparHtml(item.dn)}</td>
-                            <td>${escaparHtml(item.funcao)}</td>
-                            <td>${escaparHtml(item.exameNome)}</td>
+                            <td style="text-align: center;">
+                                <input type="checkbox" class="check-item-medicao" data-idx="${idx}" ${item.incluido ? 'checked' : ''} style="transform: scale(1.15); cursor: pointer;">
+                            </td>
+                            <td class="celula-texto-item">${escaparHtml(item.dataBR)}</td>
+                            <td class="celula-texto-item"><strong>${escaparHtml(item.nome)}</strong></td>
+                            <td class="celula-texto-item">${escaparHtml(item.cpf)}</td>
+                            <td class="celula-texto-item">${escaparHtml(item.dn)}</td>
+                            <td class="celula-texto-item">${escaparHtml(item.funcao)}</td>
+                            <td class="celula-texto-item">${htmlTipoExame}</td>
+                            <td class="celula-texto-item">${escaparHtml(item.exameNome)}${badgeStatusSetor}</td>
                             <td style="${estiloCelulaValor}">${badgeSemValor}${formatarMoeda(precoUnit)}</td>
                         `;
                         tbody.appendChild(tr);
                     });
 
+                    const linhasAtivas = obterLinhasAtivas();
+                    const ticketMedio = linhasAtivas.length > 0 ? totalGeral / linhasAtivas.length : 0;
+
                     const alertaBanner = document.getElementById('alerta-exames-sem-valor');
                     if (qtdItensSemValor > 0) {
                         document.getElementById('texto-alerta-sem-valor').textContent =
-                            `⚠️ Atenção: ${qtdItensSemValor} procedimento(s) estão com valor R$ 0,00 nesta medição.`;
+                            `⚠️ Atenção: ${qtdItensSemValor} procedimento(s) ativo(s) estão com valor R$ 0,00 nesta medição.`;
                         alertaBanner.style.display = 'flex';
                     } else {
                         alertaBanner.style.display = 'none';
                     }
 
                     document.getElementById('kpi-colaboradores').textContent = colaboradoresUnicos.size;
-                    document.getElementById('kpi-exames').textContent = state.linhas.length;
+                    document.getElementById('kpi-exames').textContent = linhasAtivas.length;
+                    document.getElementById('kpi-sub-exames').textContent = qtdDesmarcados > 0
+                        ? `${qtdDesmarcados} item(ns) desconsiderado(s)`
+                        : 'Procedimentos contabilizados';
                     document.getElementById('kpi-total').textContent = formatarMoeda(totalGeral);
+                    document.getElementById('kpi-ticket-medio').textContent = `Média: ${formatarMoeda(ticketMedio)} / exame`;
                     document.getElementById('tfoot-total').textContent = formatarMoeda(totalGeral);
+
+                    const resumoDesmarcados = document.getElementById('resumo-itens-desmarcados');
+                    const btnRemarcar = document.getElementById('btn-remarcar-todos');
+                    const checkTodos = document.getElementById('check-todos-itens-medicao');
+
+                    if (qtdDesmarcados > 0) {
+                        resumoDesmarcados.textContent = `${qtdDesmarcados} procedimento(s) desconsiderado(s) do total`;
+                        btnRemarcar.style.display = 'inline-block';
+                    } else {
+                        resumoDesmarcados.textContent = '';
+                        btnRemarcar.style.display = 'none';
+                    }
+
+                    if (checkTodos) {
+                        checkTodos.checked = state.linhas.length > 0 && qtdDesmarcados === 0;
+                    }
+                }
+
+                document.getElementById('tbody-faturamento')?.addEventListener('change', (e) => {
+                    const cb = e.target.closest('.check-item-medicao');
+                    if (!cb) return;
+                    const idx = Number(cb.dataset.idx);
+                    if (!Number.isNaN(idx) && state.linhas[idx]) {
+                        state.linhas[idx].incluido = cb.checked;
+                        renderizarTabelaFaturamento();
+                    }
+                });
+
+                document.getElementById('check-todos-itens-medicao')?.addEventListener('change', (e) => {
+                    const marcar = e.target.checked;
+                    state.linhas.forEach(item => { item.incluido = marcar; });
+                    renderizarTabelaFaturamento();
+                });
+
+                document.getElementById('btn-remarcar-todos')?.addEventListener('click', () => {
+                    state.linhas.forEach(item => { item.incluido = true; });
+                    renderizarTabelaFaturamento();
+                });
+
+                document.getElementById('filtro-linhas-medicao')?.addEventListener('input', (e) => {
+                    state.filtroTextoTabela = e.target.value;
+                    renderizarTabelaFaturamento();
+                });
+
+                document.getElementById('filtro-tipo-exame')?.addEventListener('change', (e) => {
+                    state.filtroTipoTabela = e.target.value;
+                    renderizarTabelaFaturamento();
+                });
+
+                function atualizarPreviewTotalModal() {
+                    const inputs = document.querySelectorAll('#lista-inputs-precos .input-valor-exame');
+                    let totalEstimado = 0;
+
+                    inputs.forEach(inp => {
+                        const qtd = Number(inp.dataset.qtd) || 0;
+                        const val = Math.max(0, parseFloat(inp.value) || 0);
+                        totalEstimado += qtd * val;
+                        const linhaDiv = inp.closest('.linha-preco-modal');
+                        if (linhaDiv) {
+                            linhaDiv.classList.toggle('zerado', val <= 0);
+                        }
+                    });
+
+                    const elPreview = document.getElementById('modal-preview-total');
+                    if (elPreview) elPreview.textContent = formatarMoeda(totalEstimado);
+                }
+
+                function popularSelectImportacaoPrecos() {
+                    const selImportar = document.getElementById('sel-importar-tabela-preco');
+                    if (!selImportar) return;
+
+                    selImportar.innerHTML = '<option value="__ULTIMOS_CLINICA__">📋 Últimos valores praticados na clínica (todas as empresas)</option>';
+                    state.empresas.forEach(emp => {
+                        if (state.empresaAtual && emp.id === state.empresaAtual.id) return;
+                        const opt = document.createElement('option');
+                        opt.value = emp.id;
+                        opt.textContent = `Copiar de: ${emp.razaoSocial}`;
+                        selImportar.appendChild(opt);
+                    });
                 }
 
                 function abrirModalPrecos(autoAbertoPrimeiroRegistro = false) {
-                    if (!state.empresaAtual || state.linhas.length === 0) return;
+                    const linhasBase = obterLinhasAtivas().length > 0 ? obterLinhasAtivas() : state.linhas;
+                    if (!state.empresaAtual || linhasBase.length === 0) return;
 
                     document.getElementById('modal-nome-empresa').textContent = state.empresaAtual.razaoSocial;
+                    const inpFiltroModal = document.getElementById('filtro-exames-modal');
+                    if (inpFiltroModal) inpFiltroModal.value = '';
+                    popularSelectImportacaoPrecos();
+
                     const container = document.getElementById('lista-inputs-precos');
                     container.innerHTML = '';
 
-                    const { resumoMap } = construirResumoPorExame(state.linhas);
+                    const { resumoMap } = construirResumoPorExame(linhasBase);
 
                     resumoMap.forEach(ex => {
                         const temPrecoSalvo = state.precos[ex.chave] !== undefined;
@@ -1053,6 +1565,7 @@
 
                         const div = document.createElement('div');
                         div.className = `linha-preco-modal ${isZerado ? 'zerado' : ''}`;
+                        div.dataset.exameNorm = normalizarTexto(ex.nome);
                         div.innerHTML = `
                             <div>
                                 <strong style="color: var(--text-strong); font-size: 14px;">${escaparHtml(ex.nome)}</strong>
@@ -1064,14 +1577,98 @@
                                 <input type="number" step="0.01" min="0" class="input-valor-exame"
                                     data-chave="${escaparHtml(ex.chave)}"
                                     data-nome="${escaparHtml(ex.nome)}"
+                                    data-qtd="${ex.qtd}"
                                     value="${valorAtual}">
                             </div>
                         `;
                         container.appendChild(div);
                     });
 
+                    atualizarPreviewTotalModal();
                     document.getElementById('modal-precos').style.display = 'flex';
                 }
+
+                document.getElementById('lista-inputs-precos')?.addEventListener('input', (e) => {
+                    if (e.target.classList.contains('input-valor-exame')) {
+                        atualizarPreviewTotalModal();
+                    }
+                });
+
+                document.getElementById('filtro-exames-modal')?.addEventListener('input', (e) => {
+                    const termo = normalizarTexto(e.target.value);
+                    document.querySelectorAll('#lista-inputs-precos .linha-preco-modal').forEach(linha => {
+                        const alvo = linha.dataset.exameNorm || '';
+                        linha.style.display = (!termo || alvo.includes(termo)) ? 'grid' : 'none';
+                    });
+                });
+
+                document.getElementById('btn-importar-precos')?.addEventListener('click', async () => {
+                    const origemId = document.getElementById('sel-importar-tabela-preco')?.value;
+                    const btnImp = document.getElementById('btn-importar-precos');
+                    if (!origemId) return;
+
+                    btnImp.disabled = true;
+                    btnImp.textContent = '⏳ Buscando...';
+
+                    try {
+                        let query = supabase
+                            .from('empresa_precos_exames')
+                            .select('exame_chave, exame_nome, valor, updated_at')
+                            .gt('valor', 0)
+                            .order('updated_at', { ascending: true });
+
+                        if (origemId !== '__ULTIMOS_CLINICA__') {
+                            const empOrigem = state.empresas.find(e => e.id === origemId);
+                            if (!empOrigem) return;
+                            query = query.in('empresa_chave', Array.from(empOrigem.chavesEquivalentes));
+                        }
+
+                        const { data, error } = await query;
+                        if (error) throw error;
+
+                        if (!data || data.length === 0) {
+                            alert('Nenhum preço cadastrado encontrado na origem selecionada.');
+                            return;
+                        }
+
+                        const mapaImportado = {};
+                        data.forEach(row => {
+                            const val = Number(row.valor) || 0;
+                            if (val <= 0) return;
+                            const ch1 = normalizarTexto(row.exame_chave);
+                            const ch2 = normalizarTexto(formatarNomeExameExibicao(row.exame_nome || row.exame_chave));
+                            if (ch1) mapaImportado[ch1] = val;
+                            if (ch2) mapaImportado[ch2] = val;
+                        });
+
+                        const inputs = Array.from(document.querySelectorAll('#lista-inputs-precos .input-valor-exame'));
+                        const jaTemPreenchidos = inputs.some(inp => (parseFloat(inp.value) || 0) > 0 && mapaImportado[inp.dataset.chave] !== undefined);
+                        const sobrescrever = jaTemPreenchidos
+                            ? confirm('Deseja sobrescrever também os exames que já possuem valor preenchido? (Clique em Cancelar para preencher somente os zerados)')
+                            : true;
+
+                        let qtdAtualizados = 0;
+                        inputs.forEach(inp => {
+                            const valSugerido = mapaImportado[inp.dataset.chave];
+                            if (valSugerido === undefined) return;
+                            const valAtual = parseFloat(inp.value) || 0;
+                            if (sobrescrever || valAtual <= 0) {
+                                inp.value = valSugerido.toFixed(2);
+                                qtdAtualizados += 1;
+                            }
+                        });
+
+                        atualizarPreviewTotalModal();
+                        if (qtdAtualizados === 0) {
+                            alert('Nenhum exame correspondente foi encontrado na tabela de origem.');
+                        }
+                    } catch (err) {
+                        alert('Erro ao importar valores: ' + err.message);
+                    } finally {
+                        btnImp.disabled = false;
+                        btnImp.textContent = '📥 Preencher Valores';
+                    }
+                });
 
                 document.getElementById('btn-corrigir-valores-alerta')?.addEventListener('click', () => abrirModalPrecos(false));
 
@@ -1079,6 +1676,7 @@
                     const empresaId = document.getElementById('sel-empresa').value;
                     const dtIni = document.getElementById('data-inicio').value;
                     const dtFim = document.getElementById('data-fim').value;
+                    const criterioStatus = document.getElementById('filtro-status-execucao')?.value || 'todos';
 
                     if (!empresaId) {
                         alert('Selecione uma empresa para consultar o faturamento.');
@@ -1097,6 +1695,11 @@
                     if (!empresaSelecionada) return;
 
                     state.empresaAtual = empresaSelecionada;
+                    state.filtroTextoTabela = '';
+                    state.filtroTipoTabela = '';
+                    const inpFiltroTabela = document.getElementById('filtro-linhas-medicao');
+                    if (inpFiltroTabela) inpFiltroTabela.value = '';
+
                     const msgStatus = document.getElementById('msg-status');
                     const painelRes = document.getElementById('painel-resultados');
                     const msgVazio = document.getElementById('msg-vazio');
@@ -1107,38 +1710,38 @@
                     msgVazio.style.display = 'none';
 
                     try {
-                        const [resAtend] = await Promise.all([
-                            supabase
-                                .from('atendimentos')
-                                .select('*')
-                                .gte('data_exame', dtIni)
-                                .lte('data_exame', dtFim)
-                                .order('data_exame', { ascending: true }),
+                        const [atendimentosPeriodo] = await Promise.all([
+                            buscarAtendimentosPorPeriodoPaginado(dtIni, dtFim),
                             carregarPrecosSalvosDaEmpresa(empresaSelecionada)
                         ]);
 
-                        if (resAtend.error) throw resAtend.error;
-
-                        const atendimentosEmpresa = (resAtend.data || []).filter(pac => {
+                        const atendimentosEmpresa = (atendimentosPeriodo || []).filter(pac => {
                             const ch = normalizarTexto(pac.empresa);
                             return empresaSelecionada.chavesEquivalentes.has(ch);
                         });
 
                         state.linhas = [];
                         atendimentosEmpresa.forEach(pac => {
+                            const tipoExameFormatado = formatarTipoExame(pac.tipo_exame);
+
                             extrairExamesDoAtendimento(pac).forEach(ex => {
+                                if (criterioStatus === 'liberados' && !ex.liberado) return;
+
                                 const precoEncontrado = obterPrecoExame({
                                     exameChave: ex.chave,
                                     exameChaveLegado: ex.chaveLegado
                                 });
 
                                 state.linhas.push({
+                                    incluido: true,
+                                    liberado: ex.liberado,
                                     dataISO: pac.data_exame || '',
                                     dataBR: formatarDataBR(pac.data_exame),
                                     nome: pac.nome || '-',
                                     cpf: pac.cpf || '-',
                                     dn: formatarDataBR(pac.data_nascimento),
                                     funcao: pac.funcao || '-',
+                                    tipoExame: tipoExameFormatado,
                                     exameNome: ex.nome,
                                     exameChave: ex.chave,
                                     exameChaveLegado: ex.chaveLegado,
@@ -1160,9 +1763,11 @@
                             return;
                         }
 
+                        const labelCriterio = criterioStatus === 'liberados' ? 'Somente liberados nos setores' : 'Todos os exames lançados';
                         document.getElementById('titulo-tabela-empresa').textContent = `Faturamento "${state.empresaAtual.razaoSocial}"`;
-                        document.getElementById('subtitulo-periodo').textContent = `Período: ${formatarDataBR(dtIni)} a ${formatarDataBR(dtFim)} • CNPJ: ${state.empresaAtual.cnpj}`;
+                        document.getElementById('subtitulo-periodo').textContent = `Período: ${formatarDataBR(dtIni)} a ${formatarDataBR(dtFim)} • CNPJ: ${state.empresaAtual.cnpj} • ${labelCriterio}`;
 
+                        popularFiltroTipoExame();
                         renderizarTabelaFaturamento();
                         painelRes.style.display = 'block';
 
@@ -1180,6 +1785,12 @@
                 document.getElementById('btn-abrir-precos')?.addEventListener('click', () => abrirModalPrecos(false));
                 document.getElementById('btn-fechar-modal-precos')?.addEventListener('click', () => {
                     document.getElementById('modal-precos').style.display = 'none';
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && document.getElementById('modal-precos').style.display !== 'none') {
+                        document.getElementById('modal-precos').style.display = 'none';
+                    }
                 });
 
                 document.getElementById('btn-salvar-precos')?.addEventListener('click', async () => {
@@ -1227,42 +1838,46 @@
                 });
 
                 document.getElementById('btn-exportar-excel')?.addEventListener('click', () => {
-                    if (!state.empresaAtual || state.linhas.length === 0) return;
+                    const linhasExportar = obterLinhasAtivas();
+                    if (!state.empresaAtual || linhasExportar.length === 0) {
+                        alert('Nenhum exame selecionado para exportar.');
+                        return;
+                    }
 
                     const dtIniBR = formatarDataBR(document.getElementById('data-inicio').value);
                     const dtFimBR = formatarDataBR(document.getElementById('data-fim').value);
                     const dataEmissaoBR = new Date().toLocaleDateString('pt-BR');
                     const formatoMoedaExcel = '"R$ "#,##0.00';
 
-                    const { resumoMap } = construirResumoPorExame(state.linhas);
+                    const { resumoMap } = construirResumoPorExame(linhasExportar);
                     const rows = [];
                     const merges = [];
                     const addMerge = (r1, c1, r2, c2) => merges.push({ s: { r: r1, c: c1 }, e: { r: r2, c: c2 } });
 
-                    rows.push(['CLÍNICA MONAD – MEDICINA E SEGURANÇA DO TRABALHO', '', '', '', '', '', '']);
-                    addMerge(rows.length - 1, 0, rows.length - 1, 6);
+                    rows.push(['CLÍNICA MONAD – MEDICINA E SEGURANÇA DO TRABALHO', '', '', '', '', '', '', '']);
+                    addMerge(rows.length - 1, 0, rows.length - 1, 7);
 
-                    rows.push(['CNPJ: 53.678.700/0001-04 | Tel.: (93) 99196-2206 / (92) 99265-9610 | clinicamonadorixi@outlook.com', '', '', '', '', '', '']);
-                    addMerge(rows.length - 1, 0, rows.length - 1, 6);
+                    rows.push(['CNPJ: 53.678.700/0001-04 | Tel.: (93) 99196-2206 / (92) 99265-9610 | clinicamonadorixi@outlook.com', '', '', '', '', '', '', '']);
+                    addMerge(rows.length - 1, 0, rows.length - 1, 7);
 
-                    rows.push([`DEMONSTRATIVO OFICIAL DE FATURAMENTO — "${state.empresaAtual.razaoSocial.toUpperCase()}"`, '', '', '', '', '', '']);
-                    addMerge(rows.length - 1, 0, rows.length - 1, 6);
+                    rows.push([`DEMONSTRATIVO OFICIAL DE FATURAMENTO — "${state.empresaAtual.razaoSocial.toUpperCase()}"`, '', '', '', '', '', '', '']);
+                    addMerge(rows.length - 1, 0, rows.length - 1, 7);
 
-                    rows.push([`Empresa: ${state.empresaAtual.razaoSocial}`, '', '', `CNPJ: ${state.empresaAtual.cnpj}`, '', `Emissão: ${dataEmissaoBR}`, '']);
+                    rows.push([`Empresa: ${state.empresaAtual.razaoSocial}`, '', '', `CNPJ: ${state.empresaAtual.cnpj}`, '', `Emissão: ${dataEmissaoBR}`, '', '']);
                     addMerge(rows.length - 1, 0, rows.length - 1, 2);
                     addMerge(rows.length - 1, 3, rows.length - 1, 4);
-                    addMerge(rows.length - 1, 5, rows.length - 1, 6);
+                    addMerge(rows.length - 1, 5, rows.length - 1, 7);
 
-                    rows.push([`Período Apurado: ${dtIniBR} a ${dtFimBR}`, '', '', '', '', '', '']);
-                    addMerge(rows.length - 1, 0, rows.length - 1, 6);
+                    rows.push([`Período Apurado: ${dtIniBR} a ${dtFimBR}`, '', '', '', '', '', '', '']);
+                    addMerge(rows.length - 1, 0, rows.length - 1, 7);
 
-                    rows.push(['', '', '', '', '', '', '']);
-                    rows.push(['RESUMO POR PROCEDIMENTO / EXAME', '', '', '', '', '', '']);
-                    addMerge(rows.length - 1, 0, rows.length - 1, 6);
+                    rows.push(['', '', '', '', '', '', '', '']);
+                    rows.push(['RESUMO POR PROCEDIMENTO / EXAME', '', '', '', '', '', '', '']);
+                    addMerge(rows.length - 1, 0, rows.length - 1, 7);
 
-                    rows.push(['Exame / Procedimento', '', '', 'Quantidade', 'Valor Unitário', 'Subtotal', '']);
-                    addMerge(rows.length - 1, 0, rows.length - 1, 2);
-                    addMerge(rows.length - 1, 5, rows.length - 1, 6);
+                    rows.push(['Exame / Procedimento', '', '', '', 'Quantidade', 'Valor Unitário', 'Subtotal', '']);
+                    addMerge(rows.length - 1, 0, rows.length - 1, 3);
+                    addMerge(rows.length - 1, 6, rows.length - 1, 7);
 
                     const resumoInicioLinha = rows.length + 1;
                     resumoMap.forEach(reg => {
@@ -1271,13 +1886,14 @@
                             reg.nome,
                             '',
                             '',
+                            '',
                             reg.qtd,
                             reg.unitario,
-                            { f: `D${linhaAtualExcel}*E${linhaAtualExcel}` },
+                            { f: `E${linhaAtualExcel}*F${linhaAtualExcel}` },
                             ''
                         ]);
-                        addMerge(rows.length - 1, 0, rows.length - 1, 2);
-                        addMerge(rows.length - 1, 5, rows.length - 1, 6);
+                        addMerge(rows.length - 1, 0, rows.length - 1, 3);
+                        addMerge(rows.length - 1, 6, rows.length - 1, 7);
                     });
                     const resumoFimLinha = rows.length;
 
@@ -1286,28 +1902,30 @@
                         'TOTAL DO RESUMO',
                         '',
                         '',
-                        { f: `SUM(D${resumoInicioLinha}:D${resumoFimLinha})` },
                         '',
-                        { f: `SUM(F${resumoInicioLinha}:F${resumoFimLinha})` },
+                        { f: `SUM(E${resumoInicioLinha}:E${resumoFimLinha})` },
+                        '',
+                        { f: `SUM(G${resumoInicioLinha}:G${resumoFimLinha})` },
                         ''
                     ]);
-                    addMerge(rows.length - 1, 0, rows.length - 1, 2);
-                    addMerge(rows.length - 1, 5, rows.length - 1, 6);
+                    addMerge(rows.length - 1, 0, rows.length - 1, 3);
+                    addMerge(rows.length - 1, 6, rows.length - 1, 7);
 
-                    rows.push(['', '', '', '', '', '', '']);
-                    rows.push(['RELAÇÃO ANALÍTICA DE EXAMES REALIZADOS', '', '', '', '', '', '']);
-                    addMerge(rows.length - 1, 0, rows.length - 1, 6);
+                    rows.push(['', '', '', '', '', '', '', '']);
+                    rows.push(['RELAÇÃO ANALÍTICA DE EXAMES REALIZADOS', '', '', '', '', '', '', '']);
+                    addMerge(rows.length - 1, 0, rows.length - 1, 7);
 
-                    rows.push(['Data', 'Nome', 'CPF', 'DN', 'Função', 'Exame', 'Valor']);
+                    rows.push(['Data', 'Nome', 'CPF', 'DN', 'Função', 'Tipo', 'Exame', 'Valor']);
 
                     const analiticoInicioLinha = rows.length + 1;
-                    state.linhas.forEach(item => {
+                    linhasExportar.forEach(item => {
                         rows.push([
                             item.dataBR,
                             item.nome,
                             item.cpf,
                             item.dn,
                             item.funcao,
+                            item.tipoExame,
                             item.exameNome,
                             Number(item.valor) || 0
                         ]);
@@ -1321,42 +1939,44 @@
                         '',
                         '',
                         '',
+                        '',
                         'VALOR TOTAL DA MEDIÇÃO',
-                        { f: `SUM(G${analiticoInicioLinha}:G${analiticoFimLinha})` }
+                        { f: `SUM(H${analiticoInicioLinha}:H${analiticoFimLinha})` }
                     ]);
 
-                    rows.push(['', '', '', '', '', '', '']);
-                    rows.push(['', '', '', '', '', '', '']);
-                    rows.push(['__________________________________________', '', '', '', '__________________________________________', '', '']);
+                    rows.push(['', '', '', '', '', '', '', '']);
+                    rows.push(['', '', '', '', '', '', '', '']);
+                    rows.push(['__________________________________________', '', '', '', '__________________________________________', '', '', '']);
                     addMerge(rows.length - 1, 0, rows.length - 1, 3);
-                    addMerge(rows.length - 1, 4, rows.length - 1, 6);
+                    addMerge(rows.length - 1, 4, rows.length - 1, 7);
 
-                    rows.push(['Clínica Monad • Setor Financeiro', '', '', '', 'Conferência / Aceite da Empresa', '', '']);
+                    rows.push(['Clínica Monad • Setor Financeiro', '', '', '', 'Conferência / Aceite da Empresa', '', '', '']);
                     addMerge(rows.length - 1, 0, rows.length - 1, 3);
-                    addMerge(rows.length - 1, 4, rows.length - 1, 6);
+                    addMerge(rows.length - 1, 4, rows.length - 1, 7);
 
                     const ws = XLSX.utils.aoa_to_sheet(rows);
                     ws['!merges'] = merges;
                     ws['!cols'] = [
-                        { wch: 14 },
-                        { wch: 32 },
-                        { wch: 16 },
                         { wch: 13 },
+                        { wch: 30 },
+                        { wch: 16 },
+                        { wch: 12 },
+                        { wch: 22 },
+                        { wch: 18 },
                         { wch: 24 },
-                        { wch: 26 },
-                        { wch: 15 }
+                        { wch: 14 }
                     ];
 
                     for (let r = resumoInicioLinha; r <= resumoFimLinha; r++) {
-                        if (ws[`E${r}`]) ws[`E${r}`].z = formatoMoedaExcel;
                         if (ws[`F${r}`]) ws[`F${r}`].z = formatoMoedaExcel;
-                    }
-                    if (ws[`F${linhaTotalResumoExcel}`]) ws[`F${linhaTotalResumoExcel}`].z = formatoMoedaExcel;
-
-                    for (let r = analiticoInicioLinha; r <= analiticoFimLinha; r++) {
                         if (ws[`G${r}`]) ws[`G${r}`].z = formatoMoedaExcel;
                     }
-                    if (ws[`G${linhaTotalGeralExcel}`]) ws[`G${linhaTotalGeralExcel}`].z = formatoMoedaExcel;
+                    if (ws[`G${linhaTotalResumoExcel}`]) ws[`G${linhaTotalResumoExcel}`].z = formatoMoedaExcel;
+
+                    for (let r = analiticoInicioLinha; r <= analiticoFimLinha; r++) {
+                        if (ws[`H${r}`]) ws[`H${r}`].z = formatoMoedaExcel;
+                    }
+                    if (ws[`H${linhaTotalGeralExcel}`]) ws[`H${linhaTotalGeralExcel}`].z = formatoMoedaExcel;
 
                     ws['!pageSetup'] = { orientation: 'portrait', paperSize: 9, fitToWidth: 1, fitToHeight: 0 };
                     ws['!sheetViews'] = [{ showGridLines: true }];
@@ -1369,12 +1989,22 @@
                     };
                     XLSX.utils.book_append_sheet(wb, ws, 'Faturamento Oficial');
 
-                    const nomeArquivo = `Demonstrativo_Oficial_${state.empresaAtual.nomeFantasia.replace(/[^a-zA-Z0-9]/g, '_')}_${dtIniBR.replace(/\//g, '-')}_a_${dtFimBR.replace(/\//g, '-')}.xlsx`;
+                    const nomeLimpoArquivo = state.empresaAtual.nomeFantasia
+                        .normalize('NFD')
+                        .replace(/[\u0300-\u036f]/g, '')
+                        .replace(/[^a-zA-Z0-9]+/g, '_')
+                        .replace(/^_|_$/g, '');
+
+                    const nomeArquivo = `Demonstrativo_Oficial_${nomeLimpoArquivo}_${dtIniBR.replace(/\//g, '-')}_a_${dtFimBR.replace(/\//g, '-')}.xlsx`;
                     XLSX.writeFile(wb, nomeArquivo);
                 });
 
                 document.getElementById('btn-imprimir-faturamento')?.addEventListener('click', () => {
-                    if (!state.empresaAtual || state.linhas.length === 0) return;
+                    const linhasImprimir = obterLinhasAtivas();
+                    if (!state.empresaAtual || linhasImprimir.length === 0) {
+                        alert('Nenhum exame selecionado para imprimir.');
+                        return;
+                    }
 
                     const dtIniBR = formatarDataBR(document.getElementById('data-inicio').value);
                     const dtFimBR = formatarDataBR(document.getElementById('data-fim').value);
@@ -1384,18 +2014,19 @@
                     document.getElementById('print-empresa-nome').textContent = state.empresaAtual.razaoSocial;
                     document.getElementById('print-empresa-cnpj').textContent = state.empresaAtual.cnpj;
                     document.getElementById('print-periodo').textContent = `${dtIniBR} a ${dtFimBR}`;
-                    document.getElementById('print-qtd-resumo').textContent = `${document.getElementById('kpi-colaboradores').textContent} colaborador(es) • ${state.linhas.length} exame(s)`;
+                    document.getElementById('print-qtd-resumo').textContent = `${document.getElementById('kpi-colaboradores').textContent} colaborador(es) • ${linhasImprimir.length} exame(s)`;
 
-                    const { resumoMap, totalGeral } = construirResumoPorExame(state.linhas);
+                    const { resumoMap, totalGeral } = construirResumoPorExame(linhasImprimir);
 
                     const tbodyAnalitico = document.getElementById('print-tbody-analitico');
-                    tbodyAnalitico.innerHTML = state.linhas.map(item => `
+                    tbodyAnalitico.innerHTML = linhasImprimir.map(item => `
                         <tr>
                             <td>${escaparHtml(item.dataBR)}</td>
                             <td>${escaparHtml(item.nome)}</td>
                             <td>${escaparHtml(item.cpf)}</td>
                             <td>${escaparHtml(item.dn)}</td>
                             <td>${escaparHtml(item.funcao)}</td>
+                            <td>${escaparHtml(item.tipoExame)}</td>
                             <td>${escaparHtml(item.exameNome)}</td>
                             <td class="print-right">${formatarMoeda(item.valor)}</td>
                         </tr>

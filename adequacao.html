@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adequação de Nomes de Empresas - Clínica Monad</title>
+    <link rel="stylesheet" href="styles/styles.css">
+    <link rel="stylesheet" href="styles/checkin.css">
+    <script>
+        const tokenAtivo = localStorage.getItem('monad_token');
+        const setorLogado = localStorage.getItem('monad_setor');
+        if (!tokenAtivo || setorLogado !== "admin") {
+            window.location.href = "login.html";
+        }
+        if (localStorage.getItem('monad_theme') === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+    </script>
+    <style>
+        .painel-adequacao-card {
+            border: 1px solid rgba(220, 38, 38, 0.35);
+            border-top: 4px solid var(--danger);
+        }
+
+        .resumo-kpis {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .kpi-card {
+            background: var(--surface-muted);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .kpi-titulo {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .kpi-valor {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-strong);
+        }
+
+        .kpi-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .filtros-abas-adequacao {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+            background: var(--surface-muted);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 6px;
+            align-items: center;
+        }
+
+        .btn-filtro-adeq {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid transparent;
+            padding: 8px 14px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.18s ease;
+        }
+
+        .btn-filtro-adeq.active {
+            background: var(--surface);
+            color: var(--accent);
+            border-color: var(--border);
+            box-shadow: 0 4px 12px -3px rgba(15, 23, 42, 0.12);
+        }
+
+        .btn-filtro-adeq:hover:not(.active) {
+            background: var(--surface);
+            color: var(--text-primary);
+        }
+
+        .pill-qtd {
+            background: var(--surface-muted);
+            color: var(--text-strong);
+            border: 1px solid var(--border-strong);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 1px 7px;
+            border-radius: 999px;
+        }
+
+        .btn-filtro-adeq.active .pill-qtd {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+
+        .toolbar-adequacao {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-esquerda, .toolbar-direita {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .input-busca-adeq {
+            padding: 9px 13px;
+            border-radius: 10px;
+            border: 1px solid var(--border-strong);
+            background: var(--surface-muted);
+            color: var(--text-strong);
+            font-family: inherit;
+            font-size: 13px;
+            min-width: 260px;
+            transition: all 0.2s ease;
+        }
+
+        .input-busca-adeq:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: var(--surface);
+            box-shadow: 0 0 0 3px var(--accent-ring);
+        }
+
+        .btn-adeq {
+            border: none;
+            padding: 9px 15px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            font-family: inherit;
+            color: #ffffff;
+            transition: all 0.18s ease;
+            white-space: nowrap;
+        }
+
+        .btn-adeq:hover:not(:disabled) {
+            transform: translateY(-1px);
+            filter: brightness(1.06);
+        }
+
+        .btn-adeq:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primario-adeq {
+            background: linear-gradient(135deg, var(--success) 0%, #047857 100%);
+            box-shadow: 0 6px 16px -4px rgba(5, 150, 105, 0.35);
+        }
+
+        .btn-secundario-adeq {
+            background: var(--surface-muted);
+            color: var(--text-strong);
+            border: 1px solid var(--border-strong);
+        }
+
+        .btn-accent-adeq {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%);
+        }
+
+        .input-destino-empresa {
+            width: 100%;
+            min-width: 240px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-strong);
+            background: var(--surface);
+            color: var(--text-strong);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            box-sizing: border-box;
+            transition: all 0.18s ease;
+        }
+
+        .input-destino-empresa:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-ring);
+        }
+
+        .input-destino-empresa.alterado {
+            border-color: var(--warning);
+            background: rgba(245, 158, 11, 0.08);
+        }
+
+        .badge-status-empresa {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .badge-na-base {
+            background: rgba(16, 185, 129, 0.14);
+            color: #059669;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .badge-fora-base {
+            background: rgba(245, 158, 11, 0.14);
+            color: #d97706;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+
+        .badge-anomalia {
+            background: rgba(220, 38, 38, 0.12);
+            color: var(--danger);
+            border: 1px solid rgba(220, 38, 38, 0.3);
+        }
+
+        .raw-code-box {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12.5px;
+            background: var(--surface-muted);
+            border: 1px solid var(--border);
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: inline-block;
+            color: var(--text-strong);
+            word-break: break-word;
+        }
+
+        .barra-progresso-wrap {
+            display: none;
+            margin-bottom: 16px;
+            background: var(--surface-muted);
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            padding: 12px 16px;
+        }
+
+        .barra-progresso-trilha {
+            width: 100%;
+            height: 10px;
+            background: var(--border);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .barra-progresso-preenchimento {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), var(--success));
+            transition: width 0.25s ease;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.68);
+            backdrop-filter: blur(5px);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .modal-box {
+            background: var(--surface);
+            padding: 24px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--accent);
+            width: 100%;
+            max-width: 780px;
+            max-height: 88vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-hover);
+            box-sizing: border-box;
+        }
+
+        @media (max-width: 900px) {
+            .resumo-kpis { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 600px) {
+            .resumo-kpis { grid-template-columns: 1fr; }
+            .input-busca-adeq { min-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <header class="no-print">
+        <h1 style="color: #fca5a5;">Adequação de Nomes de Empresas</h1>
+        <h2 style="color: #dbeafe;">Higienização e Padronização em Lote na Tabela de Atendimentos</h2>
+        <div class="header-controls">
+            <button type="button" id="btn-theme-toggle" class="btn-theme-toggle" title="Alternar Tema">🌙</button>
+            <button type="button" id="btn-sair-sistema" class="btn-header-danger">Sair</button>
+        </div>
+        <nav style="margin-top: 15px;">
+            <ul>
+                <li><a href="index.html">Recepção</a></li>
+                <li><a href="checkin.html">Visão Geral</a></li>
+                <li><a href="reimpressao.html">Reimpressão / Agendados</a></li>
+                <li><a href="documentos.html">Gerar ASO</a></li>
+                <li><a href="cadastros.html">Base Dados</a></li>
+                <li><a href="admin.html">Painel Admin</a></li>
+                <li><a href="adequacao_empresas.html" style="background-color: var(--danger) !important; color: #ffffff !important;">Adequar Empresas</a></li>
+                <li><a href="financeiro.html">Financeiro</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <div class="painel-recepcao painel-adequacao-card">
+            <div class="resumo-kpis">
+                <div class="kpi-card">
+                    <span class="kpi-titulo">Total de Atendimentos</span>
+                    <span class="kpi-valor" id="kpi-total-atendimentos">0</span>
+                    <span class="kpi-sub">Registros lidos no banco</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-titulo">Nomes Distintos Atuais</span>
+                    <span class="kpi-valor" id="kpi-nomes-distintos">0</span>
+                    <span class="kpi-sub">Variações encontradas</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-titulo">Com Sugestão de Ajuste</span>
+                    <span class="kpi-valor" id="kpi-com-sugestao" style="color: var(--warning);">0</span>
+                    <span class="kpi-sub">Divergências detectadas</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-titulo">Marcados p/ Aplicar</span>
+                    <span class="kpi-valor" id="kpi-selecionados" style="color: var(--success);">0</span>
+                    <span class="kpi-sub" id="kpi-linhas-afetadas">0 atendimentos afetados</span>
+                </div>
+            </div>
+
+            <div class="filtros-abas-adequacao" id="filtros-status-adeq">
+                <button type="button" class="btn-filtro-adeq active" data-filtro="divergentes">⚠️ Com Sugestão de Ajuste <span class="pill-qtd" id="pill-divergentes">0</span></button>
+                <button type="button" class="btn-filtro-adeq" data-filtro="todos">📋 Todos os Nomes <span class="pill-qtd" id="pill-todos">0</span></button>
+                <button type="button" class="btn-filtro-adeq" data-filtro="fora_base">🏢 Fora de Empresas Base <span class="pill-qtd" id="pill-fora-base">0</span></button>
+                <button type="button" class="btn-filtro-adeq" data-filtro="genericos">❓ Vazios / Genéricos (X, -, N) <span class="pill-qtd" id="pill-genericos">0</span></button>
+            </div>
+
+            <div class="toolbar-adequacao">
+                <div class="toolbar-esquerda">
+                    <input type="text" id="busca-empresa-adeq" class="input-busca-adeq" placeholder="🔎 Filtrar nome atual ou nome padronizado...">
+                    <button type="button" id="btn-recarregar-adeq" class="btn-adeq btn-secundario-adeq">🔄 Recarregar Banco</button>
+                    <button type="button" id="btn-exportar-csv-adeq" class="btn-adeq btn-secundario-adeq">📥 Exportar Mapa CSV</button>
+                </div>
+
+                <div class="toolbar-direita">
+                    <button type="button" id="btn-marcar-visiveis" class="btn-adeq btn-secundario-adeq">☑️ Marcar Divergentes Visíveis</button>
+                    <button type="button" id="btn-aplicar-lote" class="btn-adeq btn-primario-adeq">✅ Aplicar Adequações Selecionadas</button>
+                </div>
+            </div>
+
+            <div id="progresso-adequacao" class="barra-progresso-wrap">
+                <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--text-strong);">
+                    <span id="texto-progresso-adeq">Processando atualizações...</span>
+                    <span id="perc-progresso-adeq">0%</span>
+                </div>
+                <div class="barra-progresso-trilha">
+                    <div id="fill-progresso-adeq" class="barra-progresso-preenchimento"></div>
+                </div>
+            </div>
+
+            <div id="msg-carregando-adeq" style="text-align: center; padding: 20px; font-weight: bold; color: var(--accent); display: none;">
+                ⏳ Carregando e analisando todos os registros da tabela atendimentos...
+            </div>
+
+            <div class="table-responsive">
+                <table class="tabela-liberacao">
+                    <thead>
+                        <tr>
+                            <th style="width: 42px; text-align: center;">
+                                <input type="checkbox" id="check-todos-tabela" title="Selecionar/desmarcar visíveis" style="transform: scale(1.2); cursor: pointer;">
+                            </th>
+                            <th>Nome Atual no Banco (Exato)</th>
+                            <th style="width: 90px; text-align: center;">Qtd.</th>
+                            <th>Diagnóstico</th>
+                            <th>Novo Nome Padronizado (Somente Empresa)</th>
+                            <th style="width: 170px; text-align: center;">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-adequacao"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <datalist id="datalist-empresas-canonicas"></datalist>
+
+    <!-- MODAL DE INSPEÇÃO DE REGISTROS -->
+    <div id="modal-inspecionar-registros" class="modal-overlay" style="display: none;">
+        <div class="modal-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;">
+                <h3 id="titulo-modal-inspecao" style="margin: 0; color: var(--accent); font-size: 17px;">🔍 Registros Vinculados</h3>
+                <button type="button" id="btn-fechar-inspecao" class="btn-adeq btn-secundario-adeq" style="padding: 6px 12px;">✕ Fechar</button>
+            </div>
+            <div class="table-responsive">
+                <table class="tabela-liberacao">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Colaborador</th>
+                            <th>CPF</th>
+                            <th>Função</th>
+                            <th>Tipo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-inspecao-registros"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js"></script>
+    <script>
+        (() => {
+            const MAPA_PADRONIZACAO = {
+                'TABOCA': 'TABOCAS',
+                'TABOCAS ': 'TABOCAS',
+                'tabocas': 'TABOCAS',
+                'TABOCAS (ADMISSIONAL)': 'TABOCAS',
+                'TABOCAS (DEMISSIONAL': 'TABOCAS',
+                'ac': 'AC',
+                'AC (PERIODICO)': 'AC',
+                'x': 'X',
+                'CATTANI ': 'CATTANI',
+                'PROJEL ': 'PROJEL',
+                'PROJEL(COMPLEMENTAR)': 'PROJEL',
+                'PROJEL (COMPLEMENTAR)': 'PROJEL',
+                'SAPORE(ADMISSIONAL)': 'SAPORE',
+                'SAPORE (DEMISSIONAL)': 'SAPORE',
+                'PROLAB (ENCAMINHAMENTO)': 'PROLAB',
+                'SERABI MINERACAO ': 'SERABI MINERACAO',
+                'MAKMO\u00A0INFRAESTRUTURA': 'MAKMO INFRAESTRUTURA',
+                'LC TERRAPLANAGENS': 'LC TERRAPLANAGEM',
+                'CONSTRUTORA G MAIA': 'CONSTRUTORA GMAIA',
+                'TUV RHEILAND DUCTOR LTDA': 'TUV RHEINLAND DUCTOR LTDA',
+                'AGENCIA BRASILEIRA DE APOIO E GESTAO DO SUS': 'AGENCIA BRASILEIRA DE APOIO A GESTAO DO SUS',
+                'SERVIS SEGURANCA': 'SERVIS SEGURANÇA',
+                'JORIMA SEGURANCA': 'JORIMA SEGURANÇA',
+                'GMINING VENTURES MINA TZ Ltda': 'GMINING VENTURES MINA TZ Ltda.',
+                'WLM PARTICIPACOES E COMERCIO DE MÁQUINAS E VEICULOS S.A': 'WLM PARTICIPACOES E COMERCIO DE MÁQUINAS E VEICULOS S.A.',
+                'Y P PINHEIROS SOARES DA SILVA': 'Y P PINHEIRO SOARES DA SILVA Ltda',
+                'PARENTE ANDRADE': 'PARENTE ANDRADE LTDA',
+                'AFRY BRASIL': 'AFRY BRASIL LTDA',
+                'CGB ENERGIA': 'CGB ENERGIA LTDA',
+                'SANTABIER DISTRIBUIDORA': 'SANTABIER DISTRIBUIDORA DE BEBIDAS LTDA',
+                'MANSERV MONTAGEM E MANUTENCAO S/A': 'MANSERV MONTAGEM E MANUTENÇÃO'
+            };
+
+            const state = {
+                grupos: [],
+                empresasBaseSet: new Set(),
+                empresasBaseLista: [],
+                filtroAtivo: 'divergentes',
+                busca: ''
+            };
+
+            const escaparHtml = (str) => String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+
+            const normalizarChave = (str) => String(str ?? '')
+                .replace(/\u00A0/g, ' ')
+                .trim()
+                .toUpperCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/\s+/g, ' ');
+
+            function sugerirNomeEmpresa(rawVal) {
+                if (rawVal === null || rawVal === undefined) return '';
+                const strOriginal = String(rawVal);
+                if (strOriginal === '') return '';
+
+                if (Object.prototype.hasOwnProperty.call(MAPA_PADRONIZACAO, strOriginal)) {
+                    return MAPA_PADRONIZACAO[strOriginal];
+                }
+
+                let limpo = strOriginal
+                    .replace(/\u00A0/g, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+
+                limpo = limpo.replace(/\s*\((ADMISSIONAL|DEMISSIONAL|PERIODICO|PERIÓDICO|COMPLEMENTAR|ENCAMINHAMENTO|RETORNO|MUDANCA DE FUNCAO|MUDANÇA DE FUNÇÃO)\)?$/i, '').trim();
+
+                if (limpo === 'x' || limpo === 'ac' || limpo === 'tabocas') {
+                    limpo = limpo.toUpperCase();
+                }
+
+                return limpo;
+            }
+
+            function diagnosticarGrupo(grupo) {
+                const tags = [];
+                const raw = grupo.raw;
+                const isNulo = raw === null || raw === undefined || String(raw).trim() === '';
+
+                if (isNulo) {
+                    tags.push({ texto: 'Campo vazio / nulo', classe: 'badge-anomalia' });
+                } else {
+                    if (raw !== raw.trim()) {
+                        tags.push({ texto: 'Espaço extra no início/fim', classe: 'badge-anomalia' });
+                    }
+                    if (raw.includes('\u00A0')) {
+                        tags.push({ texto: 'Caractere invisível (NBSP)', classe: 'badge-anomalia' });
+                    }
+                    if (/\((ADMISSIONAL|DEMISSIONAL|PERIODICO|PERIÓDICO|COMPLEMENTAR|ENCAMINHAMENTO)/i.test(raw)) {
+                        tags.push({ texto: 'Tipo de exame misturado', classe: 'badge-anomalia' });
+                    }
+                    if (['X', 'x', '-', 'N', 'n'].includes(raw.trim())) {
+                        tags.push({ texto: 'Sigla genérica / indefinida', classe: 'badge-anomalia' });
+                    }
+                }
+
+                const destinoAtual = grupo.destino.trim();
+                const naBase = destinoAtual !== '' && state.empresasBaseSet.has(normalizarChave(destinoAtual));
+                if (destinoAtual !== '') {
+                    tags.push(
+                        naBase
+                            ? { texto: '✓ Consta em empresas_base', classe: 'badge-na-base' }
+                            : { texto: 'Fora de empresas_base', classe: 'badge-fora-base' }
+                    );
+                }
+
+                return tags;
+            }
+
+            function isGrupoGenerico(raw) {
+                if (raw === null || raw === undefined) return true;
+                const t = String(raw).trim().toUpperCase();
+                return t === '' || t === 'X' || t === '-' || t === 'N' || t === 'PARTICULAR' || t === 'PROCESSO SELETIVO';
+            }
+
+            async function carregarTodosAtendimentosPaginado() {
+                const tamanhoPagina = 1000;
+                let inicio = 0;
+                let todos = [];
+
+                while (true) {
+                    const { data, error } = await supabase
+                        .from('atendimentos')
+                        .select('id, empresa, nome, cpf, funcao, tipo_exame, data_exame')
+                        .order('id', { ascending: true })
+                        .range(inicio, inicio + tamanhoPagina - 1);
+
+                    if (error) throw error;
+                    if (!data || data.length === 0) break;
+
+                    todos = todos.concat(data);
+                    if (data.length < tamanhoPagina) break;
+                    inicio += tamanhoPagina;
+                }
+
+                return todos;
+            }
+
+            async function carregarDadosCompletos() {
+                const msgCarregando = document.getElementById('msg-carregando-adeq');
+                msgCarregando.style.display = 'block';
+
+                try {
+                    const [atendimentos, resBase] = await Promise.all([
+                        carregarTodosAtendimentosPaginado(),
+                        supabase.from('empresas_base').select('id, nome_fantasia, razao_social').order('nome_fantasia')
+                    ]);
+
+                    if (resBase.error) throw resBase.error;
+
+                    state.empresasBaseSet.clear();
+                    const sugestoesCanonicas = new Set();
+
+                    (resBase.data || []).forEach(emp => {
+                        if (emp.nome_fantasia) {
+                            state.empresasBaseSet.add(normalizarChave(emp.nome_fantasia));
+                            sugestoesCanonicas.add(emp.nome_fantasia.trim());
+                        }
+                        if (emp.razao_social) {
+                            state.empresasBaseSet.add(normalizarChave(emp.razao_social));
+                            sugestoesCanonicas.add(emp.razao_social.trim());
+                        }
+                    });
+
+                    const mapaGrupos = new Map();
+                    atendimentos.forEach(row => {
+                        const chave = row.empresa === null || row.empresa === undefined ? '__NULL__' : String(row.empresa);
+                        if (!mapaGrupos.has(chave)) {
+                            const rawVal = row.empresa === null || row.empresa === undefined ? null : String(row.empresa);
+                            const sugerido = sugerirNomeEmpresa(rawVal);
+                            mapaGrupos.set(chave, {
+                                chave,
+                                raw: rawVal,
+                                destino: sugerido,
+                                sugestaoInicial: sugerido,
+                                selecionado: rawVal !== null && sugerido !== '' && sugerido !== rawVal,
+                                registros: []
+                            });
+                        }
+                        mapaGrupos.get(chave).registros.push(row);
+                    });
+
+                    const gruposOrdenados = Array.from(mapaGrupos.values())
+                        .sort((a, b) => b.registros.length - a.registros.length || String(a.raw ?? '').localeCompare(String(b.raw ?? '')));
+
+                    gruposOrdenados.forEach(g => {
+                        if (g.destino && g.destino.length > 1 && !['X', '-', 'N'].includes(g.destino.toUpperCase())) {
+                            sugestoesCanonicas.add(g.destino);
+                        }
+                    });
+
+                    state.empresasBaseLista = Array.from(sugestoesCanonicas).sort((a, b) => a.localeCompare(b));
+                    const datalist = document.getElementById('datalist-empresas-canonicas');
+                    datalist.innerHTML = state.empresasBaseLista
+                        .map(nome => `<option value="${escaparHtml(nome)}"></option>`)
+                        .join('');
+
+                    state.grupos = gruposOrdenados;
+                    atualizarKPIsEContadores();
+                    renderizarTabela();
+                } catch (err) {
+                    console.error(err);
+                    alert('Erro ao carregar dados para adequação: ' + (err.message || 'Falha de conexão.'));
+                } finally {
+                    msgCarregando.style.display = 'none';
+                }
+            }
+
+            function grupoTemAlteracao(grupo) {
+                const atualStr = grupo.raw === null ? '' : String(grupo.raw);
+                return grupo.destino.trim() !== '' && grupo.destino !== atualStr;
+            }
+
+            function atualizarKPIsEContadores() {
+                const totalAtendimentos = state.grupos.reduce((acc, g) => acc + g.registros.length, 0);
+                const totalDistintos = state.grupos.length;
+                const divergentes = state.grupos.filter(grupoTemAlteracao);
+                const foraBase = state.grupos.filter(g => {
+                    const dest = g.destino.trim();
+                    return dest === '' || !state.empresasBaseSet.has(normalizarChave(dest));
+                });
+                const genericos = state.grupos.filter(g => isGrupoGenerico(g.raw));
+                const selecionados = state.grupos.filter(g => g.selecionado && grupoTemAlteracao(g));
+                const linhasAfetadas = selecionados.reduce((acc, g) => acc + g.registros.length, 0);
+
+                document.getElementById('kpi-total-atendimentos').textContent = totalAtendimentos.toLocaleString('pt-BR');
+                document.getElementById('kpi-nomes-distintos').textContent = totalDistintos.toLocaleString('pt-BR');
+                document.getElementById('kpi-com-sugestao').textContent = divergentes.length.toLocaleString('pt-BR');
+                document.getElementById('kpi-selecionados').textContent = selecionados.length.toLocaleString('pt-BR');
+                document.getElementById('kpi-linhas-afetadas').textContent = `${linhasAfetadas.toLocaleString('pt-BR')} atendimento(s) afetado(s)`;
+
+                document.getElementById('pill-divergentes').textContent = divergentes.length;
+                document.getElementById('pill-todos').textContent = totalDistintos;
+                document.getElementById('pill-fora-base').textContent = foraBase.length;
+                document.getElementById('pill-genericos').textContent = genericos.length;
+            }
+
+            function obterGruposFiltrados() {
+                let lista = state.grupos;
+
+                if (state.filtroAtivo === 'divergentes') {
+                    lista = lista.filter(grupoTemAlteracao);
+                } else if (state.filtroAtivo === 'fora_base') {
+                    lista = lista.filter(g => {
+                        const dest = g.destino.trim();
+                        return dest === '' || !state.empresasBaseSet.has(normalizarChave(dest));
+                    });
+                } else if (state.filtroAtivo === 'genericos') {
+                    lista = lista.filter(g => isGrupoGenerico(g.raw));
+                }
+
+                const termo = normalizarChave(state.busca);
+                if (termo) {
+                    lista = lista.filter(g =>
+                        normalizarChave(g.raw ?? '(VAZIO / NULO)').includes(termo) ||
+                        normalizarChave(g.destino).includes(termo)
+                    );
+                }
+
+                return lista;
+            }
+
+            function renderizarTabela() {
+                const tbody = document.getElementById('tbody-adequacao');
+                const filtrados = obterGruposFiltrados();
+
+                if (filtrados.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 26px; color: var(--text-muted);">Nenhum nome de empresa encontrado para o filtro selecionado.</td></tr>`;
+                    document.getElementById('check-todos-tabela').checked = false;
+                    return;
+                }
+
+                tbody.innerHTML = filtrados.map(g => {
+                    const alterado = grupoTemAlteracao(g);
+                    const tags = diagnosticarGrupo(g);
+                    const exibicaoRaw = g.raw === null || g.raw === ''
+                        ? '<em style="color: var(--danger);">(Vazio / Nulo)</em>'
+                        : `<span class="raw-code-box">${escaparHtml(g.raw).replace(/ /g, '&nbsp;')}</span>`;
+
+                    const badgesHtml = tags
+                        .map(t => `<span class="badge-status-empresa ${t.classe}">${escaparHtml(t.texto)}</span>`)
+                        .join(' ');
+
+                    return `
+                        <tr data-chave="${escaparHtml(g.chave)}">
+                            <td style="text-align: center;">
+                                <input type="checkbox" class="check-linha-adeq" ${g.selecionado && alterado ? 'checked' : ''} ${!alterado ? 'disabled' : ''} style="transform: scale(1.2); cursor: pointer;">
+                            </td>
+                            <td>${exibicaoRaw}</td>
+                            <td style="text-align: center; font-weight: 800; color: var(--text-strong);">${g.registros.length}</td>
+                            <td>${badgesHtml || '<span style="color: var(--text-muted); font-size: 12px;">Padronizado</span>'}</td>
+                            <td>
+                                <input type="text"
+                                       class="input-destino-empresa ${alterado ? 'alterado' : ''}"
+                                       list="datalist-empresas-canonicas"
+                                       value="${escaparHtml(g.destino)}"
+                                       placeholder="Digite o nome padronizado da empresa...">
+                            </td>
+                            <td style="text-align: center;">
+                                <div style="display: inline-flex; gap: 6px; justify-content: center;">
+                                    <button type="button" class="btn-adeq btn-secundario-adeq btn-ver-registros" title="Ver colaboradores deste grupo" style="padding: 6px 10px; font-size: 12px;">👁️</button>
+                                    <button type="button" class="btn-adeq btn-accent-adeq btn-aplicar-unico" ${!alterado ? 'disabled' : ''} title="Aplicar adequação somente para este nome" style="padding: 6px 11px; font-size: 12px;">Aplicar</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                const elegiveis = filtrados.filter(grupoTemAlteracao);
+                document.getElementById('check-todos-tabela').checked =
+                    elegiveis.length > 0 && elegiveis.every(g => g.selecionado);
+            }
+
+            async function executarAtualizacaoGrupo(grupo) {
+                const novoNome = grupo.destino.trim();
+                if (!novoNome) {
+                    throw new Error('O nome de destino não pode ficar vazio.');
+                }
+
+                // Atualiza SOMENTE a coluna "empresa" na tabela atendimentos
+                if (grupo.raw === null) {
+                    const { error } = await supabase
+                        .from('atendimentos')
+                        .update({ empresa: novoNome })
+                        .is('empresa', null);
+                    if (error) throw error;
+                } else {
+                    const { error } = await supabase
+                        .from('atendimentos')
+                        .update({ empresa: novoNome })
+                        .eq('empresa', grupo.raw);
+                    if (error) throw error;
+                }
+            }
+
+            async function aplicarEmLote(gruposParaAplicar) {
+                if (gruposParaAplicar.length === 0) {
+                    alert('Nenhum item válido selecionado para adequação.');
+                    return;
+                }
+
+                const totalAtendimentos = gruposParaAplicar.reduce((acc, g) => acc + g.registros.length, 0);
+                const confirmar = confirm(
+                    `CONFIRMAR ADEQUAÇÃO DE NOMES DE EMPRESAS?\n\n` +
+                    `• Grupos de nomes a padronizar: ${gruposParaAplicar.length}\n` +
+                    `• Total de atendimentos atualizados: ${totalAtendimentos}\n\n` +
+                    `Somente a coluna "empresa" será alterada. Nenhum outro dado do paciente será modificado.`
+                );
+
+                if (!confirmar) return;
+
+                const wrapProgresso = document.getElementById('progresso-adequacao');
+                const textoProgresso = document.getElementById('texto-progresso-adeq');
+                const percProgresso = document.getElementById('perc-progresso-adeq');
+                const fillProgresso = document.getElementById('fill-progresso-adeq');
+                const btnLote = document.getElementById('btn-aplicar-lote');
+
+                wrapProgresso.style.display = 'block';
+                btnLote.disabled = true;
+
+                let concluidos = 0;
+                const erros = [];
+
+                for (const grupo of gruposParaAplicar) {
+                    const pct = Math.round((concluidos / gruposParaAplicar.length) * 100);
+                    textoProgresso.textContent = `Atualizando "${grupo.raw ?? '(Vazio)'}" → "${grupo.destino.trim()}" (${concluidos + 1}/${gruposParaAplicar.length})...`;
+                    percProgresso.textContent = `${pct}%`;
+                    fillProgresso.style.width = `${pct}%`;
+
+                    try {
+                        await executarAtualizacaoGrupo(grupo);
+                    } catch (err) {
+                        console.error('Erro ao atualizar grupo:', grupo.raw, err);
+                        erros.push(`${grupo.raw ?? '(Vazio)'}: ${err.message}`);
+                    }
+
+                    concluidos++;
+                }
+
+                fillProgresso.style.width = '100%';
+                percProgresso.textContent = '100%';
+                textoProgresso.textContent = 'Concluído! Sincronizando tabela...';
+
+                await carregarDadosCompletos();
+
+                setTimeout(() => {
+                    wrapProgresso.style.display = 'none';
+                    fillProgresso.style.width = '0%';
+                    btnLote.disabled = false;
+                }, 1200);
+
+                if (erros.length > 0) {
+                    alert(`Adequação concluída com ${erros.length} falha(s):\n\n${erros.join('\n')}`);
+                } else {
+                    alert(`Adequação concluída com sucesso! ${totalAtendimentos} registro(s) atualizado(s).`);
+                }
+            }
+
+            function exportarMapaCSV() {
+                const linhas = ['empresa_atual;empresa_padronizada;qtd_atendimentos;status'];
+                state.grupos.forEach(g => {
+                    const atual = (g.raw ?? '(VAZIO)').replace(/;/g, ',');
+                    const dest = (g.destino ?? '').replace(/;/g, ',');
+                    const status = grupoTemAlteracao(g) ? 'ALTERAR' : 'MANTIDO';
+                    linhas.push(`"${atual}";"${dest}";${g.registros.length};${status}`);
+                });
+
+                const blob = new Blob(['\uFEFF' + linhas.join('\n')], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `mapa_adequacao_empresas_${new Date().toISOString().slice(0, 10)}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+
+            function abrirModalInspecao(grupo) {
+                const titulo = document.getElementById('titulo-modal-inspecao');
+                const tbody = document.getElementById('tbody-inspecao-registros');
+                titulo.textContent = `🔍 Registros com empresa: "${grupo.raw ?? '(Vazio / Nulo)'}" (${grupo.registros.length})`;
+
+                tbody.innerHTML = grupo.registros.slice(0, 200).map(r => `
+                    <tr>
+                        <td>${escaparHtml(r.data_exame || '-')}</td>
+                        <td><strong>${escaparHtml(r.nome || '-')}</strong></td>
+                        <td>${escaparHtml(r.cpf || '-')}</td>
+                        <td>${escaparHtml(r.funcao || '-')}</td>
+                        <td>${escaparHtml(r.tipo_exame || '-')}</td>
+                    </tr>
+                `).join('');
+
+                if (grupo.registros.length > 200) {
+                    tbody.innerHTML += `<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Exibindo os primeiros 200 de ${grupo.registros.length} registros.</td></tr>`;
+                }
+
+                document.getElementById('modal-inspecionar-registros').style.display = 'flex';
+            }
+
+            function configurarHeader() {
+                const btnTheme = document.getElementById('btn-theme-toggle');
+                if (btnTheme) {
+                    const atualizarIcone = () => {
+                        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                        btnTheme.textContent = isDark ? '☀️' : '🌙';
+                    };
+                    atualizarIcone();
+
+                    btnTheme.addEventListener('click', () => {
+                        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                        if (isDark) {
+                            document.documentElement.removeAttribute('data-theme');
+                            localStorage.setItem('monad_theme', 'light');
+                        } else {
+                            document.documentElement.setAttribute('data-theme', 'dark');
+                            localStorage.setItem('monad_theme', 'dark');
+                        }
+                        atualizarIcone();
+                    });
+                }
+
+                document.getElementById('btn-sair-sistema')?.addEventListener('click', () => {
+                    localStorage.clear();
+                    window.location.href = 'login.html';
+                });
+            }
+
+            document.addEventListener('DOMContentLoaded', async () => {
+                configurarHeader();
+
+                document.querySelectorAll('#filtros-status-adeq .btn-filtro-adeq').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('#filtros-status-adeq .btn-filtro-adeq').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        state.filtroAtivo = btn.dataset.filtro;
+                        renderizarTabela();
+                    });
+                });
+
+                document.getElementById('busca-empresa-adeq')?.addEventListener('input', (e) => {
+                    state.busca = e.target.value;
+                    renderizarTabela();
+                });
+
+                document.getElementById('btn-recarregar-adeq')?.addEventListener('click', carregarDadosCompletos);
+                document.getElementById('btn-exportar-csv-adeq')?.addEventListener('click', exportarMapaCSV);
+
+                document.getElementById('btn-marcar-visiveis')?.addEventListener('click', () => {
+                    const filtrados = obterGruposFiltrados();
+                    filtrados.forEach(g => {
+                        if (grupoTemAlteracao(g)) g.selecionado = true;
+                    });
+                    atualizarKPIsEContadores();
+                    renderizarTabela();
+                });
+
+                document.getElementById('check-todos-tabela')?.addEventListener('change', (e) => {
+                    const marcar = e.target.checked;
+                    const filtrados = obterGruposFiltrados();
+                    filtrados.forEach(g => {
+                        if (grupoTemAlteracao(g)) g.selecionado = marcar;
+                    });
+                    atualizarKPIsEContadores();
+                    renderizarTabela();
+                });
+
+                document.getElementById('btn-aplicar-lote')?.addEventListener('click', () => {
+                    const selecionados = state.grupos.filter(g => g.selecionado && grupoTemAlteracao(g));
+                    aplicarEmLote(selecionados);
+                });
+
+                const tbody = document.getElementById('tbody-adequacao');
+
+                tbody.addEventListener('input', (e) => {
+                    const input = e.target.closest('.input-destino-empresa');
+                    if (!input) return;
+
+                    const tr = input.closest('tr');
+                    const grupo = state.grupos.find(g => g.chave === tr.dataset.chave);
+                    if (!grupo) return;
+
+                    grupo.destino = input.value;
+                    const alterado = grupoTemAlteracao(grupo);
+                    grupo.selecionado = alterado;
+
+                    input.classList.toggle('alterado', alterado);
+                    const cb = tr.querySelector('.check-linha-adeq');
+                    const btnAplicar = tr.querySelector('.btn-aplicar-unico');
+                    if (cb) {
+                        cb.disabled = !alterado;
+                        cb.checked = alterado;
+                    }
+                    if (btnAplicar) {
+                        btnAplicar.disabled = !alterado;
+                    }
+
+                    atualizarKPIsEContadores();
+                });
+
+                tbody.addEventListener('change', (e) => {
+                    const cb = e.target.closest('.check-linha-adeq');
+                    if (!cb) return;
+
+                    const tr = cb.closest('tr');
+                    const grupo = state.grupos.find(g => g.chave === tr.dataset.chave);
+                    if (!grupo) return;
+
+                    grupo.selecionado = cb.checked;
+                    atualizarKPIsEContadores();
+                });
+
+                tbody.addEventListener('click', (e) => {
+                    const tr = e.target.closest('tr');
+                    if (!tr) return;
+                    const grupo = state.grupos.find(g => g.chave === tr.dataset.chave);
+                    if (!grupo) return;
+
+                    if (e.target.closest('.btn-ver-registros')) {
+                        abrirModalInspecao(grupo);
+                        return;
+                    }
+
+                    if (e.target.closest('.btn-aplicar-unico')) {
+                        aplicarEmLote([grupo]);
+                    }
+                });
+
+                document.getElementById('btn-fechar-inspecao')?.addEventListener('click', () => {
+                    document.getElementById('modal-inspecionar-registros').style.display = 'none';
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        document.getElementById('modal-inspecionar-registros').style.display = 'none';
+                    }
+                });
+
+                await carregarDadosCompletos();
+            });
+        })();
+    </script>
+</body>
+</html>

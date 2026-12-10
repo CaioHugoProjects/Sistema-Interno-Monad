@@ -12,7 +12,7 @@
 
         const tokenAtivo = localStorage.getItem('monad_token');
         const setorAtivo = localStorage.getItem('monad_setor');
-        const setoresPermitidos = ['recepcao', 'todos', 'admin'];
+        const setoresPermitidos = ['todos', 'admin'];
 
         if (!tokenAtivo || !setoresPermitidos.includes(setorAtivo)) {
             window.location.href = "login.html";
@@ -69,6 +69,20 @@
             box-shadow: 0 0 0 4px var(--accent-ring);
         }
 
+        .feedback-campo-info {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent);
+            display: none;
+        }
+
+        .feedback-campo-aviso {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--warning);
+            display: none;
+        }
+
         .tipo-exame-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -103,6 +117,46 @@
             margin-bottom: 5px;
             color: var(--text-strong);
             font-size: 13.5px;
+        }
+
+        .item-exame-extra {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: var(--surface-muted);
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            padding: 5px 9px;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+
+        .item-exame-extra label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--danger);
+            font-weight: 600;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .btn-remover-extra {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-weight: 700;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-size: 13px;
+            line-height: 1;
+        }
+
+        .btn-remover-extra:hover {
+            background: var(--danger-soft);
+            color: var(--danger);
         }
 
         .card-destaque-check {
@@ -145,8 +199,26 @@
         /* =========================================================
            REGRAS DE MICROFICHA ROMBERG E EXPANSÃO DA FICHA DE COLETA
            ========================================================= */
-        #setor-audio.microficha-romberg .corpo-setor {
+        #setor-audio.microficha-romberg .corpo-setor,
+        #setor-audio.microficha-romberg .titulo-fono-padrao,
+        #setor-audio.microficha-romberg #aviso-romberg-audio {
             display: none !important;
+        }
+
+        #setor-audio.microficha-romberg .titulo-romberg-exclusivo {
+            display: block !important;
+        }
+
+        #aviso-romberg-audio {
+            display: none;
+            font-weight: 700;
+            margin-top: 6px;
+            padding: 3px 8px;
+            border: 1px solid #000;
+            border-radius: 4px;
+            width: fit-content;
+            font-size: 11px;
+            text-transform: uppercase;
         }
 
         @media screen {
@@ -210,6 +282,9 @@
 </head>
 <body>
     <datalist id="lista-empresas-base"></datalist>
+    <datalist id="lista-funcoes-empresa"></datalist>
+    <datalist id="lista-exames-esocial-raiox"></datalist>
+    <datalist id="lista-exames-esocial-lab"></datalist>
 
     <header class="no-print">
         <h1 style="color: var(--text-strong);">Sistema Interno</h1>
@@ -260,7 +335,8 @@
                         <div class="form-row">
                             <div class="form-col">
                                 <label for="in-empresa">Empresa: <span id="req-empresa" class="obrigatorio-asterisco">*</span></label>
-                                <input type="text" class="input-moderno master-input nav-enter" name="empresa" id="in-empresa" list="lista-empresas-base" placeholder="Selecione ou digite a empresa...">
+                                <input type="text" class="input-moderno master-input nav-enter" name="empresa" id="in-empresa" list="lista-empresas-base" placeholder="Selecione pelo nome fantasia ou digite...">
+                                <div id="msg-empresa-oficial" class="feedback-campo-info"></div>
                             </div>
                             <div class="form-col">
                                 <label for="in-cpf">CPF:</label>
@@ -276,13 +352,14 @@
                             </div>
                             <div class="form-col">
                                 <label for="in-funcao">Função: <span id="req-funcao" class="obrigatorio-asterisco">*</span></label>
-                                <input type="text" class="input-moderno master-input nav-enter" name="funcao" id="in-funcao">
+                                <input type="text" class="input-moderno master-input nav-enter" name="funcao" id="in-funcao" list="lista-funcoes-empresa" placeholder="Selecione ou digite a função...">
                             </div>
                         </div>
                         <div class="form-row">
                             <div class="form-col">
                                 <label for="in-dn">Data de Nasc.: <span class="obrigatorio-asterisco">*</span></label>
-                                <input type="date" class="input-moderno master-input nav-enter" name="dn" id="in-dn">
+                                <input type="date" class="input-moderno master-input nav-enter" name="dn" id="in-dn" min="1900-01-01">
+                                <div id="msg-dn-aviso" class="feedback-campo-aviso"></div>
                             </div>
                             <div class="form-col">
                                 <label for="in-rg">RG:</label>
@@ -296,7 +373,8 @@
                             </div>
                             <div class="form-col">
                                 <label for="in-data">Data Exame: <span class="obrigatorio-asterisco">*</span></label>
-                                <input type="date" class="input-moderno master-input nav-enter" name="data" id="in-data">
+                                <input type="date" class="input-moderno master-input nav-enter" name="data" id="in-data" min="2020-01-01">
+                                <div id="msg-data-aviso" class="feedback-campo-aviso"></div>
                             </div>
                         </div>
                     </fieldset>
@@ -348,7 +426,7 @@
                                 <div style="margin-top: 15px; padding-top: 12px; border-top: 1px dashed var(--border-strong);">
                                     <label for="input-exame-extra-raiox" style="font-size: 12px; font-weight: 600; color: var(--text-muted);">Adicionar Raio-X Extra:</label>
                                     <div style="display: flex; gap: 6px; margin-top: 6px;">
-                                        <input type="text" id="input-exame-extra-raiox" class="input-moderno nav-enter" placeholder="Nome do Raio-X..." style="padding: 9px 11px;">
+                                        <input type="text" id="input-exame-extra-raiox" class="input-moderno" list="lista-exames-esocial-raiox" placeholder="Nome do Raio-X..." style="padding: 9px 11px;">
                                         <button type="button" id="btn-add-exame-raiox" class="btn-header-outline" style="background-color: var(--accent) !important; border-radius: 10px;">Inserir</button>
                                     </div>
                                     <div id="lista-extras-painel-raiox" style="margin-top: 10px;"></div>
@@ -363,7 +441,7 @@
                                     <div style="margin-top: 15px; padding-top: 12px; border-top: 1px dashed var(--border-strong);">
                                         <label for="input-exame-extra" style="font-size: 12px; font-weight: 600; color: var(--text-muted);">Adicionar Exame Extra:</label>
                                         <div style="display: flex; gap: 6px; margin-top: 6px;">
-                                            <input type="text" id="input-exame-extra" class="input-moderno nav-enter" placeholder="Nome do exame..." style="padding: 9px 11px;">
+                                            <input type="text" id="input-exame-extra" class="input-moderno" list="lista-exames-esocial-lab" placeholder="Nome do exame..." style="padding: 9px 11px;">
                                             <button type="button" id="btn-add-exame" class="btn-header-outline" style="background-color: var(--accent) !important; border-radius: 10px;">Inserir</button>
                                         </div>
                                         <div id="lista-extras-painel" style="margin-top: 10px;"></div>
@@ -394,7 +472,7 @@
                     </div>
                     <div class="corpo-setor">
                         <h3>Exames Solicitados:</h3>
-                        <ul class="lista-exames-print" id="lista-clinico"><li class="vazio">Nenhum exame</li></ul>
+                        <ul class="lista-exames-print" id="lista-clinico"><li class="vazio">Nenhum exame selecionado</li></ul>
                     </div>
                     <div class="rodape-setor"><div class="area-assinatura">Assinatura do Profissional</div></div>
                 </div>
@@ -411,21 +489,22 @@
                     </div>
                     <div class="corpo-setor">
                         <h3>Exames Solicitados:</h3>
-                        <ul class="lista-exames-print" id="lista-raiox"><li class="vazio">Nenhum exame</li></ul>
+                        <ul class="lista-exames-print" id="lista-raiox"><li class="vazio">Nenhum exame selecionado</li></ul>
                     </div>
                     <div class="rodape-setor"><div class="area-assinatura">Assinatura do Técnico</div></div>
                 </div>
 
                 <div class="ficha-setor" id="setor-audio">
                     <div class="cabecalho-setor">
-                        <h2>FONOAUDIOLOGIA</h2>
+                        <h2 class="titulo-fono-padrao">FONOAUDIOLOGIA</h2>
+                        <h2 class="titulo-romberg-exclusivo" style="display: none;">TESTE DE ROMBERG</h2>
                         <div class="dados-espelhados">
                             <div class="linha-info"><span class="info-maior"><strong>Empresa:</strong> <span class="out-empresa"></span> <span class="out-tipo-exame"></span></span> <span class="info-menor"><strong>Data:</strong> <span class="out-data"></span></span></div>
                             <div class="linha-info"><span class="info-maior"><strong>Nome:</strong> <span class="out-nome"></span></span> <span class="info-menor"><strong>Nasc:</strong> <span class="out-dn"></span></span></div>
                             <div class="linha-info"><span class="info-maior"><strong>Função:</strong> <span class="out-funcao"></span></span> <span class="info-menor"><strong>CPF:</strong> <span class="out-cpf"></span> | <strong>Tel:</strong> <span class="out-telefone"></span></span></div>
                             <div class="linha-info"><span class="info-maior"><strong>RG:</strong> <span class="out-rg"></span></span></div>
                         </div>
-                        <div id="aviso-romberg-audio" style="display: none; font-weight: bold; margin-top: 6px;">Possui teste de romberg</div>
+                        <div id="aviso-romberg-audio">Inclui Teste de Romberg</div>
                     </div>
                     <div class="corpo-setor">
                         <h3>Registro Audiométrico:</h3>
@@ -452,7 +531,7 @@
                     </div>
                     <div class="corpo-setor">
                         <h3>Exames Solicitados:</h3>
-                        <ul class="lista-exames-print" id="lista-lab"><li class="vazio">Nenhum exame</li></ul>
+                        <ul class="lista-exames-print" id="lista-lab"><li class="vazio">Nenhum exame selecionado</li></ul>
                     </div>
                     <div class="rodape-setor"><div class="area-assinatura">Responsável pela Coleta</div></div>
                 </div>

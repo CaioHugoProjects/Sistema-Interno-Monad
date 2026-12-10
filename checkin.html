@@ -13,10 +13,12 @@
 
         const tokenAtivo = localStorage.getItem('monad_token');
         const setorLogado = localStorage.getItem('monad_setor');
-        const setoresPermitidos = ['todos', 'recepcao', 'admin'];
+        const setoresPermitidos = ['todos', 'admin'];
 
         if (!tokenAtivo || !setoresPermitidos.includes(setorLogado)) {
-            localStorage.clear();
+            localStorage.removeItem('monad_token');
+            localStorage.removeItem('monad_setor');
+            localStorage.removeItem('monad_usuario');
             window.location.href = "login.html";
         }
     </script>
@@ -24,46 +26,88 @@
         .painel-checkin-card {
             border: 1px solid var(--border);
             border-top: 4px solid var(--accent);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .cabecalho-visao {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 14px;
+            margin-bottom: 18px;
         }
 
         .titulo-secao-checkin {
             margin: 0;
             color: var(--text-strong);
             font-size: 22px;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 12px;
         }
 
-        .toolbar-geral {
-            display: flex;
-            justify-content: space-between;
+        .badge-sync-status {
+            font-size: 12px;
+            font-weight: 600;
+            color: #059669;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 5px 12px;
+            border-radius: 999px;
+            display: inline-flex;
             align-items: center;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-            gap: 16px;
+            gap: 6px;
         }
 
-        .toolbar-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
+        .badge-sync-status.historico {
+            color: var(--accent);
+            background: var(--accent-soft);
+            border-color: rgba(37, 99, 235, 0.3);
         }
 
-        .grupo-data-acao {
+        .badge-sync-status.alerta {
+            color: #d97706;
+            background: rgba(245, 158, 11, 0.12);
+            border-color: rgba(245, 158, 11, 0.35);
+        }
+
+        /* =========================================================
+           BARRA DE BUSCA MULTICRITÉRIO COMBINÁVEL
+           ========================================================= */
+        .filtros-grid-checkin {
+            display: grid;
+            grid-template-columns: 1.55fr 1.25fr 0.9fr 0.85fr auto;
+            gap: 12px;
+            align-items: end;
+            background: var(--surface-muted);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+
+        .filtro-campo {
             display: flex;
-            align-items: center;
-            gap: 8px;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filtro-campo label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
         }
 
         .input-moderno {
-            padding: 10px 14px;
+            padding: 9px 12px;
             border: 1px solid var(--border-strong);
-            border-radius: 10px;
-            background: var(--surface-muted);
+            border-radius: 9px;
+            background: var(--surface);
             color: var(--text-strong);
             font-family: inherit;
             font-size: 13.5px;
+            width: 100%;
             box-sizing: border-box;
             transition: all 0.2s ease;
         }
@@ -75,36 +119,292 @@
         .input-moderno:focus {
             outline: none;
             border-color: var(--accent);
-            background: var(--surface);
-            box-shadow: 0 0 0 4px var(--accent-ring);
+            box-shadow: 0 0 0 3px var(--accent-ring);
         }
 
-        .btn-acao {
+        .acoes-filtro-botoes {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-acao-filtro {
             background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%);
             color: #ffffff;
             border: none;
-            padding: 10px 18px;
-            border-radius: 10px;
+            padding: 9px 14px;
+            border-radius: 9px;
             cursor: pointer;
             font-weight: 600;
-            font-size: 13.5px;
+            font-size: 13px;
             box-shadow: var(--shadow-btn);
             font-family: inherit;
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.2s ease;
             white-space: nowrap;
         }
 
-        .btn-acao:hover {
+        .btn-acao-filtro:hover {
             transform: translateY(-1px);
             filter: brightness(1.05);
         }
 
-        .btn-acao:active {
-            transform: translateY(0);
+        .btn-secundario-filtro {
+            background: var(--surface);
+            color: var(--text-strong);
+            border: 1px solid var(--border-strong);
+            padding: 9px 13px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            font-family: inherit;
+            transition: all 0.2s ease;
+            white-space: nowrap;
         }
 
-        .input-pesquisa {
-            width: 230px;
+        .btn-secundario-filtro:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-secundario-filtro.ativo-todas-datas {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* =========================================================
+           PAINEL DE INDICADORES DE QUANTIDADE (GERAL E SETORIAL)
+           ========================================================= */
+        .resumo-indicadores {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: var(--surface-muted);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 11px 15px;
+            margin-bottom: 14px;
+        }
+
+        .resumo-contexto {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .resumo-contexto strong {
+            color: var(--text-strong);
+        }
+
+        .chip-filtro-ativo {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid rgba(37, 99, 235, 0.25);
+        }
+
+        .cards-contadores-linha {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .pill-indicador {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            color: var(--text-strong);
+        }
+
+        .pill-indicador.em-atendimento {
+            background: var(--warning-soft);
+            border-color: var(--warning);
+            color: var(--warning);
+        }
+
+        .pill-indicador.concluido {
+            background: var(--success-soft);
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        /* =========================================================
+           ABAS DE SETORES COM CONTADORES DINÂMICOS
+           ========================================================= */
+        .tabs-setores {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .tab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+        }
+
+        .tab-contador {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: var(--surface);
+            color: var(--text-strong);
+            border: 1px solid var(--border-strong);
+        }
+
+        .tab-btn.active .tab-contador {
+            background: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.45);
+        }
+
+        /* =========================================================
+           TABELA COMPACTA SEM ROLAGEM HORIZONTAL NO DESKTOP
+           ========================================================= */
+        .painel-checkin-card .table-responsive {
+            overflow-x: visible;
+        }
+
+        .painel-checkin-card .tabela-liberacao {
+            min-width: 0;
+            width: 100%;
+            table-layout: auto;
+        }
+
+        .painel-checkin-card .tabela-liberacao th,
+        .painel-checkin-card .tabela-liberacao td {
+            padding: 10px 8px;
+        }
+
+        .painel-checkin-card .tabela-liberacao th:first-child,
+        .painel-checkin-card .tabela-liberacao td:first-child {
+            padding-left: 12px;
+        }
+
+        .painel-checkin-card .tabela-liberacao th:last-child,
+        .painel-checkin-card .tabela-liberacao td:last-child {
+            padding-right: 12px;
+        }
+
+        .th-empresa { width: 14%; }
+        .th-colaborador { width: 19%; }
+        .th-clinico { width: 13%; }
+        .th-raiox { width: 10%; }
+        .th-fono { width: 11%; }
+        .th-lab { width: 13%; }
+        .th-consulta { width: 10%; }
+        .th-status { width: 10%; }
+
+        .celula-exame-readonly {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 2px;
+            user-select: none;
+        }
+
+        .selo-etapa {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 9.5px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.2px;
+            white-space: nowrap;
+        }
+
+        .selo-etapa.ok {
+            background: var(--success-soft);
+            color: var(--success);
+            border: 1px solid rgba(5, 150, 105, 0.35);
+        }
+
+        .selo-etapa.aguardando {
+            background: var(--warning-soft);
+            color: var(--warning);
+            border: 1px solid rgba(217, 119, 6, 0.35);
+        }
+
+        .painel-checkin-card .detalhe-exame {
+            font-size: 11px;
+            color: var(--text-primary);
+            line-height: 1.3;
+            max-width: 100%;
+            overflow-wrap: break-word;
+            word-break: normal;
+            hyphens: none;
+            text-align: center;
+        }
+
+        .obs-read {
+            font-size: 10px;
+            color: var(--danger);
+            background: var(--danger-soft);
+            padding: 3px 6px;
+            border-radius: 5px;
+            width: 100%;
+            box-sizing: border-box;
+            text-align: center;
+            overflow-wrap: break-word;
+            word-break: normal;
+        }
+
+        .data-atendimento-linha {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .meta-paciente-linha {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 6px;
+            align-items: center;
+            margin-top: 3px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .cpf-nowrap {
+            white-space: nowrap;
+        }
+
+        .badge-protocolo-mini {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid rgba(37, 99, 235, 0.3);
+            padding: 1px 6px;
+            border-radius: 5px;
+            font-weight: 700;
+            font-size: 10px;
+            white-space: nowrap;
         }
 
         .estado-vazio-checkin {
@@ -118,26 +418,102 @@
             margin-top: 14px;
         }
 
-        @media (max-width: 768px) {
-            .toolbar-geral { flex-direction: column; align-items: stretch; }
-            .toolbar-group { flex-direction: column; align-items: stretch; width: 100%; }
-            .grupo-data-acao { width: 100%; }
-            .grupo-data-acao .input-moderno { flex: 1; }
-            .input-moderno, .btn-acao, .input-pesquisa { width: 100%; }
-
-            .tabs-setores {
-                display: flex;
-                flex-wrap: nowrap;
-                overflow-x: auto;
-                padding-bottom: 10px;
-                -webkit-overflow-scrolling: touch;
-                scrollbar-width: thin;
+        /* =========================================================
+           TRANSIÇÃO RESPONSIVA EM CARTÕES (TABLET E MOBILE)
+           ========================================================= */
+        @media (max-width: 1040px) {
+            .filtros-grid-checkin {
+                grid-template-columns: 1fr 1fr;
             }
-            .tab-btn { flex: 0 0 auto; }
+            .acoes-filtro-botoes {
+                grid-column: span 2;
+            }
+
+            .painel-checkin-card .table-responsive {
+                background: transparent;
+                border: none;
+                box-shadow: none;
+            }
+            .painel-checkin-card .tabela-liberacao {
+                display: block;
+            }
+            .painel-checkin-card .tabela-liberacao thead {
+                display: none;
+            }
+            .painel-checkin-card .tabela-liberacao tbody {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+                gap: 14px;
+            }
+            .painel-checkin-card .tabela-liberacao tr.linha-paciente {
+                display: flex;
+                flex-direction: column;
+                background: var(--surface);
+                border: 1px solid var(--border-strong);
+                border-radius: 12px;
+                padding: 14px;
+                box-shadow: var(--shadow-float);
+                gap: 0;
+            }
+            .painel-checkin-card .tabela-liberacao td {
+                display: flex;
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                gap: 10px;
+                padding: 8px 2px !important;
+                border-bottom: 1px dashed var(--border);
+                text-align: right !important;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            .painel-checkin-card .tabela-liberacao td:last-child {
+                border-bottom: none;
+                padding-bottom: 2px !important;
+            }
+            .painel-checkin-card .tabela-liberacao td::before {
+                content: attr(data-label);
+                font-size: 11px;
+                font-weight: 700;
+                color: var(--text-secondary);
+                text-transform: uppercase;
+                letter-spacing: 0.4px;
+                text-align: left;
+                flex-shrink: 0;
+            }
+            .painel-checkin-card .tabela-liberacao td[data-label="Colaborador"] {
+                flex-direction: column;
+                align-items: flex-start;
+                text-align: left !important;
+            }
+            .celula-exame-readonly {
+                align-items: flex-end;
+            }
+            .painel-checkin-card .detalhe-exame {
+                text-align: right;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .filtros-grid-checkin {
+                grid-template-columns: 1fr;
+            }
+            .acoes-filtro-botoes {
+                grid-column: span 1;
+                flex-direction: column;
+            }
+            .btn-acao-filtro, .btn-secundario-filtro {
+                width: 100%;
+            }
+            .painel-checkin-card .tabela-liberacao tbody {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 <body>
+    <datalist id="lista-empresas-visao"></datalist>
+
     <header class="no-print">
         <h1 style="color: var(--text-strong);">Sistema Interno</h1>
         <h2>Painel de Gestão (Visão Geral)</h2>
@@ -176,43 +552,88 @@
         </script>
     </header>
 
-    <main>
+    <main style="max-width: 1440px;">
         <div class="painel-recepcao painel-checkin-card no-print">
-            <div class="toolbar-geral">
-                <h2 class="titulo-secao-checkin">Acompanhamento Global</h2>
+            <div class="cabecalho-visao">
+                <div>
+                    <h2 class="titulo-secao-checkin">Acompanhamento Global (Somente Leitura)</h2>
+                </div>
+                <span id="status-sync-badge" class="badge-sync-status">● Tempo real (3s)</span>
+            </div>
 
-                <div class="toolbar-group">
-                    <div class="grupo-data-acao">
-                        <input type="date" id="filtro-data" class="input-moderno">
-                        <button type="button" id="btn-buscar-data" class="btn-acao">Atualizar</button>
-                    </div>
-                    <input type="text" id="pesquisa-paciente" placeholder="Pesquisar..." class="input-moderno input-pesquisa">
+            <!-- BUSCA MULTICRITÉRIO COMBINÁVEL -->
+            <div class="filtros-grid-checkin">
+                <div class="filtro-campo">
+                    <label for="filtro-empresa">Empresa (Fantasia ou Razão Social):</label>
+                    <input type="text" id="filtro-empresa" class="input-moderno" list="lista-empresas-visao" placeholder="Todas as empresas...">
+                </div>
+                <div class="filtro-campo">
+                    <label for="filtro-nome">Nome do Colaborador:</label>
+                    <input type="text" id="filtro-nome" class="input-moderno" placeholder="Buscar por nome...">
+                </div>
+                <div class="filtro-campo">
+                    <label for="filtro-cpf">CPF:</label>
+                    <input type="text" id="filtro-cpf" class="input-moderno" placeholder="000.000.000-00" maxlength="14">
+                </div>
+                <div class="filtro-campo">
+                    <label for="filtro-data">Data do Exame:</label>
+                    <input type="date" id="filtro-data" class="input-moderno">
+                </div>
+                <div class="acoes-filtro-botoes">
+                    <button type="button" id="btn-data-hoje" class="btn-acao-filtro" title="Filtrar atendimentos de hoje">Hoje</button>
+                    <button type="button" id="btn-todas-datas" class="btn-secundario-filtro" title="Pesquisar em todo o histórico mantendo os filtros de Empresa, Nome ou CPF">Todas as Datas</button>
+                    <button type="button" id="btn-limpar-filtros" class="btn-secundario-filtro" title="Limpar todos os filtros">Limpar</button>
                 </div>
             </div>
 
-            <div class="tabs-setores">
-                <button type="button" class="tab-btn active" data-aba="todos">Todos os Setores</button>
-                <button type="button" class="tab-btn" data-aba="clinico">Clínico</button>
-                <button type="button" class="tab-btn" data-aba="raiox">Raio-X</button>
-                <button type="button" class="tab-btn" data-aba="fono">Fonoaudiologia</button>
-                <button type="button" class="tab-btn" data-aba="lab">Laboratório</button>
-                <button type="button" class="tab-btn" data-aba="consulta">Consulta Médica</button>
+            <!-- INDICADORES DINÂMICOS DE QUANTIDADE -->
+            <div class="resumo-indicadores">
+                <div class="resumo-contexto" id="texto-contexto-resumo">
+                    Exibindo: <strong>Hoje</strong> • Aba: <strong>Todos os Setores</strong>
+                </div>
+                <div class="cards-contadores-linha">
+                    <span class="pill-indicador em-atendimento" id="ind-em-atendimento">⏳ Em Atendimento: 0</span>
+                    <span class="pill-indicador concluido" id="ind-concluidos">✅ Concluídos: 0</span>
+                    <span class="pill-indicador" id="ind-total-geral">👥 Total na Seleção: 0</span>
+                </div>
             </div>
 
-            <div id="msg-carregando" style="text-align: center; padding: 20px; font-weight: bold; color: var(--accent); display: none;">⏳ A procurar dados...</div>
+            <!-- ABAS POR SETOR COM CONTADOR (EM ATENDIMENTO / TOTAL) -->
+            <div class="tabs-setores" id="tabs-setores-checkin">
+                <button type="button" class="tab-btn active" data-aba="todos" data-rotulo="Todos os Setores">
+                    Todos os Setores <span class="tab-contador" id="count-tab-todos" title="Em atendimento / Total">0 / 0</span>
+                </button>
+                <button type="button" class="tab-btn" data-aba="clinico" data-rotulo="Clínico">
+                    Clínico <span class="tab-contador" id="count-tab-clinico" title="Em atendimento / Total">0 / 0</span>
+                </button>
+                <button type="button" class="tab-btn" data-aba="raiox" data-rotulo="Raio-X">
+                    Raio-X <span class="tab-contador" id="count-tab-raiox" title="Em atendimento / Total">0 / 0</span>
+                </button>
+                <button type="button" class="tab-btn" data-aba="fono" data-rotulo="Fonoaudiologia / Romberg">
+                    Fono / Romberg <span class="tab-contador" id="count-tab-fono" title="Em atendimento / Total">0 / 0</span>
+                </button>
+                <button type="button" class="tab-btn" data-aba="lab" data-rotulo="Laboratório">
+                    Laboratório <span class="tab-contador" id="count-tab-lab" title="Em atendimento / Total">0 / 0</span>
+                </button>
+                <button type="button" class="tab-btn" data-aba="consulta" data-rotulo="Consulta Médica">
+                    Consulta Médica <span class="tab-contador" id="count-tab-consulta" title="Em atendimento / Total">0 / 0</span>
+                </button>
+            </div>
+
+            <div id="msg-carregando" style="text-align: center; padding: 18px; font-weight: bold; color: var(--accent); display: none;">⏳ A sincronizar atendimentos...</div>
 
             <div class="table-responsive">
                 <table class="tabela-liberacao">
                     <thead>
                         <tr>
-                            <th>Empresa</th>
-                            <th>Colaborador</th>
-                            <th class="col-clinico" style="text-align: center;">Clínico</th>
-                            <th class="col-raiox" style="text-align: center;">Raio-X</th>
-                            <th class="col-fono" style="text-align: center;">Fono</th>
-                            <th class="col-lab" style="text-align: center;">Laboratório</th>
-                            <th class="col-consulta" style="text-align: center;">Consulta</th>
-                            <th style="text-align: center;">Status Global</th>
+                            <th class="th-empresa">Empresa / Data</th>
+                            <th class="th-colaborador">Colaborador</th>
+                            <th class="col-clinico th-clinico" style="text-align: center;">Clínico</th>
+                            <th class="col-raiox th-raiox" style="text-align: center;">Raio-X</th>
+                            <th class="col-fono th-fono" style="text-align: center;">Fono / Romberg</th>
+                            <th class="col-lab th-lab" style="text-align: center;">Laboratório</th>
+                            <th class="col-consulta th-consulta" style="text-align: center;">Consulta</th>
+                            <th class="th-status" style="text-align: center;">Status Global</th>
                         </tr>
                     </thead>
                     <tbody id="lista-liberacao"></tbody>
@@ -220,7 +641,7 @@
             </div>
 
             <div id="msg-vazio" class="estado-vazio-checkin">
-                <strong>Nenhum paciente encontrado para esta data.</strong>
+                <strong>Nenhum colaborador encontrado para os filtros selecionados.</strong>
             </div>
         </div>
     </main>
@@ -231,27 +652,123 @@
         (() => {
             const SETORES = ['clinico', 'raiox', 'fono', 'lab', 'consulta'];
 
-            const temCampoValido = (valor) => Boolean(valor && String(valor).trim() !== '' && valor !== 'Nenhum');
+            const state = {
+                empresasBase: [],
+                registrosBrutos: [],
+                abaAtiva: 'todos',
+                ultimoSnapshotHash: '',
+                carregando: false,
+                ultimaRequisicaoId: 0,
+                timerBuscaHistorica: null
+            };
+
+            const escaparHtml = (str) => String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+
+            const normalizarTexto = (texto) => (!texto
+                ? ''
+                : String(texto).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+
+            const apenasDigitos = (str) => String(str ?? '').replace(/\D/g, '');
+
+            function formatarCpfParcial(digitos) {
+                const v = apenasDigitos(digitos).slice(0, 11);
+                if (v.length > 9) return v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+                if (v.length > 6) return v.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
+                if (v.length > 3) return v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
+                return v;
+            }
+
+            function limparParaPostgrest(texto) {
+                return String(texto ?? '')
+                    .replace(/[,()%*\\]/g, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+            }
+
+            function gerarPadraoBuscaSemAcento(texto) {
+                const limpo = limparParaPostgrest(normalizarTexto(texto));
+                if (!limpo) return '';
+                return limpo.replace(/[aeiouc]/g, '_');
+            }
+
+            function obterDataHojeISO() {
+                const hoje = new Date();
+                return `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+            }
+
+            function formatarDataBR(dataStr) {
+                if (!dataStr) return '-';
+                const limpa = String(dataStr).split('T')[0].trim();
+                if (limpa.includes('/')) return limpa;
+                const partes = limpa.split('-');
+                return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : limpa;
+            }
+
+            const temCampoValido = (valor) => Boolean(valor && String(valor).trim() !== '' && String(valor).trim() !== 'Nenhum');
 
             const formatarExtras = (extras) => {
                 if (!temCampoValido(extras)) return '';
                 return String(extras).split(',').map(item => item.trim()).filter(Boolean).join(', ');
             };
 
-            const extrairFlagsPaciente = (pac) => {
+            function extrairDadosAtendimento(pac) {
                 const clinico = temCampoValido(pac.exames_clinicos);
                 const raiox = temCampoValido(pac.exames_raiox);
                 const lab = temCampoValido(pac.exames_lab);
                 const extrasTexto = formatarExtras(pac.exames_extras);
                 const extras = Boolean(extrasTexto);
-                const fono = pac.audiometria === true;
+
+                const audiometria = pac.audiometria === true;
+                const romberg = pac.teste_romberg === true;
+                const fono = audiometria || romberg;
+
+                let textoFono = '';
+                if (audiometria && romberg) textoFono = 'Audiometria + Romberg';
+                else if (audiometria) textoFono = 'Audiometria';
+                else if (romberg) textoFono = 'Teste de Romberg';
+
                 const consultaMedica = pac.consulta_clinica === true;
                 const psicossocial = pac.avaliacao_psicossocial === true;
                 const consulta = consultaMedica || psicossocial;
+
+                const itensConsulta = [];
+                if (consultaMedica) itensConsulta.push('Consulta Clínica');
+                if (psicossocial) itensConsulta.push('Avaliação Psicossocial');
+
                 const valido = clinico || raiox || lab || extras || fono || consulta;
 
-                return { clinico, raiox, lab, extras, extrasTexto, fono, consultaMedica, psicossocial, consulta, valido };
-            };
+                const etapasObrigatorias = [];
+                if (clinico) etapasObrigatorias.push(Boolean(pac.liberado_clinico));
+                if (raiox) etapasObrigatorias.push(Boolean(pac.liberado_raiox));
+                if (fono) etapasObrigatorias.push(Boolean(pac.liberado_fono));
+                if (lab) etapasObrigatorias.push(Boolean(pac.liberado_lab));
+                if (consulta) etapasObrigatorias.push(Boolean(pac.liberado_consulta));
+
+                const concluido = etapasObrigatorias.length > 0 && etapasObrigatorias.every(Boolean);
+
+                return {
+                    clinico,
+                    raiox,
+                    lab,
+                    extras,
+                    extrasTexto,
+                    audiometria,
+                    romberg,
+                    fono,
+                    textoFono,
+                    consultaMedica,
+                    psicossocial,
+                    consulta,
+                    textoConsulta: itensConsulta.join(', '),
+                    valido,
+                    concluido
+                };
+            }
 
             function configurarTemaESair() {
                 const btnTheme = document.getElementById('btn-theme-toggle');
@@ -276,141 +793,372 @@
                 }
 
                 document.getElementById('btn-sair-sistema')?.addEventListener('click', () => {
-                    localStorage.clear();
+                    localStorage.removeItem('monad_token');
+                    localStorage.removeItem('monad_setor');
+                    localStorage.removeItem('monad_usuario');
                     window.location.href = 'login.html';
                 });
             }
 
-            document.addEventListener('DOMContentLoaded', () => {
+            document.addEventListener('DOMContentLoaded', async () => {
                 configurarTemaESair();
 
                 const tabela = document.getElementById('lista-liberacao');
+                const inputEmpresa = document.getElementById('filtro-empresa');
+                const inputNome = document.getElementById('filtro-nome');
+                const inputCpf = document.getElementById('filtro-cpf');
                 const inputData = document.getElementById('filtro-data');
-                const inputPesq = document.getElementById('pesquisa-paciente');
+                const btnTodasDatas = document.getElementById('btn-todas-datas');
                 const msgCarregando = document.getElementById('msg-carregando');
                 const msgVazio = document.getElementById('msg-vazio');
-                let abaAtiva = 'todos';
+                const badgeSync = document.getElementById('status-sync-badge');
 
-                const hoje = new Date();
-                inputData.value = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+                inputData.value = obterDataHojeISO();
 
-                document.querySelectorAll('.tab-btn').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-                        btn.classList.add('active');
-                        abaAtiva = btn.dataset.aba;
-                        aplicarFiltros();
-                    });
-                });
-
-                async function buscarDados() {
-                    if (!inputData.value) return;
-                    msgCarregando.style.display = 'block';
-
+                async function carregarEmpresasBase() {
                     try {
                         const { data, error } = await supabase
-                            .from('atendimentos')
-                            .select('*')
-                            .eq('data_exame', inputData.value)
-                            .order('created_at', { ascending: false });
+                            .from('empresas_base')
+                            .select('id, nome_fantasia, razao_social')
+                            .order('nome_fantasia', { ascending: true });
 
-                        if (error) throw error;
+                        if (error || !data) return;
+                        state.empresasBase = data;
 
-                        if (data && data.length > 0) {
-                            renderizarTabela(data);
-                        } else {
-                            tabela.innerHTML = '';
-                            msgVazio.style.display = 'block';
-                        }
-                    } catch (err) {
-                        console.error('Erro na busca:', err);
-                    } finally {
-                        msgCarregando.style.display = 'none';
-                    }
-                }
+                        const datalist = document.getElementById('lista-empresas-visao');
+                        if (!datalist) return;
 
-                async function atualizacaoSilenciosa() {
-                    if (document.hidden || !inputData.value) return;
+                        const vistos = new Set();
+                        datalist.innerHTML = '';
 
-                    try {
-                        const { data, error } = await supabase
-                            .from('atendimentos')
-                            .select('*')
-                            .eq('data_exame', inputData.value);
+                        const adicionarOpcao = (valor, label = '') => {
+                            const limpo = (valor || '').trim();
+                            const chave = normalizarTexto(limpo);
+                            if (!chave || vistos.has(chave)) return;
+                            vistos.add(chave);
+                            const opt = document.createElement('option');
+                            opt.value = limpo;
+                            if (label) opt.label = label;
+                            datalist.appendChild(opt);
+                        };
 
-                        if (error) throw error;
-                        if (!data || data.length === 0) return;
-
-                        const validos = data.filter(p => extrairFlagsPaciente(p).valido);
-                        if (validos.length !== tabela.querySelectorAll('.linha-paciente').length) {
-                            renderizarTabela(data);
-                            return;
-                        }
-
-                        data.forEach(pac => {
-                            const linha = tabela.querySelector(`tr[data-id="${pac.id}"]`);
-                            if (!linha) return;
-
-                            const flags = extrairFlagsPaciente(pac);
-                            const setChecked = (cls, val) => {
-                                const cb = linha.querySelector(cls);
-                                if (cb && cb.checked !== Boolean(val)) cb.checked = Boolean(val);
-                            };
-
-                            setChecked('.c-clinico', pac.liberado_clinico);
-                            setChecked('.c-raiox', pac.liberado_raiox);
-                            setChecked('.c-fono', pac.liberado_fono);
-                            setChecked('.c-lab', pac.liberado_lab);
-                            setChecked('.c-consulta', pac.liberado_consulta);
-
-                            const obs = linha.querySelector('.obs-read');
-                            const textoObs = pac.observacao || '';
-                            if (obs && obs.textContent !== textoObs) obs.textContent = textoObs;
-
-                            const extrasBox = linha.querySelector('.extras-read');
-                            const novoTextoExtras = flags.extras ? `➕ Extras: ${flags.extrasTexto}` : '';
-                            if (extrasBox && extrasBox.textContent !== novoTextoExtras) {
-                                extrasBox.textContent = novoTextoExtras;
-                                extrasBox.style.display = flags.extras ? 'block' : 'none';
+                        data.forEach(emp => {
+                            const razao = (emp.razao_social || '').trim();
+                            const fantasia = (emp.nome_fantasia || '').trim();
+                            if (razao) {
+                                adicionarOpcao(razao, fantasia && normalizarTexto(fantasia) !== normalizarTexto(razao) ? `Fantasia: ${fantasia}` : '');
                             }
-
-                            verificarStatusFilaLocal(linha);
+                            if (fantasia && normalizarTexto(fantasia) !== normalizarTexto(razao)) {
+                                adicionarOpcao(fantasia, razao ? `Razão Social: ${razao}` : '');
+                            }
                         });
                     } catch (err) {
-                        console.error('Erro no polling:', err);
+                        console.error('Erro ao carregar empresas_base:', err);
                     }
                 }
 
-                function criarCelulaExame(exame, checked, classe, obs = null) {
-                    const blocoObs = obs !== null
-                        ? `<div class="obs-read" style="font-size:10px; color:var(--danger); background:var(--danger-soft); padding:3px; border-radius:3px; width:100%; text-align:center; min-height: 18px; margin-top:5px;">${obs || ''}</div>`
+                // Gera regras precisas de correspondência (siglas <= 3 chars usam igualdade exata; termos >= 4 chars usam busca parcial)
+                function obterRegrasFiltroEmpresa(termoEmpresa) {
+                    const norm = normalizarTexto(termoEmpresa);
+                    if (!norm) return [];
+
+                    const mapaRegras = new Map();
+                    const registrarRegra = (texto) => {
+                        const tNorm = normalizarTexto(texto);
+                        if (!tNorm) return;
+                        const exato = tNorm.length <= 3;
+                        const padraoSql = exato
+                            ? limparParaPostgrest(texto)
+                            : gerarPadraoBuscaSemAcento(texto);
+
+                        if (!padraoSql) return;
+                        const chave = `${exato ? 'EQ' : 'LIKE'}:${tNorm}`;
+                        if (!mapaRegras.has(chave)) {
+                            mapaRegras.set(chave, { valorNorm: tNorm, padraoSql, exato });
+                        }
+                    };
+
+                    registrarRegra(termoEmpresa);
+
+                    const termoCurto = norm.length <= 3;
+                    state.empresasBase.forEach(emp => {
+                        const fNorm = normalizarTexto(emp.nome_fantasia);
+                        const rNorm = normalizarTexto(emp.razao_social);
+
+                        const bateFantasia = fNorm && (termoCurto || fNorm.length <= 3 ? fNorm === norm : fNorm.includes(norm));
+                        const bateRazao = rNorm && (termoCurto || rNorm.length <= 3 ? rNorm === norm : rNorm.includes(norm));
+
+                        if (bateFantasia || bateRazao) {
+                            if (emp.nome_fantasia) registrarRegra(emp.nome_fantasia);
+                            if (emp.razao_social) registrarRegra(emp.razao_social);
+                        }
+                    });
+
+                    return Array.from(mapaRegras.values());
+                }
+
+                function atualizarEstadoBotaoTodasDatas() {
+                    if (!btnTodasDatas) return;
+                    const isTodasDatas = !inputData.value;
+                    btnTodasDatas.classList.toggle('ativo-todas-datas', isTodasDatas);
+                }
+
+                function atualizarBadgeSincronizacao(erro = false) {
+                    if (!badgeSync) return;
+                    if (erro) {
+                        badgeSync.className = 'badge-sync-status alerta';
+                        badgeSync.textContent = '● Reconectando...';
+                        return;
+                    }
+                    const hojeISO = obterDataHojeISO();
+                    if (inputData.value === hojeISO) {
+                        badgeSync.className = 'badge-sync-status';
+                        badgeSync.textContent = '● Tempo real (3s)';
+                    } else if (inputData.value) {
+                        badgeSync.className = 'badge-sync-status historico';
+                        badgeSync.textContent = `● Data: ${formatarDataBR(inputData.value)}`;
+                    } else {
+                        badgeSync.className = 'badge-sync-status historico';
+                        badgeSync.textContent = '● Histórico completo (Todas as datas)';
+                    }
+                }
+
+                async function buscarDadosBanco({ silencioso = false } = {}) {
+                    if (silencioso && state.carregando) return;
+
+                    const reqId = ++state.ultimaRequisicaoId;
+                    state.carregando = true;
+                    atualizarEstadoBotaoTodasDatas();
+
+                    if (!silencioso) msgCarregando.style.display = 'block';
+
+                    try {
+                        let query = supabase
+                            .from('atendimentos')
+                            .select('*');
+
+                        if (inputData.value) {
+                            query = query
+                                .eq('data_exame', inputData.value)
+                                .order('created_at', { ascending: false })
+                                .limit(1000);
+                        } else {
+                            const regrasEmpresa = obterRegrasFiltroEmpresa(inputEmpresa.value);
+                            if (regrasEmpresa.length > 0) {
+                                const filtrosEmp = regrasEmpresa
+                                    .slice(0, 15)
+                                    .map(regra => (regra.exato
+                                        ? `empresa.ilike.${regra.padraoSql}`
+                                        : `empresa.ilike.%${regra.padraoSql}%`));
+
+                                if (filtrosEmp.length > 0) {
+                                    query = query.or(filtrosEmp.join(','));
+                                }
+                            }
+
+                            const padraoNome = gerarPadraoBuscaSemAcento(inputNome.value);
+                            if (padraoNome) {
+                                query = query.ilike('nome', `%${padraoNome}%`);
+                            }
+
+                            const digitosCpf = apenasDigitos(inputCpf.value);
+                            if (digitosCpf) {
+                                const cpfFormatadoParcial = limparParaPostgrest(formatarCpfParcial(digitosCpf));
+                                const cpfDigitosLimpo = limparParaPostgrest(digitosCpf);
+                                if (cpfFormatadoParcial && cpfFormatadoParcial !== cpfDigitosLimpo) {
+                                    query = query.or(`cpf.ilike.%${cpfFormatadoParcial}%,cpf.ilike.%${cpfDigitosLimpo}%`);
+                                } else if (cpfDigitosLimpo) {
+                                    query = query.ilike('cpf', `%${cpfDigitosLimpo}%`);
+                                }
+                            }
+
+                            query = query
+                                .order('data_exame', { ascending: false })
+                                .order('created_at', { ascending: false })
+                                .limit(1000);
+                        }
+
+                        const { data, error } = await query;
+                        if (error) throw error;
+                        if (reqId !== state.ultimaRequisicaoId) return;
+
+                        const lista = data || [];
+                        const novoHash = JSON.stringify(lista);
+                        if (novoHash !== state.ultimoSnapshotHash || !silencioso) {
+                            state.ultimoSnapshotHash = novoHash;
+                            state.registrosBrutos = lista;
+                            aplicarFiltrosERenderizar();
+                        }
+
+                        atualizarBadgeSincronizacao(false);
+                    } catch (err) {
+                        if (reqId === state.ultimaRequisicaoId) {
+                            console.error('Erro ao buscar atendimentos:', err);
+                            atualizarBadgeSincronizacao(true);
+                        }
+                    } finally {
+                        if (reqId === state.ultimaRequisicaoId) {
+                            if (!silencioso) msgCarregando.style.display = 'none';
+                            state.carregando = false;
+                        }
+                    }
+                }
+
+                function agendarBuscaSeTodasDatas() {
+                    aplicarFiltrosERenderizar();
+                    if (!inputData.value) {
+                        clearTimeout(state.timerBuscaHistorica);
+                        state.timerBuscaHistorica = setTimeout(() => {
+                            state.ultimoSnapshotHash = '';
+                            buscarDadosBanco({ silencioso: true });
+                        }, 350);
+                    }
+                }
+
+                function criarBlocoSetorReadonly(descricaoExame, liberado, obs = null) {
+                    const statusBadge = liberado
+                        ? `<span class="selo-etapa ok">✓ Liberado</span>`
+                        : `<span class="selo-etapa aguardando">⏳ Aguardando</span>`;
+
+                    const blocoObs = obs && String(obs).trim() !== ''
+                        ? `<div class="obs-read">${escaparHtml(obs)}</div>`
                         : '';
 
                     return `
-                        <div class="celula-exame">
-                            <input type="checkbox" class="${classe}" ${checked ? 'checked' : ''} onclick="return false;" style="cursor:not-allowed; transform: scale(1.2);">
-                            <div class="detalhe-exame" style="margin-top:5px;">${exame}</div>
+                        <div class="celula-exame-readonly">
+                            ${statusBadge}
+                            <div class="detalhe-exame">${escaparHtml(descricaoExame)}</div>
                             ${blocoObs}
                         </div>
                     `;
                 }
 
-                function renderizarTabela(pacientes) {
-                    tabela.innerHTML = '';
+                function atualizarIndicadoresEContadores(pacientesFiltradosTexto) {
+                    const totalTodos = pacientesFiltradosTexto.length;
+                    const emAtendTodos = pacientesFiltradosTexto.filter(item => !item.flags.concluido).length;
 
-                    pacientes.forEach(pac => {
-                        const f = extrairFlagsPaciente(pac);
-                        if (!f.valido) return;
+                    const elTodos = document.getElementById('count-tab-todos');
+                    if (elTodos) elTodos.textContent = `${emAtendTodos} / ${totalTodos}`;
 
-                        const itensConsulta = [];
-                        if (f.consultaMedica) itensConsulta.push('Médico do Trabalho');
-                        if (f.psicossocial) itensConsulta.push('Avaliação Psicossocial');
+                    const mapaLiberadoPorSetor = {
+                        clinico: (p) => Boolean(p.liberado_clinico),
+                        raiox: (p) => Boolean(p.liberado_raiox),
+                        fono: (p) => Boolean(p.liberado_fono),
+                        lab: (p) => Boolean(p.liberado_lab),
+                        consulta: (p) => Boolean(p.liberado_consulta)
+                    };
 
-                        const tdC = f.clinico ? criarCelulaExame(pac.exames_clinicos, pac.liberado_clinico, 'c-clinico') : `<span class="text-na">—</span>`;
-                        const tdR = f.raiox ? criarCelulaExame(pac.exames_raiox, pac.liberado_raiox, 'c-raiox') : `<span class="text-na">—</span>`;
-                        const tdF = f.fono ? criarCelulaExame('Audiometria', pac.liberado_fono, 'c-fono') : `<span class="text-na">—</span>`;
-                        const tdL = f.lab ? criarCelulaExame(pac.exames_lab, pac.liberado_lab, 'c-lab', pac.observacao) : `<span class="text-na">—</span>`;
-                        const tdM = f.consulta ? criarCelulaExame(itensConsulta.join(', '), pac.liberado_consulta, 'c-consulta') : `<span class="text-na">—</span>`;
+                    SETORES.forEach(setor => {
+                        const doSetor = pacientesFiltradosTexto.filter(item => item.flags[setor]);
+                        const emAtendSetor = doSetor.filter(item => !mapaLiberadoPorSetor[setor](item.pac)).length;
+                        const badgeEl = document.getElementById(`count-tab-${setor}`);
+                        if (badgeEl) {
+                            badgeEl.textContent = `${emAtendSetor} / ${doSetor.length}`;
+                        }
+                    });
+
+                    const listaAbaAtual = state.abaAtiva === 'todos'
+                        ? pacientesFiltradosTexto
+                        : pacientesFiltradosTexto.filter(item => item.flags[state.abaAtiva]);
+
+                    const totalAba = listaAbaAtual.length;
+                    const emAtendimentoAba = state.abaAtiva === 'todos'
+                        ? listaAbaAtual.filter(item => !item.flags.concluido).length
+                        : listaAbaAtual.filter(item => !mapaLiberadoPorSetor[state.abaAtiva](item.pac)).length;
+                    const concluidosAba = totalAba - emAtendimentoAba;
+
+                    document.getElementById('ind-em-atendimento').textContent = `⏳ Em Atendimento: ${emAtendimentoAba}`;
+                    document.getElementById('ind-concluidos').textContent = `✅ Concluídos: ${concluidosAba}`;
+                    document.getElementById('ind-total-geral').textContent = `👥 Total na Seleção: ${totalAba}`;
+
+                    const hojeISO = obterDataHojeISO();
+                    let labelData = 'Todas as Datas';
+                    if (inputData.value === hojeISO) {
+                        labelData = `Hoje (${formatarDataBR(hojeISO)})`;
+                    } else if (inputData.value) {
+                        labelData = formatarDataBR(inputData.value);
+                    }
+
+                    const btnAbaAtiva = document.querySelector(`.tab-btn[data-aba="${state.abaAtiva}"]`);
+                    const rotuloAba = btnAbaAtiva ? btnAbaAtiva.dataset.rotulo : 'Todos os Setores';
+
+                    const chipsFiltros = [];
+                    if (inputEmpresa.value.trim()) {
+                        chipsFiltros.push(`<span class="chip-filtro-ativo">Empresa: ${escaparHtml(inputEmpresa.value.trim())}</span>`);
+                    }
+                    if (inputNome.value.trim()) {
+                        chipsFiltros.push(`<span class="chip-filtro-ativo">Nome: ${escaparHtml(inputNome.value.trim())}</span>`);
+                    }
+                    if (inputCpf.value.trim()) {
+                        chipsFiltros.push(`<span class="chip-filtro-ativo">CPF: ${escaparHtml(inputCpf.value.trim())}</span>`);
+                    }
+
+                    document.getElementById('texto-contexto-resumo').innerHTML =
+                        `<span>Exibindo: <strong>${escaparHtml(labelData)}</strong> • Aba: <strong>${escaparHtml(rotuloAba)}</strong></span> ${chipsFiltros.join(' ')}`;
+                }
+
+                function aplicarFiltrosERenderizar() {
+                    const termoNome = normalizarTexto(inputNome.value);
+                    const termoCpfDigitos = apenasDigitos(inputCpf.value);
+                    const regrasEmpresa = obterRegrasFiltroEmpresa(inputEmpresa.value);
+
+                    const filtradosTexto = [];
+                    state.registrosBrutos.forEach(pac => {
+                        const flags = extrairDadosAtendimento(pac);
+                        if (!flags.valido) return;
+
+                        if (termoNome && !normalizarTexto(pac.nome).includes(termoNome)) return;
+
+                        if (termoCpfDigitos && !apenasDigitos(pac.cpf).includes(termoCpfDigitos)) return;
+
+                        if (regrasEmpresa.length > 0) {
+                            const empPacNorm = normalizarTexto(pac.empresa);
+                            const bateEmpresa = regrasEmpresa.some(regra => (regra.exato
+                                ? empPacNorm === regra.valorNorm
+                                : empPacNorm.includes(regra.valorNorm)));
+                            if (!bateEmpresa) return;
+                        }
+
+                        filtradosTexto.push({ pac, flags });
+                    });
+
+                    atualizarIndicadoresEContadores(filtradosTexto);
+
+                    const listaFinal = state.abaAtiva === 'todos'
+                        ? filtradosTexto
+                        : filtradosTexto.filter(item => item.flags[state.abaAtiva]);
+
+                    SETORES.forEach(s => {
+                        const mostrarColuna = state.abaAtiva === 'todos' || state.abaAtiva === s;
+                        document.querySelectorAll(`.col-${s}`).forEach(el => {
+                            el.style.display = mostrarColuna ? '' : 'none';
+                        });
+                    });
+
+                    if (listaFinal.length === 0) {
+                        tabela.innerHTML = '';
+                        msgVazio.style.display = 'block';
+                        return;
+                    }
+
+                    msgVazio.style.display = 'none';
+
+                    tabela.innerHTML = listaFinal.map(({ pac, flags }) => {
+                        const tdC = flags.clinico
+                            ? criarBlocoSetorReadonly(pac.exames_clinicos, pac.liberado_clinico)
+                            : `<span class="text-na">—</span>`;
+                        const tdR = flags.raiox
+                            ? criarBlocoSetorReadonly(pac.exames_raiox, pac.liberado_raiox)
+                            : `<span class="text-na">—</span>`;
+                        const tdF = flags.fono
+                            ? criarBlocoSetorReadonly(flags.textoFono, pac.liberado_fono)
+                            : `<span class="text-na">—</span>`;
+                        const tdL = flags.lab
+                            ? criarBlocoSetorReadonly(pac.exames_lab, pac.liberado_lab, pac.observacao)
+                            : `<span class="text-na">—</span>`;
+                        const tdM = flags.consulta
+                            ? criarBlocoSetorReadonly(flags.textoConsulta, pac.liberado_consulta)
+                            : `<span class="text-na">—</span>`;
 
                         const iniciais = (pac.nome || '-')
                             .split(' ')
@@ -419,81 +1167,118 @@
                             .join('')
                             .toUpperCase();
 
-                        const tr = document.createElement('tr');
-                        tr.className = 'linha-paciente';
-                        tr.dataset.id = pac.id;
-                        tr.dataset.clinico = f.clinico;
-                        tr.dataset.raiox = f.raiox;
-                        tr.dataset.fono = f.fono;
-                        tr.dataset.lab = f.lab;
-                        tr.dataset.consulta = f.consulta;
+                        const badgeProtocolo = pac.protocolo
+                            ? `<span class="badge-protocolo-mini">Prot: ${escaparHtml(pac.protocolo)}</span>`
+                            : '';
 
-                        tr.innerHTML = `
-                            <td><span class="tag-empresa">${pac.empresa || '-'}</span></td>
-                            <td>
-                                <div class="perfil-paciente">
-                                    <div class="avatar">${iniciais}</div>
-                                    <div style="display: flex; flex-direction: column;">
-                                        <span class="col-nome">${pac.nome}</span>
-                                        <span style="font-size: 11px; color: var(--text-muted);">CPF: ${pac.cpf || '-'}</span>
-                                        <span class="extras-read" style="font-size: 11px; color: var(--warning); font-weight: 600; display: ${f.extras ? 'block' : 'none'};">${f.extras ? '➕ Extras: ' + f.extrasTexto : ''}</span>
+                        const badgeExtras = flags.extras
+                            ? `<span style="font-size: 11px; color: var(--warning); font-weight: 600;">➕ Extras: ${escaparHtml(flags.extrasTexto)}</span>`
+                            : '';
+
+                        const statusGlobalHtml = flags.concluido
+                            ? `<span class="badge-status liberado">CONCLUÍDO</span>`
+                            : `<span class="badge-status pendente">EM ATENDIMENTO</span>`;
+
+                        return `
+                            <tr class="linha-paciente ${flags.concluido ? 'paciente-liberado-fade' : ''}" data-id="${escaparHtml(pac.id)}">
+                                <td data-label="Empresa / Data">
+                                    <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-start;">
+                                        <span class="tag-empresa">${escaparHtml(pac.empresa || '-')}</span>
+                                        <span class="data-atendimento-linha">📅 ${escaparHtml(formatarDataBR(pac.data_exame))}</span>
                                     </div>
-                                </div>
-                            </td>
-                            <td class="col-clinico" style="text-align: center;">${tdC}</td>
-                            <td class="col-raiox" style="text-align: center;">${tdR}</td>
-                            <td class="col-fono" style="text-align: center;">${tdF}</td>
-                            <td class="col-lab" style="text-align: center;">${tdL}</td>
-                            <td class="col-consulta" style="text-align: center;">${tdM}</td>
-                            <td style="text-align: center;"><span class="badge-status pendente">EM ATENDIMENTO</span></td>
+                                </td>
+                                <td data-label="Colaborador">
+                                    <div class="perfil-paciente">
+                                        <div class="avatar">${escaparHtml(iniciais)}</div>
+                                        <div style="display: flex; flex-direction: column; min-width: 0;">
+                                            <span class="col-nome">${escaparHtml(pac.nome || '-')}</span>
+                                            <div class="meta-paciente-linha">
+                                                <span class="cpf-nowrap">CPF: ${escaparHtml(pac.cpf || '-')}</span>
+                                                ${pac.tipo_exame ? `<span>• ${escaparHtml(pac.tipo_exame)}</span>` : ''}
+                                                ${badgeProtocolo}
+                                            </div>
+                                            ${badgeExtras}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="col-clinico" data-label="Clínico" style="text-align: center; display: ${state.abaAtiva === 'todos' || state.abaAtiva === 'clinico' ? '' : 'none'};">${tdC}</td>
+                                <td class="col-raiox" data-label="Raio-X" style="text-align: center; display: ${state.abaAtiva === 'todos' || state.abaAtiva === 'raiox' ? '' : 'none'};">${tdR}</td>
+                                <td class="col-fono" data-label="Fono / Romberg" style="text-align: center; display: ${state.abaAtiva === 'todos' || state.abaAtiva === 'fono' ? '' : 'none'};">${tdF}</td>
+                                <td class="col-lab" data-label="Laboratório" style="text-align: center; display: ${state.abaAtiva === 'todos' || state.abaAtiva === 'lab' ? '' : 'none'};">${tdL}</td>
+                                <td class="col-consulta" data-label="Consulta" style="text-align: center; display: ${state.abaAtiva === 'todos' || state.abaAtiva === 'consulta' ? '' : 'none'};">${tdM}</td>
+                                <td data-label="Status Global" style="text-align: center;">${statusGlobalHtml}</td>
+                            </tr>
                         `;
-
-                        tabela.appendChild(tr);
-                        verificarStatusFilaLocal(tr);
-                    });
-
-                    aplicarFiltros();
+                    }).join('');
                 }
 
-                function aplicarFiltros() {
-                    const termo = inputPesq.value.toLowerCase();
-                    let visiveis = 0;
+                document.querySelectorAll('#tabs-setores-checkin .tab-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('#tabs-setores-checkin .tab-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        state.abaAtiva = btn.dataset.aba;
+                        aplicarFiltrosERenderizar();
+                    });
+                });
 
-                    SETORES.forEach(s => {
-                        const mostrarColuna = abaAtiva === 'todos' || abaAtiva === s;
-                        document.querySelectorAll(`.col-${s}`).forEach(el => {
-                            el.style.display = mostrarColuna ? '' : 'none';
-                        });
+                inputCpf?.addEventListener('input', (e) => {
+                    e.target.value = formatarCpfParcial(e.target.value);
+                    agendarBuscaSeTodasDatas();
+                });
+
+                inputNome?.addEventListener('input', agendarBuscaSeTodasDatas);
+                inputEmpresa?.addEventListener('input', agendarBuscaSeTodasDatas);
+
+                inputData?.addEventListener('change', () => {
+                    clearTimeout(state.timerBuscaHistorica);
+                    state.ultimoSnapshotHash = '';
+                    buscarDadosBanco();
+                });
+
+                document.getElementById('btn-data-hoje')?.addEventListener('click', () => {
+                    clearTimeout(state.timerBuscaHistorica);
+                    inputData.value = obterDataHojeISO();
+                    state.ultimoSnapshotHash = '';
+                    buscarDadosBanco();
+                });
+
+                btnTodasDatas?.addEventListener('click', () => {
+                    clearTimeout(state.timerBuscaHistorica);
+                    inputData.value = '';
+                    state.ultimoSnapshotHash = '';
+                    buscarDadosBanco();
+                });
+
+                document.getElementById('btn-limpar-filtros')?.addEventListener('click', () => {
+                    clearTimeout(state.timerBuscaHistorica);
+                    inputEmpresa.value = '';
+                    inputNome.value = '';
+                    inputCpf.value = '';
+                    inputData.value = obterDataHojeISO();
+                    state.abaAtiva = 'todos';
+
+                    document.querySelectorAll('#tabs-setores-checkin .tab-btn').forEach(b => {
+                        b.classList.toggle('active', b.dataset.aba === 'todos');
                     });
 
-                    tabela.querySelectorAll('.linha-paciente').forEach(linha => {
-                        const passaPesq = linha.textContent.toLowerCase().includes(termo);
-                        const passaAba = abaAtiva === 'todos' || linha.dataset[abaAtiva] === 'true';
-                        const visivel = passaPesq && passaAba;
-                        linha.style.display = visivel ? '' : 'none';
-                        if (visivel) visiveis++;
-                    });
+                    state.ultimoSnapshotHash = '';
+                    buscarDadosBanco();
+                });
 
-                    msgVazio.style.display = visiveis === 0 ? 'block' : 'none';
-                }
+                setInterval(() => {
+                    if (!document.hidden && inputData.value) {
+                        buscarDadosBanco({ silencioso: true });
+                    }
+                }, 3000);
 
-                function verificarStatusFilaLocal(linha) {
-                    const checkboxes = linha.querySelectorAll('input[type="checkbox"]');
-                    const marcados = linha.querySelectorAll('input[type="checkbox"]:checked');
-                    const badge = linha.querySelector('.badge-status');
-                    if (!badge) return;
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden && inputData.value) {
+                        buscarDadosBanco({ silencioso: true });
+                    }
+                });
 
-                    const concluido = checkboxes.length > 0 && checkboxes.length === marcados.length;
-                    badge.textContent = concluido ? 'CONCLUÍDO' : 'EM ATENDIMENTO';
-                    badge.className = concluido ? 'badge-status liberado' : 'badge-status pendente';
-                    linha.classList.toggle('paciente-liberado-fade', concluido);
-                }
-
-                document.getElementById('btn-buscar-data')?.addEventListener('click', buscarDados);
-                inputPesq?.addEventListener('input', aplicarFiltros);
-
-                setInterval(atualizacaoSilenciosa, 3000);
-                buscarDados();
+                await carregarEmpresasBase();
+                await buscarDadosBanco();
             });
         })();
     </script>

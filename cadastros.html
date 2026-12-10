@@ -1207,12 +1207,11 @@
 
                 const duplicado = state.esocial.find(e => {
                     if (String(e.id) === String(id)) return false;
-                    return normalizarTexto(e.exame_nome) === normalizarTexto(dados.exame_nome) ||
-                        String(e.codigo).trim() === dados.codigo;
+                    return normalizarTexto(e.exame_nome) === normalizarTexto(dados.exame_nome);
                 });
 
                 if (duplicado) {
-                    alert(`Já existe um registro e-Social com este nome ou código (${duplicado.exame_nome} - Cód. ${duplicado.codigo}).`);
+                    alert(`Já existe um exame cadastrado com este nome (${duplicado.exame_nome} - Cód. ${duplicado.codigo}).`);
                     return;
                 }
 

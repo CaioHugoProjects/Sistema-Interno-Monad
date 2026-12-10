@@ -23,103 +23,51 @@
             border-top: 4px solid var(--accent);
         }
 
-        .card-paciente {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            padding: 20px;
-            margin-bottom: 15px;
-            box-shadow: var(--shadow-float);
+        .cabecalho-painel-setor {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 18px;
-            transition: all 0.22s ease;
-        }
-        .card-paciente:hover {
-            border-color: var(--border-hover);
-            box-shadow: var(--shadow-hover);
-            transform: translateY(-1px);
-        }
-        .card-paciente.concluido {
-            opacity: 0.72;
-            border-left: 4px solid var(--success);
-            background: var(--surface-muted);
-        }
-        .info-paciente { flex: 1; min-width: 250px; }
-        .acao-setor { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; min-width: 230px; }
-
-        .obs-box { width: 100%; margin-top: 12px; }
-        .obs-box textarea {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid var(--border-strong);
-            border-radius: 10px;
-            background: var(--surface-muted);
-            color: var(--text-strong);
-            font-size: 13px;
-            resize: vertical;
-            transition: all 0.2s ease;
-            font-family: inherit;
-            box-sizing: border-box;
-        }
-        .obs-box textarea:hover {
-            border-color: var(--border-hover);
-        }
-        .obs-box textarea:focus {
-            border-color: var(--accent);
-            background: var(--surface);
-            box-shadow: 0 0 0 4px var(--accent-ring);
-            outline: none;
+            gap: 12px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 14px;
+            margin-bottom: 16px;
         }
 
-        .btn-chamar {
-            background: linear-gradient(135deg, var(--warning) 0%, #b45309 100%);
-            color: #ffffff;
-            border: none;
-            padding: 10px 16px;
-            border-radius: 10px;
-            font-weight: 700;
-            cursor: pointer;
-            width: 100%;
-            box-shadow: var(--shadow-btn);
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        .badge-sync-setor {
+            font-size: 12px;
+            font-weight: 600;
+            color: #059669;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 5px 12px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge-sync-setor.alerta {
+            color: #d97706;
+            background: rgba(245, 158, 11, 0.12);
+            border-color: rgba(245, 158, 11, 0.35);
+        }
+
+        .toolbar-setor {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .toolbar-group {
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 8px;
-            font-size: 13px;
-            font-family: inherit;
-        }
-        .btn-chamar:hover:not(:disabled) {
-            transform: translateY(-1px);
-            filter: brightness(1.06);
-        }
-        .btn-chamar:active:not(:disabled) { transform: translateY(0); }
-        .btn-chamar:disabled { opacity: 0.75; cursor: not-allowed; }
-
-        .label-concluir-setor {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            background: var(--surface-muted);
-            padding: 10px 14px;
-            border-radius: 10px;
-            border: 1px solid var(--border-strong);
-            cursor: pointer;
-            user-select: none;
-            width: 100%;
-            justify-content: center;
-            box-sizing: border-box;
-            transition: all 0.18s ease;
-        }
-        .label-concluir-setor:hover {
-            border-color: var(--success);
-            background: var(--surface);
+            gap: 10px;
+            flex-wrap: wrap;
         }
 
-        .toolbar-setor { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; }
-        .toolbar-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .input-moderno {
             padding: 10px 13px;
             border: 1px solid var(--border-strong);
@@ -162,7 +110,231 @@
             transform: translateY(0);
         }
 
-        .input-pesquisa { width: 230px; }
+        .input-pesquisa { width: 240px; }
+
+        /* Abas de Filtro por Status */
+        .abas-status-setor {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            background: var(--surface-muted);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 8px 12px;
+            margin-bottom: 18px;
+        }
+
+        .btn-aba-status {
+            background: var(--surface);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-strong);
+            padding: 7px 14px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.18s ease;
+        }
+
+        .btn-aba-status:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-aba-status.ativo {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+            box-shadow: var(--shadow-btn);
+        }
+
+        .pill-contador-aba {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.08);
+            color: inherit;
+        }
+
+        .btn-aba-status.ativo .pill-contador-aba {
+            background: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+        }
+
+        /* Cards de Paciente */
+        .card-paciente {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow-float);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            transition: all 0.22s ease;
+        }
+        .card-paciente:hover {
+            border-color: var(--border-hover);
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-1px);
+        }
+        .card-paciente.concluido {
+            opacity: 0.74;
+            border-left: 4px solid var(--success);
+            background: var(--surface-muted);
+        }
+        .info-paciente { flex: 1; min-width: 250px; }
+        .acao-setor { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; min-width: 230px; }
+
+        .cabecalho-card-pac {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 4px;
+        }
+
+        .badge-fila-ordem {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid rgba(37, 99, 235, 0.28);
+        }
+
+        .badge-espera {
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 2px 9px;
+            border-radius: 999px;
+            background: var(--surface-muted);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-strong);
+        }
+
+        .badge-espera.alerta-tempo {
+            background: rgba(245, 158, 11, 0.14);
+            color: #b45309;
+            border-color: rgba(245, 158, 11, 0.4);
+        }
+
+        /* Painel de Pendências no Consultório Médico */
+        .painel-pre-exames-medico {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            padding-top: 9px;
+            border-top: 1px dashed var(--border);
+        }
+
+        .titulo-pre-exames {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-right: 2px;
+        }
+
+        .chip-status-setor {
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .chip-status-setor.ok {
+            background: rgba(16, 185, 129, 0.14);
+            color: #047857;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .chip-status-setor.pendente {
+            background: rgba(245, 158, 11, 0.14);
+            color: #b45309;
+            border: 1px solid rgba(245, 158, 11, 0.38);
+        }
+
+        .chip-status-setor.neutro {
+            background: var(--surface-muted);
+            color: var(--text-muted);
+            border: 1px solid var(--border-strong);
+        }
+
+        .obs-box { width: 100%; margin-top: 12px; }
+        .obs-header-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+        .status-save-obs {
+            font-weight: 700;
+            font-size: 11px;
+            color: var(--success);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        .status-save-obs.visivel {
+            opacity: 1;
+        }
+        .obs-box textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            background: var(--surface-muted);
+            color: var(--text-strong);
+            font-size: 13px;
+            resize: vertical;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+        .obs-box textarea:hover {
+            border-color: var(--border-hover);
+        }
+        .obs-box textarea:focus {
+            border-color: var(--accent);
+            background: var(--surface);
+            box-shadow: 0 0 0 4px var(--accent-ring);
+            outline: none;
+        }
+
+        .label-concluir-setor {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            background: var(--surface-muted);
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-strong);
+            cursor: pointer;
+            user-select: none;
+            width: 100%;
+            justify-content: center;
+            box-sizing: border-box;
+            transition: all 0.18s ease;
+        }
+        .label-concluir-setor:hover {
+            border-color: var(--success);
+            background: var(--surface);
+        }
 
         .estado-vazio-setor {
             text-align: center;
@@ -189,7 +361,7 @@
 <body>
     <header class="no-print">
         <h1 style="color: var(--text-strong);" id="titulo-setor">Painel Técnico</h1>
-        <h2>Atendimentos do Dia</h2>
+        <h2>Atendimentos por Ordem de Chegada</h2>
         <div class="header-controls">
             <button type="button" id="btn-relacao-lab" class="btn-header-outline" style="display: none; background: linear-gradient(135deg, var(--success) 0%, #047857 100%) !important; color: #ffffff !important; border: none !important;">🧪 Relação de Envio</button>
             <button type="button" id="btn-theme-toggle" class="btn-theme-toggle" title="Alternar Tema">🌙</button>
@@ -199,6 +371,20 @@
 
     <main>
         <div class="painel-recepcao painel-setor-card no-print">
+            <div class="cabecalho-painel-setor">
+                <div class="toolbar-group" id="box-seletor-polivalente" style="display: none;">
+                    <label for="select-setor-polivalente" style="font-weight: 700; font-size: 13px; color: var(--text-strong);">Posto de Atendimento:</label>
+                    <select id="select-setor-polivalente" class="input-moderno" style="font-weight: 600;">
+                        <option value="clinico">Avaliação Clínica / Neurológica</option>
+                        <option value="raiox">Radiologia (Raio-X)</option>
+                        <option value="lab">Laboratório de Coletas</option>
+                        <option value="fono">Fonoaudiologia / Romberg</option>
+                        <option value="consulta">Consultório Médico</option>
+                    </select>
+                </div>
+                <span id="badge-sync-setor" class="badge-sync-setor">● Tempo real (3s)</span>
+            </div>
+
             <div class="toolbar-setor">
                 <div class="toolbar-group">
                     <label for="filtro-data" style="font-weight: 600; color: var(--text-strong);">Data:</label>
@@ -206,8 +392,21 @@
                     <button type="button" id="btn-buscar-data" class="btn-acao">Atualizar</button>
                 </div>
                 <div class="toolbar-group">
-                    <input type="text" id="pesquisa-paciente" placeholder="Pesquisar paciente..." class="input-moderno input-pesquisa">
+                    <input type="text" id="pesquisa-paciente" placeholder="Pesquisar por nome, CPF ou empresa..." class="input-moderno input-pesquisa">
                 </div>
+            </div>
+
+            <!-- Abas de Status com Contadores -->
+            <div class="abas-status-setor" role="tablist" aria-label="Filtrar atendimentos por situação">
+                <button type="button" class="btn-aba-status ativo" data-status="aguardando">
+                    ⏳ Aguardando <span class="pill-contador-aba" id="cont-aguardando">0</span>
+                </button>
+                <button type="button" class="btn-aba-status" data-status="concluidos">
+                    ✅ Concluídos <span class="pill-contador-aba" id="cont-concluidos">0</span>
+                </button>
+                <button type="button" class="btn-aba-status" data-status="todos">
+                    📋 Todos <span class="pill-contador-aba" id="cont-todos">0</span>
+                </button>
             </div>
 
             <div id="msg-carregando" style="text-align: center; padding: 20px; font-weight: bold; color: var(--accent); display: none;">⏳ Sincronizando com a base de dados...</div>
@@ -215,7 +414,7 @@
             <div id="lista-atendimentos"></div>
 
             <div id="msg-vazio" class="estado-vazio-setor">
-                <strong>Nenhum paciente aguardando neste setor para a data selecionada.</strong>
+                <strong>Nenhum paciente encontrado nesta fila para os filtros selecionados.</strong>
             </div>
         </div>
     </main>
@@ -224,40 +423,72 @@
     <script src="js/supabase.js"></script>
     <script>
         (() => {
+            const temListaExames = (val) => Boolean(val && String(val).trim() !== '' && String(val).trim() !== 'Nenhum');
+
             const CONFIG_SETORES = {
                 clinico: {
                     titulo: 'Avaliação Clínica / Neurológica',
-                    flag: p => Boolean(p.exames_clinicos && p.exames_clinicos !== 'Nenhum'),
-                    exames: 'exames_clinicos',
+                    flag: p => temListaExames(p.exames_clinicos) || p.avaliacao_psicossocial === true || temListaExames(p.exames_extras),
+                    descreverProcedimentos: p => {
+                        const partes = [];
+                        if (temListaExames(p.exames_clinicos)) partes.push(p.exames_clinicos);
+                        if (p.avaliacao_psicossocial === true) partes.push('Avaliação Psicossocial');
+                        if (temListaExames(p.exames_extras)) partes.push(`Extras: ${p.exames_extras}`);
+                        return partes.join(' • ') || 'Avaliação Clínica';
+                    },
                     lib: 'liberado_clinico'
                 },
                 raiox: {
                     titulo: 'Radiologia (Raio-X)',
-                    flag: p => Boolean(p.exames_raiox && p.exames_raiox !== 'Nenhum'),
-                    exames: 'exames_raiox',
+                    flag: p => temListaExames(p.exames_raiox),
+                    descreverProcedimentos: p => p.exames_raiox || 'Raio-X',
                     lib: 'liberado_raiox'
                 },
                 lab: {
                     titulo: 'Laboratório de Coletas',
-                    flag: p => Boolean(p.exames_lab && p.exames_lab !== 'Nenhum'),
-                    exames: 'exames_lab',
+                    flag: p => temListaExames(p.exames_lab),
+                    descreverProcedimentos: p => p.exames_lab || 'Coleta Laboratorial',
                     lib: 'liberado_lab'
                 },
                 fono: {
-                    titulo: 'Fonoaudiologia',
-                    flag: p => p.audiometria === true,
-                    exames: null,
-                    texto: 'Audiometria Ocupacional',
+                    titulo: 'Fonoaudiologia / Romberg',
+                    flag: p => p.audiometria === true || p.teste_romberg === true,
+                    descreverProcedimentos: p => {
+                        if (p.audiometria === true && p.teste_romberg === true) {
+                            return 'Audiometria Ocupacional + Teste de Romberg';
+                        }
+                        if (p.audiometria === true) return 'Audiometria Ocupacional';
+                        return 'Teste de Romberg (Equilíbrio Estático)';
+                    },
                     lib: 'liberado_fono'
                 },
                 consulta: {
                     titulo: 'Consultório Médico',
                     flag: p => p.consulta_clinica === true,
-                    exames: null,
-                    texto: 'Avaliação Médica Ocupacional',
+                    descreverProcedimentos: p => {
+                        const partes = ['Avaliação Médica Ocupacional'];
+                        if (p.avaliacao_psicossocial === true) partes.push('Avaliação Psicossocial');
+                        return partes.join(' • ');
+                    },
                     lib: 'liberado_consulta'
                 }
             };
+
+            const escaparHtml = (str) => String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+
+            const normalizarTexto = (texto) => (!texto
+                ? ''
+                : String(texto).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+
+            function obterDataHojeISO() {
+                const hoje = new Date();
+                return `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+            }
 
             function formatarDataBR(data) {
                 if (!data) return '-';
@@ -265,6 +496,71 @@
                 const partes = String(data).split('T')[0].split('-');
                 if (partes.length === 3) return `${partes[2]}/${partes[1]}/${partes[0]}`;
                 return data;
+            }
+
+            function formatarInfoChegada(createdAt, dataExame, concluido) {
+                if (!createdAt) return { texto: '', alerta: false };
+                const dt = new Date(createdAt);
+                if (Number.isNaN(dt.getTime())) return { texto: '', alerta: false };
+
+                const hora = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+                const ehHoje = String(dataExame || '').split('T')[0] === obterDataHojeISO();
+
+                if (!ehHoje || concluido) {
+                    return { texto: `🕒 Chegada: ${hora}`, alerta: false };
+                }
+
+                const diffMin = Math.max(0, Math.floor((Date.now() - dt.getTime()) / 60000));
+                let tempoTxt = `${diffMin} min`;
+                if (diffMin >= 60) {
+                    const h = Math.floor(diffMin / 60);
+                    const m = diffMin % 60;
+                    tempoTxt = m > 0 ? `${h}h ${m}min` : `${h}h`;
+                }
+
+                return {
+                    texto: `🕒 Chegada: ${hora} • aguardando há ${tempoTxt}`,
+                    alerta: diffMin >= 30
+                };
+            }
+
+            function gerarBadgesPendenciasMedico(pac) {
+                const etapas = [];
+
+                if (temListaExames(pac.exames_clinicos)) {
+                    etapas.push({ nome: 'Aval. Clínica', ok: Boolean(pac.liberado_clinico) });
+                }
+                if (temListaExames(pac.exames_raiox)) {
+                    etapas.push({ nome: 'Raio-X', ok: Boolean(pac.liberado_raiox) });
+                }
+                if (temListaExames(pac.exames_lab)) {
+                    etapas.push({ nome: 'Laboratório', ok: Boolean(pac.liberado_lab) });
+                }
+                if (pac.audiometria === true || pac.teste_romberg === true) {
+                    etapas.push({ nome: 'Fono/Romberg', ok: Boolean(pac.liberado_fono) });
+                }
+
+                if (etapas.length === 0) {
+                    return `
+                        <div class="painel-pre-exames-medico">
+                            <span class="titulo-pre-exames">Exames Pré-Consulta:</span>
+                            <span class="chip-status-setor neutro">Nenhum complementar solicitado</span>
+                        </div>
+                    `;
+                }
+
+                const chips = etapas.map(et => `
+                    <span class="chip-status-setor ${et.ok ? 'ok' : 'pendente'}">
+                        ${et.ok ? '✓' : '⏳'} ${escaparHtml(et.nome)}
+                    </span>
+                `).join('');
+
+                return `
+                    <div class="painel-pre-exames-medico">
+                        <span class="titulo-pre-exames">Exames Pré-Consulta:</span>
+                        ${chips}
+                    </div>
+                `;
             }
 
             function configurarHeader() {
@@ -290,7 +586,9 @@
                 }
 
                 document.getElementById('btn-sair-sistema')?.addEventListener('click', () => {
-                    localStorage.clear();
+                    localStorage.removeItem('monad_token');
+                    localStorage.removeItem('monad_setor');
+                    localStorage.removeItem('monad_usuario');
                     window.location.href = 'login.html';
                 });
 
@@ -302,23 +600,73 @@
             document.addEventListener('DOMContentLoaded', () => {
                 configurarHeader();
 
-                const setor = localStorage.getItem('monad_setor');
-                const myConfig = CONFIG_SETORES[setor] || { titulo: 'Setor Desconhecido', flag: null };
+                const perfilLogin = localStorage.getItem('monad_setor');
+                let setorAtual = perfilLogin === 'todos'
+                    ? (sessionStorage.getItem('monad_setor_ativo') || 'clinico')
+                    : perfilLogin;
 
-                document.getElementById('titulo-setor').textContent = myConfig.titulo;
-                if (setor === 'lab') {
-                    document.getElementById('btn-relacao-lab').style.display = 'inline-flex';
+                const boxPolivalente = document.getElementById('box-seletor-polivalente');
+                const selectPolivalente = document.getElementById('select-setor-polivalente');
+                const btnRelacaoLab = document.getElementById('btn-relacao-lab');
+                const tituloSetorEl = document.getElementById('titulo-setor');
+                const badgeSync = document.getElementById('badge-sync-setor');
+
+                function aplicarContextoSetor() {
+                    const cfg = CONFIG_SETORES[setorAtual] || { titulo: 'Setor Desconhecido', flag: null };
+                    tituloSetorEl.textContent = cfg.titulo;
+                    if (btnRelacaoLab) {
+                        btnRelacaoLab.style.display = setorAtual === 'lab' ? 'inline-flex' : 'none';
+                    }
+                    return cfg;
                 }
 
+                if (perfilLogin === 'todos' && boxPolivalente && selectPolivalente) {
+                    boxPolivalente.style.display = 'flex';
+                    selectPolivalente.value = setorAtual;
+                    selectPolivalente.addEventListener('change', () => {
+                        setorAtual = selectPolivalente.value;
+                        sessionStorage.setItem('monad_setor_ativo', setorAtual);
+                        myConfig = aplicarContextoSetor();
+                        buscarDados();
+                    });
+                }
+
+                let myConfig = aplicarContextoSetor();
+
                 let databaseSetor = [];
+                let filtroStatusAtual = 'aguardando'; // 'aguardando' | 'concluidos' | 'todos'
+                let isPolling = false;
+                const timersObs = {};
+
                 const inputData = document.getElementById('filtro-data');
                 const inputPesq = document.getElementById('pesquisa-paciente');
                 const listaDiv = document.getElementById('lista-atendimentos');
                 const msgCarregando = document.getElementById('msg-carregando');
                 const msgVazio = document.getElementById('msg-vazio');
 
-                const hoje = new Date();
-                inputData.value = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+                inputData.value = obterDataHojeISO();
+
+                function atualizarSyncBadge(erro = false) {
+                    if (!badgeSync) return;
+                    if (erro) {
+                        badgeSync.className = 'badge-sync-setor alerta';
+                        badgeSync.textContent = '● Reconectando...';
+                    } else {
+                        badgeSync.className = 'badge-sync-setor';
+                        badgeSync.textContent = '● Tempo real (3s)';
+                    }
+                }
+
+                function atualizarContadoresAbas() {
+                    if (!myConfig.lib) return;
+                    const total = databaseSetor.length;
+                    const concluidos = databaseSetor.filter(p => Boolean(p[myConfig.lib])).length;
+                    const aguardando = total - concluidos;
+
+                    document.getElementById('cont-aguardando').textContent = aguardando;
+                    document.getElementById('cont-concluidos').textContent = concluidos;
+                    document.getElementById('cont-todos').textContent = total;
+                }
 
                 async function buscarDados() {
                     if (!inputData.value || !myConfig.flag) return;
@@ -329,13 +677,15 @@
                             .from('atendimentos')
                             .select('*')
                             .eq('data_exame', inputData.value)
-                            .order('created_at', { ascending: false });
+                            .order('created_at', { ascending: true });
 
                         if (error) throw error;
 
                         databaseSetor = (data && data.length > 0) ? data.filter(myConfig.flag) : [];
-                        renderizarLista(databaseSetor);
+                        atualizarSyncBadge(false);
+                        renderizarLista();
                     } catch (err) {
+                        atualizarSyncBadge(true);
                         console.error('Erro ao buscar dados:', err);
                     } finally {
                         msgCarregando.style.display = 'none';
@@ -343,136 +693,244 @@
                 }
 
                 async function atualizacaoSilenciosa() {
-                    if (document.hidden || !inputData.value || !myConfig.flag) return;
+                    if (isPolling || document.hidden || !inputData.value || !myConfig.flag) return;
+                    isPolling = true;
 
                     try {
                         const { data, error } = await supabase
                             .from('atendimentos')
                             .select('*')
-                            .eq('data_exame', inputData.value);
+                            .eq('data_exame', inputData.value)
+                            .order('created_at', { ascending: true });
 
-                        if (error || !data) return;
-
-                        const filtrados = data.filter(myConfig.flag);
-                        if (filtrados.length !== listaDiv.querySelectorAll('.card-paciente').length) {
-                            databaseSetor = filtrados;
-                            renderizarLista(databaseSetor);
+                        if (error || !data) {
+                            atualizarSyncBadge(true);
                             return;
                         }
 
+                        atualizarSyncBadge(false);
+                        const filtrados = data.filter(myConfig.flag);
+
+                        const houveMudancaEstrutural =
+                            filtrados.length !== databaseSetor.length ||
+                            filtrados.some((pac, idx) => String(pac.id) !== String(databaseSetor[idx]?.id)) ||
+                            (setorAtual === 'consulta' && filtrados.some((pac, idx) => {
+                                const ant = databaseSetor[idx];
+                                return ant && (
+                                    Boolean(pac.liberado_clinico) !== Boolean(ant.liberado_clinico) ||
+                                    Boolean(pac.liberado_raiox) !== Boolean(ant.liberado_raiox) ||
+                                    Boolean(pac.liberado_lab) !== Boolean(ant.liberado_lab) ||
+                                    Boolean(pac.liberado_fono) !== Boolean(ant.liberado_fono)
+                                );
+                            }));
+
+                        databaseSetor = filtrados;
+
+                        if (houveMudancaEstrutural) {
+                            renderizarLista();
+                            return;
+                        }
+
+                        let mudouStatus = false;
                         filtrados.forEach(pac => {
-                            const card = listaDiv.querySelector(`.card-paciente[data-id="${pac.id}"]`);
-                            if (!card) return;
-
-                            const cb = card.querySelector('.cb-liberar-setor');
+                            const card = listaDiv.querySelector(`.card-paciente[data-id="${CSS.escape(String(pac.id))}"]`);
                             const statusBanco = Boolean(pac[myConfig.lib]);
-                            if (cb && !cb.disabled && cb.checked !== statusBanco) {
-                                cb.checked = statusBanco;
-                                card.classList.toggle('concluido', statusBanco);
-                            }
 
-                            if (setor === 'lab') {
-                                const obs = card.querySelector('.obs-setor');
-                                const textoBanco = pac.observacao || '';
-                                if (obs && document.activeElement !== obs && !obs.disabled && obs.value !== textoBanco) {
-                                    obs.value = textoBanco;
+                            if (card) {
+                                const cb = card.querySelector('.cb-liberar-setor');
+                                if (cb && !cb.disabled && cb.checked !== statusBanco) {
+                                    cb.checked = statusBanco;
+                                    card.classList.toggle('concluido', statusBanco);
+                                    mudouStatus = true;
                                 }
+
+                                if (setorAtual === 'lab') {
+                                    const obs = card.querySelector('.obs-setor');
+                                    const textoBanco = pac.observacao || '';
+                                    if (obs && document.activeElement !== obs && !timersObs[pac.id] && obs.value !== textoBanco) {
+                                        obs.value = textoBanco;
+                                    }
+                                }
+                            } else {
+                                mudouStatus = true;
                             }
                         });
 
-                        databaseSetor = filtrados;
+                        if (mudouStatus) {
+                            renderizarLista();
+                        } else {
+                            atualizarContadoresAbas();
+                        }
                     } catch (e) {
+                        atualizarSyncBadge(true);
                         console.error('Erro no polling:', e);
+                    } finally {
+                        isPolling = false;
                     }
                 }
 
-                function renderizarLista(pacientes) {
+                function renderizarLista() {
+                    atualizarContadoresAbas();
                     listaDiv.innerHTML = '';
-                    if (!pacientes || pacientes.length === 0) {
+
+                    if (!databaseSetor || databaseSetor.length === 0) {
+                        msgVazio.style.display = 'block';
+                        return;
+                    }
+
+                    // Mantém ordem de chegada (FIFO) e posiciona concluídos abaixo dos pendentes na aba "Todos"
+                    const ordenados = [...databaseSetor].sort((a, b) => {
+                        const ca = Boolean(a[myConfig.lib]);
+                        const cb = Boolean(b[myConfig.lib]);
+                        if (ca !== cb) return ca ? 1 : -1;
+                        return new Date(a.created_at || 0) - new Date(b.created_at || 0);
+                    });
+
+                    const termoPesquisa = normalizarTexto(inputPesq.value);
+
+                    const filtradosExibicao = ordenados.filter((pac) => {
+                        const concluido = Boolean(pac[myConfig.lib]);
+                        if (filtroStatusAtual === 'aguardando' && concluido) return false;
+                        if (filtroStatusAtual === 'concluidos' && !concluido) return false;
+
+                        if (termoPesquisa) {
+                            const alvo = normalizarTexto(`${pac.nome} ${pac.cpf} ${pac.empresa} ${pac.funcao}`);
+                            if (!alvo.includes(termoPesquisa)) return false;
+                        }
+
+                        return true;
+                    });
+
+                    if (filtradosExibicao.length === 0) {
                         msgVazio.style.display = 'block';
                         return;
                     }
                     msgVazio.style.display = 'none';
 
-                    pacientes.forEach(pac => {
-                        const examesListados = myConfig.exames ? pac[myConfig.exames] : myConfig.texto;
-                        const concluido = Boolean(pac[myConfig.lib]);
-                        const tipoStr = pac.tipo_exame ? `<span style="color:var(--accent); font-weight:600;">${pac.tipo_exame}</span>` : '';
-                        const dataNascFormatada = formatarDataBR(pac.data_nascimento);
+                    // Calcula posição FIFO apenas entre os que aguardam
+                    let posFilaAguardando = 0;
+                    const mapaPosicaoFila = new Map();
+                    ordenados.forEach(p => {
+                        if (!p[myConfig.lib]) {
+                            posFilaAguardando++;
+                            mapaPosicaoFila.set(String(p.id), posFilaAguardando);
+                        }
+                    });
 
-                        const btnChamar = setor === 'consulta'
-                            ? `<button type="button" class="btn-chamar no-print" data-id="${pac.id}" title="Toca o aviso na Receção">📢 Chamar Paciente</button>`
+                    filtradosExibicao.forEach((pac) => {
+                        const idEsc = escaparHtml(pac.id);
+                        const concluido = Boolean(pac[myConfig.lib]);
+                        const examesListados = escaparHtml(myConfig.descreverProcedimentos(pac));
+                        const tipoStr = pac.tipo_exame
+                            ? `<span style="color:var(--accent); font-weight:600;">(${escaparHtml(pac.tipo_exame)})</span>`
+                            : '';
+                        const dataNascFormatada = escaparHtml(formatarDataBR(pac.data_nascimento));
+                        const infoChegada = formatarInfoChegada(pac.created_at, pac.data_exame, concluido);
+
+                        const posFila = mapaPosicaoFila.get(String(pac.id));
+                        const badgeOrdemHtml = !concluido && posFila
+                            ? `<span class="badge-fila-ordem">${posFila}º da fila</span>`
                             : '';
 
-                        const boxObs = setor === 'lab'
-                            ? `<div class="obs-box"><textarea class="obs-setor" data-id="${pac.id}" rows="2" placeholder="Observações de coleta (Ex: Veia difícil, Recusou-se...)" title="Salva automaticamente ao sair do campo">${pac.observacao || ''}</textarea></div>`
+                        const badgeEsperaHtml = infoChegada.texto
+                            ? `<span class="badge-espera ${infoChegada.alerta ? 'alerta-tempo' : ''}">${escaparHtml(infoChegada.texto)}</span>`
+                            : '';
+
+                        const painelMedicoHtml = setorAtual === 'consulta'
+                            ? gerarBadgesPendenciasMedico(pac)
+                            : '';
+
+                        const boxObs = setorAtual === 'lab'
+                            ? `
+                                <div class="obs-box">
+                                    <div class="obs-header-status">
+                                        <span>Observação da coleta (salva automaticamente):</span>
+                                        <span class="status-save-obs" id="status-obs-${idEsc}">✓ Salvo</span>
+                                    </div>
+                                    <textarea class="obs-setor" data-id="${idEsc}" rows="2" placeholder="Ex: Veia difícil, Recusou coleta, Faltou jejum...">${escaparHtml(pac.observacao || '')}</textarea>
+                                </div>
+                            `
                             : '';
 
                         const card = document.createElement('div');
                         card.className = `card-paciente ${concluido ? 'concluido' : ''}`;
-                        card.dataset.id = pac.id;
+                        card.dataset.id = String(pac.id);
 
                         card.innerHTML = `
                             <div class="info-paciente">
-                                <div style="font-size: 18px; font-weight: bold; color: var(--text-strong);">${pac.nome}</div>
-                                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
-                                    CPF: ${pac.cpf || '-'} • RG: ${pac.rg || '-'} • Nasc: ${dataNascFormatada}
+                                <div class="cabecalho-card-pac">
+                                    ${badgeOrdemHtml}
+                                    <span style="font-size: 18px; font-weight: bold; color: var(--text-strong);">${escaparHtml(pac.nome)}</span>
+                                    ${badgeEsperaHtml}
                                 </div>
-                                <div style="font-size: 13px; color: var(--text-main);"><strong>Empresa:</strong> ${pac.empresa || '-'} ${tipoStr}</div>
-                                <div style="font-size: 13px; color: var(--text-main); margin-top: 3px;"><strong>Função:</strong> ${pac.funcao || '-'}</div>
+                                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
+                                    CPF: ${escaparHtml(pac.cpf || '-')} • RG: ${escaparHtml(pac.rg || '-')} • Nasc: ${dataNascFormatada}
+                                </div>
+                                <div style="font-size: 13px; color: var(--text-main);"><strong>Empresa:</strong> ${escaparHtml(pac.empresa || '-')} ${tipoStr}</div>
+                                <div style="font-size: 13px; color: var(--text-main); margin-top: 3px;"><strong>Função:</strong> ${escaparHtml(pac.funcao || '-')}</div>
                                 <div style="font-size: 13px; color: var(--text-main); margin-top: 5px;">
                                     <strong>Procedimento(s):</strong> <span style="color: var(--accent); font-weight: 600;">${examesListados}</span>
                                 </div>
+                                ${painelMedicoHtml}
                                 ${boxObs}
                             </div>
                             <div class="acao-setor">
-                                ${btnChamar}
                                 <label class="label-concluir-setor">
-                                    <input type="checkbox" class="cb-liberar-setor" data-id="${pac.id}" ${concluido ? 'checked' : ''} style="transform: scale(1.3); margin: 0;">
-                                    <span style="font-weight: 700; font-size: 12.5px; color: var(--text-strong);">MARCAR COMO CONCLUÍDO</span>
+                                    <input type="checkbox" class="cb-liberar-setor" data-id="${idEsc}" ${concluido ? 'checked' : ''} style="transform: scale(1.3); margin: 0;">
+                                    <span style="font-weight: 700; font-size: 12.5px; color: var(--text-strong);">${concluido ? 'CONCLUÍDO' : 'MARCAR COMO CONCLUÍDO'}</span>
                                 </label>
                             </div>
                         `;
                         listaDiv.appendChild(card);
                     });
-
-                    aplicarFiltros();
                 }
 
-                listaDiv.addEventListener('click', async (e) => {
-                    const btn = e.target.closest('.btn-chamar');
-                    if (!btn) return;
-
-                    const idUnico = btn.dataset.id;
-                    const pac = databaseSetor.find(p => String(p.id) === String(idUnico));
-                    if (!pac) return;
-
-                    const textoOriginal = btn.innerHTML;
-                    btn.disabled = true;
-                    btn.innerHTML = 'Avisando Receção... ⏳';
-                    btn.style.background = 'linear-gradient(135deg, var(--success) 0%, #047857 100%)';
-                    btn.style.color = '#ffffff';
+                async function salvarObservacaoLab(idUnico, textareaEl) {
+                    const statusEl = document.getElementById(`status-obs-${idUnico}`);
+                    if (statusEl) {
+                        statusEl.textContent = 'Salvando...';
+                        statusEl.style.color = 'var(--accent)';
+                        statusEl.classList.add('visivel');
+                    }
 
                     try {
                         const { error } = await supabase
-                            .from('chamadas')
-                            .insert([{ nome: pac.nome, cpf: pac.cpf }]);
+                            .from('atendimentos')
+                            .update({ observacao: textareaEl.value })
+                            .eq('id', idUnico);
                         if (error) throw error;
 
-                        btn.innerHTML = '✅ Paciente Chamado';
+                        const itemLocal = databaseSetor.find(p => String(p.id) === String(idUnico));
+                        if (itemLocal) itemLocal.observacao = textareaEl.value;
+
+                        textareaEl.style.borderColor = 'var(--success)';
+                        if (statusEl) {
+                            statusEl.textContent = '✓ Salvo';
+                            statusEl.style.color = 'var(--success)';
+                        }
                         setTimeout(() => {
-                            btn.innerHTML = textoOriginal;
-                            btn.style.background = '';
-                            btn.style.color = '';
-                            btn.disabled = false;
-                        }, 3000);
+                            textareaEl.style.borderColor = 'var(--border-strong)';
+                            statusEl?.classList.remove('visivel');
+                        }, 2000);
                     } catch (err) {
-                        alert('Erro ao chamar. Verifique a conexão.');
-                        btn.innerHTML = textoOriginal;
-                        btn.style.background = '';
-                        btn.style.color = '';
-                        btn.disabled = false;
+                        if (statusEl) {
+                            statusEl.textContent = '❌ Erro ao salvar';
+                            statusEl.style.color = 'var(--danger)';
+                        }
                     }
+                }
+
+                // Salvamento automático com debounce enquanto digita no laboratório
+                listaDiv.addEventListener('input', (e) => {
+                    if (!e.target.classList.contains('obs-setor')) return;
+                    const textarea = e.target;
+                    const idUnico = textarea.dataset.id;
+
+                    clearTimeout(timersObs[idUnico]);
+                    timersObs[idUnico] = setTimeout(() => {
+                        delete timersObs[idUnico];
+                        salvarObservacaoLab(idUnico, textarea);
+                    }, 800);
                 });
 
                 listaDiv.addEventListener('change', async (e) => {
@@ -492,11 +950,10 @@
                                 .eq('id', idUnico);
                             if (error) throw error;
 
-                            if (card) {
-                                card.style.opacity = '1';
-                                card.classList.toggle('concluido', liberado);
-                            }
-                            cb.disabled = false;
+                            const itemLocal = databaseSetor.find(p => String(p.id) === String(idUnico));
+                            if (itemLocal) itemLocal[myConfig.lib] = liberado;
+
+                            renderizarLista();
                         } catch (err) {
                             alert('Erro ao salvar status no banco. Tente novamente.');
                             cb.checked = !liberado;
@@ -506,46 +963,26 @@
                     }
 
                     if (e.target.classList.contains('obs-setor')) {
-                        const obsInput = e.target;
-                        const idUnico = obsInput.dataset.id;
-                        obsInput.disabled = true;
-                        obsInput.style.opacity = '0.5';
-
-                        try {
-                            const { error } = await supabase
-                                .from('atendimentos')
-                                .update({ observacao: obsInput.value })
-                                .eq('id', idUnico);
-                            if (error) throw error;
-
-                            obsInput.style.opacity = '1';
-                            obsInput.disabled = false;
-                            obsInput.style.borderColor = 'var(--success)';
-                            setTimeout(() => {
-                                obsInput.style.borderColor = 'var(--border-strong)';
-                            }, 2000);
-                        } catch (err) {
-                            alert('Erro ao guardar observação.');
-                            obsInput.style.opacity = '1';
-                            obsInput.disabled = false;
+                        const textarea = e.target;
+                        const idUnico = textarea.dataset.id;
+                        if (timersObs[idUnico]) {
+                            clearTimeout(timersObs[idUnico]);
+                            delete timersObs[idUnico];
                         }
+                        salvarObservacaoLab(idUnico, textarea);
                     }
                 });
 
-                function aplicarFiltros() {
-                    const termo = inputPesq.value.toLowerCase();
-                    let visiveis = 0;
-
-                    listaDiv.querySelectorAll('.card-paciente').forEach(card => {
-                        const mostra = card.textContent.toLowerCase().includes(termo);
-                        card.style.display = mostra ? 'flex' : 'none';
-                        if (mostra) visiveis++;
+                document.querySelectorAll('.btn-aba-status').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('.btn-aba-status').forEach(b => b.classList.remove('ativo'));
+                        btn.classList.add('ativo');
+                        filtroStatusAtual = btn.dataset.status || 'aguardando';
+                        renderizarLista();
                     });
+                });
 
-                    msgVazio.style.display = (visiveis === 0 && databaseSetor.length > 0) ? 'block' : 'none';
-                }
-
-                inputPesq.addEventListener('input', aplicarFiltros);
+                inputPesq.addEventListener('input', renderizarLista);
                 document.getElementById('btn-buscar-data').addEventListener('click', buscarDados);
 
                 setInterval(atualizacaoSilenciosa, 3000);

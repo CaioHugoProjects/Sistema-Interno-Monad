@@ -36,11 +36,11 @@ document.addEventListener("DOMContentLoaded", function () {
             { nome: "ABELHA/MARIMBONDO", rotulo: "ABELHA/MARIMBONDO" },
             { nome: "GOTA-ESPESSA", rotulo: "GOTA ESPESSA" },
             { nome: "COPROCULTURA", rotulo: "COPROCULTURA" },
-            { nome: "TIPAGEM", rotulo: "TIPAGEM" },
+            { nome: "TIPAGEM", rotulo: "TIPAGEM SANGUÍNEA  " },
             { nome: "EAS", rotulo: "EAS" },
             { nome: "EPF", rotulo: "EPF" },
             { nome: "TOXICOLÓGICO", rotulo: "TOXICOLÓGICO" },
-            { nome: "HEMOG.-GLICADA", rotulo: "HEMOG. GLICADA" },
+            { nome: "HEMOG.-GLICADA", rotulo: "HEMOGLOBINA GLICADA" },
             { nome: "MICOLOGICO", rotulo: "MICOLOGICO" },
             { nome: "ACIDO-HIPURICO", rotulo: "ACIDO HIPÚRICO" },
             { nome: "ACIDO-METIL-HIPURICO", rotulo: "ÁCIDO METIL HIPÚRICO" },
@@ -51,7 +51,7 @@ document.addEventListener("DOMContentLoaded", function () {
     };
 
     // ==========================================
-    // REFERÊNCIAS DO DOM
+    // REFERÊNCIAS DO DOM E ESTADO EM MEMÓRIA
     // ==========================================
     const inputEmpresa = document.getElementById("in-empresa");
     const inputFuncao = document.getElementById("in-funcao");
@@ -64,8 +64,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const reqEmpresa = document.getElementById("req-empresa");
     const reqFuncao = document.getElementById("req-funcao");
+    const msgEmpresaOficial = document.getElementById("msg-empresa-oficial");
     const cpfError = document.getElementById("cpf-error");
     const msgCpfFeedback = document.getElementById("msg-cpf-feedback");
+    const msgDnAviso = document.getElementById("msg-dn-aviso");
+    const msgDataAviso = document.getElementById("msg-data-aviso");
 
     const checkAudio = document.getElementById("check-audiometria");
     const checkConsulta = document.getElementById("check-consulta");
@@ -78,6 +81,26 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const btnSalvarImprimir = document.getElementById("btn-salvar-imprimir");
     const msgStatus = document.getElementById("msg-status");
+
+    const state = {
+        empresas: [],
+        funcoes: [],
+        esocial: [],
+        empresaSelecionadaObj: null,
+        ultimoCpfAutoPreenchido: "",
+        dataExameAlteradaManualmente: false
+    };
+
+    const normalizarTexto = (texto) => (!texto
+        ? ""
+        : String(texto).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
+
+    const escaparHtml = (str) => String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
 
     // ==========================================
     // TEMA E LOGOUT
@@ -135,70 +158,248 @@ document.addEventListener("DOMContentLoaded", function () {
         return limpa;
     }
 
+    function calcularIdade(dnISO) {
+        if (!dnISO || !/^\d{4}-\d{2}-\d{2}$/.test(dnISO)) return null;
+        const [anoNasc, mesNasc, diaNasc] = dnISO.split("-").map(Number);
+        const hoje = new Date();
+        let idade = hoje.getFullYear() - anoNasc;
+        const mesAtual = hoje.getMonth() + 1;
+        const diaAtual = hoje.getDate();
+
+        if (mesAtual < mesNasc || (mesAtual === mesNasc && diaAtual < diaNasc)) {
+            idade--;
+        }
+        return idade;
+    }
+
+    function validarAvisosDatas() {
+        const hojeISO = obterDataAtualISO();
+
+        // Aviso não bloqueante para Data de Nascimento (jovens < 14 ou idosos > 85)
+        if (msgDnAviso && inputDn) {
+            const dnVal = inputDn.value.trim();
+            if (!dnVal) {
+                msgDnAviso.style.display = "none";
+            } else if (dnVal > hojeISO || dnVal < "1900-01-01") {
+                msgDnAviso.textContent = "⚠️ Data de nascimento inválida (fora do intervalo permitido).";
+                msgDnAviso.style.color = "var(--danger)";
+                msgDnAviso.style.display = "block";
+            } else {
+                const idade = calcularIdade(dnVal);
+                if (idade !== null && (idade < 14 || idade > 85)) {
+                    msgDnAviso.textContent = `⚠️ Atenção: Idade calculada de ${idade} ano(s). Confirme se a data de nascimento está correta.`;
+                    msgDnAviso.style.color = "var(--warning)";
+                    msgDnAviso.style.display = "block";
+                } else {
+                    msgDnAviso.style.display = "none";
+                }
+            }
+        }
+
+        // Aviso informativo caso a Data do Exame seja diferente de hoje
+        if (msgDataAviso && inputData) {
+            const dtVal = inputData.value.trim();
+            if (dtVal && dtVal !== hojeISO) {
+                msgDataAviso.textContent = `ℹ️ Data selecionada (${formatarDataBR(dtVal)}) diferente da data atual.`;
+                msgDataAviso.style.display = "block";
+            } else {
+                msgDataAviso.style.display = "none";
+            }
+        }
+    }
+
     let ultimaDataSincronizada = obterDataAtualISO();
 
     function sincronizarDataExameComHoje(forcar = true) {
         if (!inputData) return;
         const hojeISO = obterDataAtualISO();
-        if (forcar || !inputData.value || inputData.value !== hojeISO) {
+        if (forcar || (!state.dataExameAlteradaManualmente && (!inputData.value || inputData.value !== hojeISO))) {
             inputData.value = hojeISO;
             ultimaDataSincronizada = hojeISO;
             const dataBR = formatarDataBR(hojeISO);
             document.querySelectorAll(".out-data").forEach(span => {
                 span.textContent = dataBR;
             });
+            validarAvisosDatas();
         }
     }
 
     localStorage.removeItem("monad_data_recepcao");
     sincronizarDataExameComHoje(true);
 
-    window.addEventListener("pageshow", () => sincronizarDataExameComHoje(true));
+    inputData?.addEventListener("change", () => {
+        state.dataExameAlteradaManualmente = inputData.value !== obterDataAtualISO();
+        validarAvisosDatas();
+        atualizarEspelhamento();
+    });
+
+    inputDn?.addEventListener("change", validarAvisosDatas);
+    inputDn?.addEventListener("input", validarAvisosDatas);
+
+    window.addEventListener("pageshow", () => {
+        if (!state.dataExameAlteradaManualmente) {
+            sincronizarDataExameComHoje(true);
+        }
+    });
+
     setInterval(() => {
         const hojeAtual = obterDataAtualISO();
-        if (hojeAtual !== ultimaDataSincronizada) {
+        if (hojeAtual !== ultimaDataSincronizada && !state.dataExameAlteradaManualmente) {
             sincronizarDataExameComHoje(true);
         }
     }, 60000);
 
     // ==========================================
-    // AUTOCOMPLETAR DE EMPRESAS (empresas_base)
+    // CARREGAMENTO DE BASE (EMPRESAS, FUNÇÕES, E-SOCIAL)
     // ==========================================
-    async function carregarEmpresasBase() {
-        const datalist = document.getElementById("lista-empresas-base");
-        if (!datalist || typeof supabase === "undefined") return;
+    function resolverEmpresaPorTexto(textoDigitado) {
+        const norm = normalizarTexto(textoDigitado);
+        if (!norm || norm === "x") return null;
+
+        return (
+            state.empresas.find(e => normalizarTexto(e.nome_fantasia) === norm) ||
+            state.empresas.find(e => normalizarTexto(e.razao_social) === norm) ||
+            null
+        );
+    }
+
+    function obterNomeEmpresaOficialParaGravacao() {
+        const textoDigitado = inputEmpresa?.value.trim() || "";
+        if (!textoDigitado) return "";
+        if (state.empresaSelecionadaObj) {
+            return (state.empresaSelecionadaObj.razao_social || state.empresaSelecionadaObj.nome_fantasia || textoDigitado).trim();
+        }
+        return textoDigitado;
+    }
+
+    function atualizarDatalistFuncoesPorEmpresa(empresaObj) {
+        const datalistFuncoes = document.getElementById("lista-funcoes-empresa");
+        if (!datalistFuncoes) return;
+
+        datalistFuncoes.innerHTML = "";
+        if (!empresaObj) return;
+
+        const funcoesDaEmpresa = state.funcoes.filter(
+            f => String(f.empresa_id) === String(empresaObj.id)
+        );
+
+        const vistos = new Set();
+        funcoesDaEmpresa.forEach(f => {
+            const nomeFunc = (f.nome_funcao || "").trim();
+            const chave = normalizarTexto(nomeFunc);
+            if (chave && !vistos.has(chave)) {
+                vistos.add(chave);
+                const opt = document.createElement("option");
+                opt.value = nomeFunc;
+                datalistFuncoes.appendChild(opt);
+            }
+        });
+    }
+
+    function sincronizarVinculoEmpresa() {
+        const textoDigitado = inputEmpresa?.value.trim() || "";
+        const empEncontrada = resolverEmpresaPorTexto(textoDigitado);
+        state.empresaSelecionadaObj = empEncontrada;
+
+        if (msgEmpresaOficial) {
+            if (empEncontrada) {
+                const razao = (empEncontrada.razao_social || empEncontrada.nome_fantasia).trim();
+                msgEmpresaOficial.textContent = `🏢 Razão Social registrada no sistema: ${razao}`;
+                msgEmpresaOficial.style.display = "block";
+            } else {
+                msgEmpresaOficial.style.display = "none";
+            }
+        }
+
+        atualizarDatalistFuncoesPorEmpresa(empEncontrada);
+    }
+
+    function preencherDatalistsEsocial() {
+        const dlRaiox = document.getElementById("lista-exames-esocial-raiox");
+        const dlLab = document.getElementById("lista-exames-esocial-lab");
+        if (!dlRaiox || !dlLab) return;
+
+        dlRaiox.innerHTML = "";
+        dlLab.innerHTML = "";
+
+        const vistosRaiox = new Set();
+        const vistosLab = new Set();
+
+        state.esocial.forEach(item => {
+            const nomeEx = (item.exame_nome || "").trim();
+            const norm = normalizarTexto(nomeEx);
+            if (!norm) return;
+
+            const isRaiox = norm.includes("raio") || norm.startsWith("rx");
+            if (isRaiox) {
+                if (!vistosRaiox.has(norm)) {
+                    vistosRaiox.add(norm);
+                    const opt = document.createElement("option");
+                    opt.value = nomeEx;
+                    dlRaiox.appendChild(opt);
+                }
+            } else {
+                if (!vistosLab.has(norm)) {
+                    vistosLab.add(norm);
+                    const opt = document.createElement("option");
+                    opt.value = nomeEx;
+                    dlLab.appendChild(opt);
+                }
+            }
+        });
+    }
+
+    async function carregarBasesSistema() {
+        if (typeof supabase === "undefined") return;
 
         try {
-            const { data, error } = await supabase
-                .from("empresas_base")
-                .select("id, nome_fantasia, razao_social")
-                .order("nome_fantasia", { ascending: true });
+            const [resEmp, resFunc, resEso] = await Promise.all([
+                supabase.from("empresas_base").select("id, nome_fantasia, razao_social").order("nome_fantasia", { ascending: true }),
+                supabase.from("funcoes_base").select("id, empresa_id, nome_funcao").order("nome_funcao", { ascending: true }),
+                supabase.from("esocial_exames").select("exame_nome, codigo").order("exame_nome", { ascending: true })
+            ]);
 
-            if (error) throw error;
+            if (!resEmp.error && resEmp.data) {
+                state.empresas = resEmp.data;
+                const datalist = document.getElementById("lista-empresas-base");
+                if (datalist) {
+                    const nomesUnicos = new Set();
+                    datalist.innerHTML = "";
 
-            if (data && data.length > 0) {
-                const nomesUnicos = new Set();
-                datalist.innerHTML = "";
+                    state.empresas.forEach(emp => {
+                        const fantasia = (emp.nome_fantasia || emp.razao_social || "").trim();
+                        const razao = (emp.razao_social || "").trim();
+                        const chave = normalizarTexto(fantasia);
 
-                data.forEach(emp => {
-                    const fantasia = (emp.nome_fantasia || "").trim();
-                    if (fantasia && !nomesUnicos.has(fantasia.toLowerCase())) {
-                        nomesUnicos.add(fantasia.toLowerCase());
-                        const opt = document.createElement("option");
-                        opt.value = fantasia;
-                        if (emp.razao_social && emp.razao_social.trim() !== fantasia) {
-                            opt.label = emp.razao_social.trim();
+                        if (chave && !nomesUnicos.has(chave)) {
+                            nomesUnicos.add(chave);
+                            const opt = document.createElement("option");
+                            opt.value = fantasia;
+                            if (razao && normalizarTexto(razao) !== chave) {
+                                opt.label = razao;
+                            }
+                            datalist.appendChild(opt);
                         }
-                        datalist.appendChild(opt);
-                    }
-                });
+                    });
+                }
             }
+
+            if (!resFunc.error && resFunc.data) {
+                state.funcoes = resFunc.data;
+            }
+
+            if (!resEso.error && resEso.data) {
+                state.esocial = resEso.data;
+                preencherDatalistsEsocial();
+            }
+
+            sincronizarVinculoEmpresa();
         } catch (err) {
-            console.error("Erro ao carregar empresas_base:", err);
+            console.error("Erro ao carregar bases do sistema:", err);
         }
     }
 
-    carregarEmpresasBase();
+    carregarBasesSistema();
 
     // ==========================================
     // RENDERIZAÇÃO DE TIPOS DE EXAME E EXAMES
@@ -264,6 +465,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         }
 
+        sincronizarVinculoEmpresa();
         atualizarEspelhamento();
     }
 
@@ -271,6 +473,12 @@ document.addEventListener("DOMContentLoaded", function () {
         if (inputEmpresa.value.trim().toUpperCase() !== "X") {
             delete inputEmpresa.dataset.autoX;
         }
+        sincronizarVinculoEmpresa();
+    });
+
+    inputEmpresa?.addEventListener("change", () => {
+        sincronizarVinculoEmpresa();
+        atualizarEspelhamento();
     });
 
     inputFuncao?.addEventListener("input", () => {
@@ -301,17 +509,18 @@ document.addEventListener("DOMContentLoaded", function () {
             if (ul) {
                 ul.innerHTML = exames[setor].length === 0
                     ? '<li class="vazio">Nenhum exame selecionado</li>'
-                    : exames[setor].map(ex => `<li>${ex}</li>`).join("");
+                    : exames[setor].map(ex => `<li>${escaparHtml(ex)}</li>`).join("");
             }
         });
     }
 
     function atualizarEspelhamento() {
         const tipoSelecionado = obterTipoExameSelecionado();
+        const empresaOficial = obterNomeEmpresaOficialParaGravacao();
 
         const mapaCampos = {
             ".out-nome": inputNome?.value || "",
-            ".out-empresa": inputEmpresa?.value || "",
+            ".out-empresa": empresaOficial,
             ".out-cpf": cpfInput?.value || "",
             ".out-funcao": inputFuncao?.value || "",
             ".out-rg": inputRg?.value || "",
@@ -333,7 +542,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const temRomberg = Boolean(checkRomberg?.checked);
 
         if (avisoRombergAudio) {
-            avisoRombergAudio.style.display = temRomberg ? "block" : "none";
+            avisoRombergAudio.style.display = (temAudio && temRomberg) ? "block" : "none";
         }
 
         if (setorAudio) {
@@ -372,30 +581,70 @@ document.addEventListener("DOMContentLoaded", function () {
     const inputExameExtraRaiox = document.getElementById("input-exame-extra-raiox");
     const listaExtrasPainelRaiox = document.getElementById("lista-extras-painel-raiox");
 
+    function normalizarNomeExameExtra(textoDigitado) {
+        const limpo = textoDigitado.trim();
+        const norm = normalizarTexto(limpo);
+        const oficialEsocial = state.esocial.find(item => normalizarTexto(item.exame_nome) === norm);
+        return oficialEsocial ? oficialEsocial.exame_nome.trim() : limpo;
+    }
+
     function adicionarExameExtra(inputElement, painelElement, setor) {
         if (!inputElement || !painelElement) return;
-        const nomeExame = inputElement.value.trim();
-        if (nomeExame !== "") {
-            const novoLabel = document.createElement("label");
-            novoLabel.style.display = "block";
-            novoLabel.style.color = "var(--danger)";
-            novoLabel.style.marginBottom = "4px";
-            novoLabel.style.cursor = "pointer";
-
-            const novoCheckbox = document.createElement("input");
-            novoCheckbox.type = "checkbox";
-            novoCheckbox.className = "master-checkbox";
-            novoCheckbox.dataset.setor = setor;
-            novoCheckbox.dataset.nome = nomeExame;
-            novoCheckbox.checked = true;
-
-            novoLabel.appendChild(novoCheckbox);
-            novoLabel.appendChild(document.createTextNode(" " + nomeExame));
-            painelElement.appendChild(novoLabel);
-
-            inputElement.value = "";
-            atualizarEspelhamento();
+        const bruto = inputElement.value.trim();
+        if (!bruto) {
+            inputElement.focus();
+            return;
         }
+
+        const nomeExame = normalizarNomeExameExtra(bruto);
+        const normNovo = normalizarTexto(nomeExame);
+
+        // Evita duplicidade caso o exame já exista na lista fixa ou nos extras
+        const existente = Array.from(document.querySelectorAll(`.master-checkbox[data-setor="${setor}"]`))
+            .find(cb => normalizarTexto(cb.dataset.nome) === normNovo);
+
+        if (existente) {
+            existente.checked = true;
+            inputElement.value = "";
+            inputElement.focus();
+            atualizarEspelhamento();
+            return;
+        }
+
+        const itemWrap = document.createElement("div");
+        itemWrap.className = "item-exame-extra";
+
+        const novoLabel = document.createElement("label");
+        const novoCheckbox = document.createElement("input");
+        novoCheckbox.type = "checkbox";
+        novoCheckbox.className = "master-checkbox";
+        novoCheckbox.dataset.setor = setor;
+        novoCheckbox.dataset.nome = nomeExame;
+        novoCheckbox.checked = true;
+
+        const spanTexto = document.createElement("span");
+        spanTexto.textContent = nomeExame;
+
+        novoLabel.appendChild(novoCheckbox);
+        novoLabel.appendChild(spanTexto);
+
+        const btnRemover = document.createElement("button");
+        btnRemover.type = "button";
+        btnRemover.className = "btn-remover-extra";
+        btnRemover.title = "Remover exame extra";
+        btnRemover.textContent = "✕";
+        btnRemover.addEventListener("click", () => {
+            itemWrap.remove();
+            atualizarEspelhamento();
+        });
+
+        itemWrap.appendChild(novoLabel);
+        itemWrap.appendChild(btnRemover);
+        painelElement.appendChild(itemWrap);
+
+        inputElement.value = "";
+        inputElement.focus();
+        atualizarEspelhamento();
     }
 
     btnAddExameLab?.addEventListener("click", () => adicionarExameExtra(inputExameExtraLab, listaExtrasPainelLab, "lab"));
@@ -404,6 +653,7 @@ document.addEventListener("DOMContentLoaded", function () {
     inputExameExtraLab?.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
             e.preventDefault();
+            e.stopPropagation();
             adicionarExameExtra(inputExameExtraLab, listaExtrasPainelLab, "lab");
         }
     });
@@ -411,6 +661,7 @@ document.addEventListener("DOMContentLoaded", function () {
     inputExameExtraRaiox?.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
             e.preventDefault();
+            e.stopPropagation();
             adicionarExameExtra(inputExameExtraRaiox, listaExtrasPainelRaiox, "raiox");
         }
     });
@@ -435,6 +686,17 @@ document.addEventListener("DOMContentLoaded", function () {
         return true;
     }
 
+    function limparDadosPessoaisAutoPreenchidos() {
+        if (!state.ultimoCpfAutoPreenchido) return;
+        state.ultimoCpfAutoPreenchido = "";
+        if (inputNome) inputNome.value = "";
+        if (inputRg) inputRg.value = "";
+        if (inputDn) inputDn.value = "";
+        if (telefoneInput) telefoneInput.value = "";
+        if (msgDnAviso) msgDnAviso.style.display = "none";
+        atualizarEspelhamento();
+    }
+
     async function buscarDadosAnteriores(cpfFormatado) {
         if (!msgCpfFeedback || typeof supabase === "undefined") return;
         msgCpfFeedback.textContent = "⏳ Buscando histórico...";
@@ -452,15 +714,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (data && data.length > 0) {
                 const pac = data[0];
-                if (pac.nome && inputNome) inputNome.value = pac.nome;
-                if (pac.rg && inputRg) inputRg.value = pac.rg;
-                if (pac.data_nascimento && inputDn) inputDn.value = formatarDataISO(pac.data_nascimento);
-                if (pac.telefone && telefoneInput) telefoneInput.value = pac.telefone;
+                state.ultimoCpfAutoPreenchido = cpfFormatado;
+                if (inputNome) inputNome.value = pac.nome || "";
+                if (inputRg) inputRg.value = pac.rg || "";
+                if (inputDn) inputDn.value = pac.data_nascimento ? formatarDataISO(pac.data_nascimento) : "";
+                if (telefoneInput) telefoneInput.value = pac.telefone || "";
 
+                validarAvisosDatas();
                 atualizarEspelhamento();
                 msgCpfFeedback.textContent = "✅ Dados carregados do último cadastro.";
                 msgCpfFeedback.style.color = "#10b981";
             } else {
+                limparDadosPessoaisAutoPreenchidos();
                 msgCpfFeedback.textContent = "ℹ️ Novo colaborador. Nenhum registro anterior encontrado.";
                 msgCpfFeedback.style.color = "#3b82f6";
             }
@@ -482,6 +747,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (cpfError) cpfError.style.display = "none";
             cpfInput.style.borderColor = "var(--border-strong)";
+
+            if (state.ultimoCpfAutoPreenchido && v !== state.ultimoCpfAutoPreenchido) {
+                limparDadosPessoaisAutoPreenchidos();
+            }
 
             if (v.length === 14) {
                 if (validarCPF(v)) {
@@ -533,13 +802,20 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     // ==========================================
-    // LIMPEZA PÓS-REGISTRO (MANTENDO EXAMES)
+    // LIMPEZA PÓS-REGISTRO
     // ==========================================
     function limparCamposColaboradorPosRegistro() {
+        state.empresaSelecionadaObj = null;
+        state.ultimoCpfAutoPreenchido = "";
+        state.dataExameAlteradaManualmente = false;
+
         if (inputEmpresa) {
             inputEmpresa.value = "";
             delete inputEmpresa.dataset.autoX;
         }
+        if (msgEmpresaOficial) msgEmpresaOficial.style.display = "none";
+        atualizarDatalistFuncoesPorEmpresa(null);
+
         if (inputFuncao) {
             inputFuncao.value = "";
             delete inputFuncao.dataset.autoX;
@@ -553,11 +829,28 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         if (cpfError) cpfError.style.display = "none";
         if (msgCpfFeedback) msgCpfFeedback.textContent = "";
+        if (msgDnAviso) msgDnAviso.style.display = "none";
+        if (msgDataAviso) msgDataAviso.style.display = "none";
         if (telefoneInput) telefoneInput.value = "";
 
         document.querySelectorAll(".master-tipo").forEach(radio => {
             radio.checked = false;
         });
+
+        // Remove exames extras digitados manualmente e restaura marcações padrão
+        if (listaExtrasPainelLab) listaExtrasPainelLab.innerHTML = "";
+        if (listaExtrasPainelRaiox) listaExtrasPainelRaiox.innerHTML = "";
+        if (inputExameExtraLab) inputExameExtraLab.value = "";
+        if (inputExameExtraRaiox) inputExameExtraRaiox.value = "";
+
+        document.querySelectorAll(".master-checkbox").forEach(cb => {
+            cb.checked = false;
+        });
+
+        if (checkAudio) checkAudio.checked = true;
+        if (checkConsulta) checkConsulta.checked = true;
+        if (checkPsicossocial) checkPsicossocial.checked = false;
+        if (checkRomberg) checkRomberg.checked = false;
 
         if (reqEmpresa) reqEmpresa.style.display = "inline";
         if (reqFuncao) reqFuncao.style.display = "inline";
@@ -588,11 +881,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const isParticular = tipoExame === "PARTICULAR";
 
-            let empresa = inputEmpresa?.value.trim() || "";
+            sincronizarVinculoEmpresa();
+            let empresa = obterNomeEmpresaOficialParaGravacao();
             let funcao = inputFuncao?.value.trim() || "";
             const nome = inputNome?.value.trim() || "";
             const dn = inputDn?.value.trim() || "";
             const dataExame = inputData?.value.trim() || "";
+            const hojeISO = obterDataAtualISO();
 
             if (isParticular) {
                 if (!empresa) {
@@ -614,6 +909,16 @@ document.addEventListener("DOMContentLoaded", function () {
             if (!nome || !dn || !dataExame || (!isParticular && (!empresa || !funcao))) {
                 alert("⚠️ AÇÃO BLOQUEADA:\nPor favor, preencha todos os campos obrigatórios.");
                 return;
+            }
+
+            if (dn > hojeISO || dn < "1900-01-01") {
+                alert("⚠️ DATA INVÁLIDA:\nA data de nascimento não pode ser futura nem anterior a 1900.");
+                return inputDn?.focus();
+            }
+
+            if (dataExame < "2020-01-01" || dataExame > "2099-12-31") {
+                alert("⚠️ DATA INVÁLIDA:\nInforme uma data de exame válida.");
+                return inputData?.focus();
             }
 
             atualizarEspelhamento();
@@ -682,8 +987,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     window.addEventListener("afterprint", executarLimpezaUnica, { once: true });
                     window.print();
-                    executarLimpezaUnica();
-                }, 1200);
+                    setTimeout(executarLimpezaUnica, 45000);
+                }, 900);
             } catch (err) {
                 if (msgStatus) {
                     msgStatus.textContent = "❌ Erro ao guardar. " + (err.message || "Verifique a conexão.");

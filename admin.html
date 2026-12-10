@@ -31,6 +31,36 @@
             gap: 16px;
         }
 
+        .titulo-admin-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .badge-contador-admin {
+            background: var(--surface-muted);
+            color: var(--text-strong);
+            border: 1px solid var(--border-strong);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .badge-polling-live {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #059669;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 4px 10px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
         .toolbar-group {
             display: flex;
             align-items: center;
@@ -129,6 +159,18 @@
         .btn-apagar:hover {
             transform: translateY(-1px);
             filter: brightness(1.06);
+        }
+
+        .badge-sem-exame {
+            display: inline-block;
+            margin-top: 4px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--danger);
+            background: rgba(220, 38, 38, 0.1);
+            border: 1px solid rgba(220, 38, 38, 0.3);
         }
 
         .modal-overlay {
@@ -241,7 +283,11 @@
     <main>
         <div class="painel-recepcao painel-admin-card">
             <div class="toolbar-geral">
-                <h2 style="margin: 0; color: var(--text-strong); font-size: 22px;">Gestão de Fila e Exclusão</h2>
+                <div class="titulo-admin-wrap">
+                    <h2 style="margin: 0; color: var(--text-strong); font-size: 22px;">Gestão de Fila e Exclusão</h2>
+                    <span id="contador-registros-admin" class="badge-contador-admin">0 registro(s)</span>
+                    <span id="status-polling-admin" class="badge-polling-live" title="Atualização automática da fila de hoje a cada 3 segundos">● Tempo real (3s)</span>
+                </div>
 
                 <div class="toolbar-group">
                     <div class="botoes-filtro">
@@ -291,8 +337,20 @@
 
                 <label>Nome: <input type="text" id="edit-nome"></label>
                 <label>Data de Atendimento: <input type="date" id="edit-data-atendimento"></label>
-                <label>Empresa: <input type="text" id="edit-empresa"></label>
-                <label>Tipo de Exame: <input type="text" id="edit-tipo" placeholder="Ex: (PERIÓDICO)"></label>
+                <label>Empresa:
+                    <input type="text" id="edit-empresa" list="datalist-empresas-admin" placeholder="Selecione ou digite a empresa">
+                    <datalist id="datalist-empresas-admin"></datalist>
+                </label>
+                <label>Tipo de Exame:
+                    <input type="text" id="edit-tipo" list="datalist-tipos-exame" placeholder="Ex: PERIÓDICO">
+                    <datalist id="datalist-tipos-exame">
+                        <option value="ADMISSIONAL"></option>
+                        <option value="PERIÓDICO"></option>
+                        <option value="DEMISSIONAL"></option>
+                        <option value="RETORNO AO TRABALHO"></option>
+                        <option value="MUDANÇA DE RISCO"></option>
+                    </datalist>
+                </label>
                 <label>Função: <input type="text" id="edit-funcao"></label>
                 <label>Nascimento: <input type="text" id="edit-dn" placeholder="DD/MM/AAAA" maxlength="10"></label>
                 <label>CPF:
@@ -311,7 +369,8 @@
 
                 <label style="flex-direction: row; align-items: center; color: var(--warning);"><input type="checkbox" id="edit-tem-fono" style="transform: scale(1.25);"> Tem Fonoaudiologia?</label>
                 <label style="flex-direction: row; align-items: center; color: var(--warning);"><input type="checkbox" id="edit-tem-consulta" style="transform: scale(1.25);"> Tem Consulta Médica?</label>
-                <label class="edit-full" style="flex-direction: row; align-items: center; color: var(--warning);"><input type="checkbox" id="edit-tem-psico" style="transform: scale(1.25);"> Tem Avaliação Psicossocial?</label>
+                <label style="flex-direction: row; align-items: center; color: var(--warning);"><input type="checkbox" id="edit-tem-psico" style="transform: scale(1.25);"> Tem Avaliação Psicossocial?</label>
+                <label style="flex-direction: row; align-items: center; color: var(--warning);"><input type="checkbox" id="edit-tem-romberg" style="transform: scale(1.25);"> Tem Teste de Romberg?</label>
             </div>
             <div style="margin-top:24px; display:flex; justify-content:flex-end; gap:10px;">
                 <button type="button" id="btn-cancelar-edicao" style="padding:10px 16px; border-radius:10px; border:1px solid var(--border-strong); background:var(--surface-muted); color: var(--text-strong); cursor:pointer; font-weight:600;">Cancelar</button>
@@ -332,24 +391,39 @@
                 consulta: 'liberado_consulta'
             };
 
-            const temExameValido = (val) => Boolean(val && String(val).trim() !== '' && val !== 'Nenhum');
+            const escaparHtml = (str) => String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+
+            const temExameValido = (val) => Boolean(val && String(val).trim() !== '' && String(val).trim() !== 'Nenhum');
 
             const extrairFlags = (pac) => {
                 const clinico = temExameValido(pac.exames_clinicos);
                 const raiox = temExameValido(pac.exames_raiox);
                 const lab = temExameValido(pac.exames_lab);
                 const extras = temExameValido(pac.exames_extras);
-                const fono = pac.audiometria === true;
+                const audiometria = pac.audiometria === true;
+                const romberg = pac.teste_romberg === true;
+                const fono = audiometria || romberg;
                 const consultaMedica = pac.consulta_clinica === true;
                 const psicossocial = pac.avaliacao_psicossocial === true;
                 const consulta = consultaMedica || psicossocial;
                 const valido = clinico || raiox || lab || extras || fono || consulta;
-                return { clinico, raiox, lab, extras, fono, consultaMedica, psicossocial, consulta, valido };
+                return { clinico, raiox, lab, extras, audiometria, romberg, fono, consultaMedica, psicossocial, consulta, valido };
             };
 
             function getDataHojeISO() {
                 const hoje = new Date();
                 return `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+            }
+
+            function validarDataCalendario(dia, mes, ano) {
+                if (ano < 1900 || ano > 2100 || mes < 1 || mes > 12 || dia < 1) return false;
+                const ultimoDiaMes = new Date(ano, mes, 0).getDate();
+                return dia <= ultimoDiaMes;
             }
 
             function formatarDataBR(data) {
@@ -372,10 +446,16 @@
 
             function converterDataParaISO(valor) {
                 const limpo = String(valor || '').trim();
-                if (/^\d{4}-\d{2}-\d{2}$/.test(limpo)) return limpo;
+                if (/^\d{4}-\d{2}-\d{2}$/.test(limpo)) {
+                    const [ano, mes, dia] = limpo.split('-').map(Number);
+                    return validarDataCalendario(dia, mes, ano) ? limpo : null;
+                }
                 if (/^\d{2}\/\d{2}\/\d{4}$/.test(limpo)) {
-                    const [dia, mes, ano] = limpo.split('/');
-                    return `${ano}-${mes}-${dia}`;
+                    const [diaStr, mesStr, anoStr] = limpo.split('/');
+                    const dia = Number(diaStr);
+                    const mes = Number(mesStr);
+                    const ano = Number(anoStr);
+                    return validarDataCalendario(dia, mes, ano) ? `${anoStr}-${mesStr}-${diaStr}` : null;
                 }
                 return null;
             }
@@ -458,9 +538,44 @@
                 const msgCarregando = document.getElementById('msg-carregando');
                 const msgVazio = document.getElementById('msg-vazio');
                 const modalEditar = document.getElementById('modal-editar');
+                const contadorRegistros = document.getElementById('contador-registros-admin');
+                const statusPollingBadge = document.getElementById('status-polling-admin');
 
                 let databaseAdmin = [];
                 let modoBuscaPersonalizada = false;
+                let isPolling = false;
+                let timerPolling = null;
+                let ultimoHashFila = '';
+
+                function atualizarContadorTabela() {
+                    const total = tabela.querySelectorAll('.linha-paciente').length;
+                    contadorRegistros.textContent = `${total} registro(s)`;
+                    msgVazio.style.display = total === 0 ? 'block' : 'none';
+                }
+
+                async function carregarEmpresasDatalist() {
+                    try {
+                        const { data, error } = await supabase
+                            .from('empresas_base')
+                            .select('nome_fantasia, razao_social')
+                            .order('nome_fantasia');
+
+                        if (error || !data) return;
+
+                        const datalist = document.getElementById('datalist-empresas-admin');
+                        const nomesUnicos = new Set();
+                        data.forEach(emp => {
+                            if (emp.nome_fantasia) nomesUnicos.add(emp.nome_fantasia.trim());
+                            if (emp.razao_social) nomesUnicos.add(emp.razao_social.trim());
+                        });
+
+                        datalist.innerHTML = Array.from(nomesUnicos)
+                            .map(nome => `<option value="${escaparHtml(nome)}"></option>`)
+                            .join('');
+                    } catch (err) {
+                        console.warn('Não foi possível carregar sugestão de empresas:', err);
+                    }
+                }
 
                 function atualizarFeedbackCPFModal() {
                     const inputCpf = document.getElementById('edit-cpf');
@@ -524,6 +639,16 @@
                     tabela.innerHTML = '';
                     msgVazio.style.display = 'none';
 
+                    if (statusPollingBadge) {
+                        if (usarFiltroBarra) {
+                            statusPollingBadge.textContent = '● Modo pesquisa';
+                            statusPollingBadge.style.color = '#d97706';
+                        } else {
+                            statusPollingBadge.textContent = '● Tempo real (3s)';
+                            statusPollingBadge.style.color = '#059669';
+                        }
+                    }
+
                     try {
                         let query = supabase
                             .from('atendimentos')
@@ -552,7 +677,13 @@
                             } else if (tipo === 'nome') {
                                 query = query.ilike('nome', `%${termo}%`).limit(500);
                             } else if (tipo === 'cpf') {
-                                query = query.ilike('cpf', `%${termo}%`).limit(500);
+                                const digitos = termo.replace(/\D/g, '');
+                                if (digitos.length >= 3) {
+                                    const formatado = aplicarMascaraCPF(digitos);
+                                    query = query.or(`cpf.ilike.%${digitos}%,cpf.ilike.%${formatado}%`).limit(500);
+                                } else {
+                                    query = query.ilike('cpf', `%${termo}%`).limit(500);
+                                }
                             } else if (tipo === 'empresa') {
                                 query = query.ilike('empresa', `%${termo}%`).limit(500);
                             }
@@ -562,18 +693,23 @@
                         if (error) throw error;
 
                         databaseAdmin = data || [];
+                        ultimoHashFila = JSON.stringify(databaseAdmin);
                         renderizarTabela(databaseAdmin);
                     } catch (err) {
                         console.error('Erro na busca:', err);
+                        alert('Erro ao carregar registros do banco de dados: ' + (err.message || 'Falha de conexão.'));
                     } finally {
                         msgCarregando.style.display = 'none';
+                        atualizarContadorTabela();
                     }
                 }
 
                 async function atualizacaoSilenciosa() {
-                    if (document.hidden || modoBuscaPersonalizada) return;
+                    if (isPolling || document.hidden || modoBuscaPersonalizada) return;
                     if (modalEditar.style.display !== 'none') return;
+                    if (tabela.querySelector('[disabled]')) return;
 
+                    isPolling = true;
                     try {
                         const { data, error } = await supabase
                             .from('atendimentos')
@@ -584,51 +720,57 @@
 
                         if (error || !data) return;
 
-                        const pacValidos = data.filter(p => extrairFlags(p).valido);
-                        if (pacValidos.length !== tabela.querySelectorAll('.linha-paciente').length) {
-                            databaseAdmin = data;
-                            renderizarTabela(databaseAdmin);
-                            return;
+                        if (statusPollingBadge) {
+                            statusPollingBadge.textContent = '● Tempo real (3s)';
+                            statusPollingBadge.style.color = '#059669';
                         }
 
-                        data.forEach(pac => {
-                            const idx = databaseAdmin.findIndex(item => String(item.id) === String(pac.id));
-                            if (idx !== -1) databaseAdmin[idx] = pac;
+                        const obsFocada = document.activeElement?.classList?.contains('obs-input-admin')
+                            ? document.activeElement
+                            : null;
 
-                            const l = tabela.querySelector(`tr[data-id="${pac.id}"]`);
-                            if (!l) return;
+                        if (obsFocada) return;
 
-                            const updateCheck = (setor, valor) => {
-                                const cb = l.querySelector(`.check-setor-admin[data-setor="${setor}"]`);
-                                if (cb && cb.checked !== Boolean(valor) && !cb.disabled) cb.checked = Boolean(valor);
-                            };
-
-                            updateCheck('clinico', pac.liberado_clinico);
-                            updateCheck('raiox', pac.liberado_raiox);
-                            updateCheck('fono', pac.liberado_fono);
-                            updateCheck('lab', pac.liberado_lab);
-                            updateCheck('consulta', pac.liberado_consulta);
-
-                            const obs = l.querySelector('.obs-input-admin');
-                            const obsValor = pac.observacao || '';
-                            if (obs && document.activeElement !== obs && obs.value !== obsValor && !obs.disabled) {
-                                obs.value = obsValor;
-                            }
-                        });
+                        const hashAtual = JSON.stringify(data);
+                        if (hashAtual !== ultimoHashFila) {
+                            ultimoHashFila = hashAtual;
+                            databaseAdmin = data;
+                            renderizarTabela(databaseAdmin);
+                        }
                     } catch (err) {
+                        if (statusPollingBadge) {
+                            statusPollingBadge.textContent = '● Reconectando...';
+                            statusPollingBadge.style.color = '#d97706';
+                        }
                         console.error('Erro no polling Admin:', err);
+                    } finally {
+                        isPolling = false;
                     }
                 }
 
+                function agendarProximoPolling() {
+                    clearTimeout(timerPolling);
+                    timerPolling = setTimeout(async () => {
+                        await atualizacaoSilenciosa();
+                        agendarProximoPolling();
+                    }, 3000);
+                }
+
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden && !modoBuscaPersonalizada && modalEditar.style.display === 'none') {
+                        atualizacaoSilenciosa();
+                    }
+                });
+
                 function criarCelula(exame, checked, setor, obs = null) {
                     const blocoObs = obs !== null
-                        ? `<textarea class="obs-input-admin" rows="2">${obs || ''}</textarea>`
+                        ? `<textarea class="obs-input-admin" rows="2">${escaparHtml(obs || '')}</textarea>`
                         : '';
 
                     return `
                         <div class="celula-exame">
-                            <input type="checkbox" class="check-setor-admin" data-setor="${setor}" ${checked ? 'checked' : ''} style="cursor:pointer; transform: scale(1.25);">
-                            <div class="detalhe-exame" style="margin-top:4px;">${exame}</div>
+                            <input type="checkbox" class="check-setor-admin" data-setor="${escaparHtml(setor)}" ${checked ? 'checked' : ''} style="cursor:pointer; transform: scale(1.25);">
+                            <div class="detalhe-exame" style="margin-top:4px;">${escaparHtml(exame)}</div>
                             ${blocoObs}
                         </div>
                     `;
@@ -636,21 +778,21 @@
 
                 function renderizarTabela(pacientes) {
                     tabela.innerHTML = '';
-                    let exibidos = 0;
 
                     pacientes.forEach(pac => {
                         const f = extrairFlags(pac);
-                        if (!f.valido) return;
+
+                        const itensFono = [];
+                        if (f.audiometria) itensFono.push('Audiometria');
+                        if (f.romberg) itensFono.push('Teste de Romberg');
 
                         const itensConsulta = [];
                         if (f.consultaMedica) itensConsulta.push('Médico do Trabalho');
                         if (f.psicossocial) itensConsulta.push('Avaliação Psicossocial');
 
-                        exibidos++;
-
                         const tdC = f.clinico ? criarCelula(pac.exames_clinicos, pac.liberado_clinico, 'clinico') : `<span class="text-na">—</span>`;
                         const tdR = f.raiox ? criarCelula(pac.exames_raiox, pac.liberado_raiox, 'raiox') : `<span class="text-na">—</span>`;
-                        const tdF = f.fono ? criarCelula('Audiometria', pac.liberado_fono, 'fono') : `<span class="text-na">—</span>`;
+                        const tdF = f.fono ? criarCelula(itensFono.join(' + '), pac.liberado_fono, 'fono') : `<span class="text-na">—</span>`;
                         const tdL = f.lab ? criarCelula(pac.exames_lab, pac.liberado_lab, 'lab', pac.observacao) : `<span class="text-na">—</span>`;
                         const tdM = f.consulta ? criarCelula(itensConsulta.join(', '), pac.liberado_consulta, 'consulta') : `<span class="text-na">—</span>`;
 
@@ -660,7 +802,10 @@
                             ? String(pac.exames_extras).split(',').map(item => item.trim()).filter(Boolean).join(', ')
                             : '';
                         const htmlExtrasColuna = f.extras
-                            ? `<div style="font-size:11px; color:var(--warning); font-weight: 600; margin-top: 3px;">➕ Extras: ${listaExtrasFormatada}</div>`
+                            ? `<div style="font-size:11px; color:var(--warning); font-weight: 600; margin-top: 3px;">➕ Extras: ${escaparHtml(listaExtrasFormatada)}</div>`
+                            : '';
+                        const htmlAlertaSemExame = !f.valido
+                            ? `<div><span class="badge-sem-exame">⚠️ Sem exames vinculados</span></div>`
                             : '';
 
                         const tr = document.createElement('tr');
@@ -669,11 +814,12 @@
 
                         tr.innerHTML = `
                             <td>
-                                <div style="font-weight:bold; color:var(--text-strong);" class="col-nome">${pac.nome}</div>
-                                <div style="font-size:12px; color:var(--accent); font-weight: 600;">📅 Atendimento: ${dataExameBR}</div>
-                                <div style="font-size:11px; color:var(--text-muted);">Empresa: ${pac.empresa} <span style="color:var(--accent);">${tipoStr}</span></div>
-                                <div style="font-size:11px; color:var(--text-muted);">CPF: ${pac.cpf}</div>
+                                <div style="font-weight:bold; color:var(--text-strong);" class="col-nome">${escaparHtml(pac.nome)}</div>
+                                <div style="font-size:12px; color:var(--accent); font-weight: 600;">📅 Atendimento: ${escaparHtml(dataExameBR)}</div>
+                                <div style="font-size:11px; color:var(--text-muted);">Empresa: ${escaparHtml(pac.empresa)} <span style="color:var(--accent);">${escaparHtml(tipoStr)}</span></div>
+                                <div style="font-size:11px; color:var(--text-muted);">CPF: ${escaparHtml(pac.cpf || '-')}</div>
                                 ${htmlExtrasColuna}
+                                ${htmlAlertaSemExame}
                             </td>
                             <td style="text-align: center; background:var(--surface-muted);">${tdC}</td>
                             <td style="text-align: center;">${tdR}</td>
@@ -682,15 +828,15 @@
                             <td style="text-align: center; background:var(--surface-muted);">${tdM}</td>
                             <td style="text-align: center;">
                                 <div style="display: flex; flex-direction: column; gap: 6px;">
-                                    <button type="button" class="btn-editar" data-id="${pac.id}">✏️ Editar Dados</button>
-                                    <button type="button" class="btn-apagar" data-id="${pac.id}">🗑️ Excluir</button>
+                                    <button type="button" class="btn-editar" data-id="${escaparHtml(pac.id)}">✏️ Editar Dados</button>
+                                    <button type="button" class="btn-apagar" data-id="${escaparHtml(pac.id)}">🗑️ Excluir</button>
                                 </div>
                             </td>
                         `;
                         tabela.appendChild(tr);
                     });
 
-                    msgVazio.style.display = exibidos === 0 ? 'block' : 'none';
+                    atualizarContadorTabela();
                 }
 
                 tabela.addEventListener('change', async (e) => {
@@ -714,6 +860,7 @@
                                 .eq('id', idUnico);
                             if (error) throw error;
 
+                            ultimoHashFila = '';
                             cb.style.opacity = '1';
                             cb.disabled = false;
                         } catch (err) {
@@ -736,6 +883,7 @@
                                 .eq('id', idUnico);
                             if (error) throw error;
 
+                            ultimoHashFila = '';
                             obsInput.style.opacity = '1';
                             obsInput.style.borderColor = 'var(--success)';
                             obsInput.disabled = false;
@@ -772,10 +920,9 @@
                             if (error) throw error;
 
                             databaseAdmin = databaseAdmin.filter(p => String(p.id) !== String(idUnico));
+                            ultimoHashFila = JSON.stringify(databaseAdmin);
                             tr?.remove();
-                            if (tabela.querySelectorAll('.linha-paciente').length === 0) {
-                                msgVazio.style.display = 'block';
-                            }
+                            atualizarContadorTabela();
                         } catch (err) {
                             alert('Falha na exclusão: ' + err.message);
                             btnApagar.textContent = '🗑️ Excluir';
@@ -821,6 +968,7 @@
                     document.getElementById('edit-tem-fono').checked = Boolean(pac.audiometria);
                     document.getElementById('edit-tem-consulta').checked = Boolean(pac.consulta_clinica);
                     document.getElementById('edit-tem-psico').checked = Boolean(pac.avaliacao_psicossocial);
+                    document.getElementById('edit-tem-romberg').checked = Boolean(pac.teste_romberg);
 
                     modalEditar.style.display = 'flex';
                 }
@@ -831,8 +979,26 @@
 
                 document.getElementById('btn-cancelar-edicao')?.addEventListener('click', fecharModal);
 
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && modalEditar.style.display !== 'none') {
+                        fecharModal();
+                    }
+                });
+
                 document.getElementById('btn-salvar-edicao')?.addEventListener('click', async (e) => {
                     const btn = e.target;
+
+                    const nomeNovo = document.getElementById('edit-nome').value.trim();
+                    if (!nomeNovo) {
+                        alert('AÇÃO BLOQUEADA: O Nome do colaborador é obrigatório.');
+                        return;
+                    }
+
+                    const empresaNova = document.getElementById('edit-empresa').value.trim();
+                    if (!empresaNova) {
+                        alert('AÇÃO BLOQUEADA: A Empresa vinculada é obrigatória.');
+                        return;
+                    }
 
                     const cpfNovo = document.getElementById('edit-cpf').value.trim();
                     if (cpfNovo && !validarCPF(cpfNovo)) {
@@ -841,7 +1007,7 @@
                     }
 
                     const dataAtendimentoNova = document.getElementById('edit-data-atendimento').value;
-                    if (!dataAtendimentoNova) {
+                    if (!dataAtendimentoNova || !converterDataParaISO(dataAtendimentoNova)) {
                         alert('Por favor, selecione uma Data de Atendimento válida.');
                         return;
                     }
@@ -851,7 +1017,7 @@
                     if (dnDigitada) {
                         const dnISO = converterDataParaISO(dnDigitada);
                         if (!dnISO) {
-                            alert('Data de Nascimento inválida. Utilize o formato DD/MM/AAAA.');
+                            alert('Data de Nascimento inválida. Utilize uma data real no formato DD/MM/AAAA.');
                             return;
                         }
                         dnParaSalvar = dnISO;
@@ -864,22 +1030,23 @@
                         : '';
 
                     const dadosEdicao = {
-                        nome: document.getElementById('edit-nome').value,
+                        nome: nomeNovo,
                         data_exame: dataAtendimentoNova,
-                        empresa: document.getElementById('edit-empresa').value,
-                        tipo_exame: document.getElementById('edit-tipo').value,
-                        funcao: document.getElementById('edit-funcao').value,
+                        empresa: empresaNova,
+                        tipo_exame: document.getElementById('edit-tipo').value.trim(),
+                        funcao: document.getElementById('edit-funcao').value.trim(),
                         data_nascimento: dnParaSalvar,
-                        rg: document.getElementById('edit-rg').value,
+                        rg: document.getElementById('edit-rg').value.trim(),
                         cpf: cpfNovo,
                         telefone: document.getElementById('edit-tel').value.trim(),
-                        exames_clinicos: document.getElementById('edit-ex-clinico').value || 'Nenhum',
-                        exames_raiox: document.getElementById('edit-ex-raiox').value || 'Nenhum',
-                        exames_lab: document.getElementById('edit-ex-lab').value || 'Nenhum',
+                        exames_clinicos: document.getElementById('edit-ex-clinico').value.trim() || 'Nenhum',
+                        exames_raiox: document.getElementById('edit-ex-raiox').value.trim() || 'Nenhum',
+                        exames_lab: document.getElementById('edit-ex-lab').value.trim() || 'Nenhum',
                         exames_extras: extrasFormatado || 'Nenhum',
                         audiometria: document.getElementById('edit-tem-fono').checked,
                         consulta_clinica: document.getElementById('edit-tem-consulta').checked,
-                        avaliacao_psicossocial: document.getElementById('edit-tem-psico').checked
+                        avaliacao_psicossocial: document.getElementById('edit-tem-psico').checked,
+                        teste_romberg: document.getElementById('edit-tem-romberg').checked
                     };
 
                     btn.textContent = 'A gravar...';
@@ -892,6 +1059,7 @@
                             .eq('id', idUnico);
                         if (error) throw error;
 
+                        ultimoHashFila = '';
                         fecharModal();
                         await buscarDados(modoBuscaPersonalizada);
                     } catch (err) {
@@ -911,8 +1079,8 @@
                     if (e.key === 'Enter') buscarDados(true);
                 });
 
-                await buscarDados(false);
-                setInterval(atualizacaoSilenciosa, 3000);
+                await Promise.all([buscarDados(false), carregarEmpresasDatalist()]);
+                agendarProximoPolling();
             });
         })();
     </script>

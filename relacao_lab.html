@@ -12,7 +12,7 @@
         }
         const tokenAtivo = localStorage.getItem('monad_token');
         const setorLogado = localStorage.getItem('monad_setor');
-        if (!tokenAtivo || (setorLogado !== "lab" && setorLogado !== "admin")) {
+        if (!tokenAtivo || (setorLogado !== "lab" && setorLogado !== "admin" && setorLogado !== "todos")) {
             window.location.href = "login.html";
         }
     </script>
@@ -107,6 +107,16 @@
             background: var(--surface);
             border-color: var(--accent);
             color: var(--accent);
+        }
+
+        .btn-mini.preset-destaque {
+            background: var(--accent-soft);
+            border-color: rgba(37, 99, 235, 0.35);
+            color: var(--accent);
+        }
+        .btn-mini.preset-destaque:hover {
+            background: var(--accent);
+            color: #ffffff;
         }
 
         .btn-remover-paciente {
@@ -459,6 +469,8 @@
     </style>
 </head>
 <body>
+    <datalist id="datalist-exames-padrao"></datalist>
+
     <header class="no-print">
         <h1 style="color: var(--text-strong);">Relação de Envio - Laboratório</h1>
         <h2>Cadeia de Custódia de Amostras</h2>
@@ -497,9 +509,11 @@
         <div id="painel-filtros-exames" class="painel-filtros-exames no-print">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid var(--border-light); padding-bottom: 12px; flex-wrap: wrap; gap: 10px;">
                 <h3 style="margin: 0; font-size: 14px; color: var(--text-strong);">Filtrar Exames Globais para Envio:</h3>
-                <div style="display: flex; gap: 8px;">
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                     <button type="button" class="btn-mini" id="btn-marcar-todos">Marcar Todos</button>
                     <button type="button" class="btn-mini" id="btn-desmarcar-todos">Desmarcar Todos</button>
+                    <button type="button" class="btn-mini preset-destaque" id="btn-preset-toxicologico" style="display: none;">Somente Toxicológico</button>
+                    <button type="button" class="btn-mini preset-destaque" id="btn-preset-rotina" style="display: none;">Rotina (Sem Toxicológico)</button>
                 </div>
             </div>
             <div id="lista-checkboxes-exames" style="display: flex; flex-wrap: wrap; gap: 10px;"></div>
@@ -550,6 +564,7 @@
         </div>
     </main>
 
+    <!-- Modal Busca Global de Atrasados -->
     <div id="modal-busca-global" class="modal-overlay no-print" style="display: none;">
         <div class="modal-box">
             <h3>Resultados da Busca</h3>
@@ -568,15 +583,59 @@
         </div>
     </div>
 
+    <!-- Modal Padronizado para Adicionar Exame Avulso -->
+    <div id="modal-add-exame" class="modal-overlay no-print" style="display: none;">
+        <div class="modal-box" style="max-width: 460px;">
+            <h3>Adicionar Exame à Amostra</h3>
+            <p id="subtitulo-modal-add-exame" style="font-size: 13px; color: var(--text-secondary); margin-top: 0; margin-bottom: 14px;"></p>
+
+            <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px;">
+                <label for="input-novo-exame-padrao" style="font-size: 12.5px; font-weight: 600; color: var(--text-strong);">Selecione ou digite o exame:</label>
+                <input type="text" id="input-novo-exame-padrao" class="input-moderno" list="datalist-exames-padrao" placeholder="Ex: HEMOGRAMA COMPLETO, GLICEMIA..." style="width: 100%; text-transform: uppercase;">
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" id="btn-cancelar-add-exame" style="padding: 9px 16px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-muted); color: var(--text-strong); cursor: pointer; font-weight: 600; font-family: inherit;">Cancelar</button>
+                <button type="button" id="btn-confirmar-add-exame" class="btn-acao">Adicionar Exame</button>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase.js"></script>
     <script>
         (() => {
+            const EXAMES_LAB_PADRAO = [
+                'HEMOGRAMA COMPLETO',
+                'GLICEMIA EM JEJUM',
+                'TOXICOLÓGICO (QUERATINA)',
+                'TGO (AST)',
+                'TGP (ALT)',
+                'GAMA GT',
+                'UREIA',
+                'CREATININA',
+                'EAS (URINA ROTINA)',
+                'EPF (PARASITOLÓGICO DE FEZES)',
+                'TIPAGEM SANGUÍNEA + FATOR RH',
+                'VDRL',
+                'HBSAG',
+                'ANTI-HBS',
+                'ANTI-HCV',
+                'RETICULÓCITOS',
+                'COLESTEROL TOTAL E FRAÇÕES',
+                'TRIGLICERÍDEOS',
+                'ÁCIDO HIPÚRICO',
+                'ÁCIDO METIL-HIPÚRICO',
+                'CARBOXIHEMOGLOBINA',
+                'ACETILCOLINESTERASE'
+            ];
+
             let pacientesLaboratorioOriginais = [];
             let pacientesIncluidosAvulsos = [];
             let idsRemovidosDaRelacao = new Set();
             let adicoesManuais = {};
             let remocoesManuais = {};
+            let pacienteAlvoAdicaoId = null;
 
             const tabela = document.getElementById('lista-amostras');
             const inputData = document.getElementById('filtro-data');
@@ -589,8 +648,30 @@
             const selectTipoBusca = document.getElementById('tipo-busca-global');
             const inputBuscaGlobal = document.getElementById('input-busca-global');
 
+            const escaparHtml = (str) => String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+
+            const normalizarTexto = (texto) => (!texto
+                ? ''
+                : String(texto).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+
+            const apenasDigitos = (str) => String(str ?? '').replace(/\D/g, '');
+
+            function formatarCpfParcial(digitos) {
+                const v = apenasDigitos(digitos).slice(0, 11);
+                if (v.length > 9) return v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+                if (v.length > 6) return v.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
+                if (v.length > 3) return v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
+                return v;
+            }
+
             const temExameLab = (pac) => Boolean(pac && pac.exames_lab && pac.exames_lab.trim() !== '' && pac.exames_lab.trim() !== 'Nenhum');
             const quebrarExamesLab = (str) => (!str ? [] : String(str).split(',').map(e => e.trim()).filter(Boolean));
+            const ehToxicologico = (nomeExame) => normalizarTexto(nomeExame).includes('toxicol');
 
             function formatarDataBR(dataIso) {
                 if (!dataIso) return '-';
@@ -600,13 +681,31 @@
                 return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : limpo;
             }
 
+            function atualizarDatalistExamesPadrao(examesExtrasDia = []) {
+                const datalist = document.getElementById('datalist-exames-padrao');
+                if (!datalist) return;
+
+                const conjunto = new Set(EXAMES_LAB_PADRAO);
+                examesExtrasDia.forEach(ex => {
+                    if (ex) conjunto.add(String(ex).trim().toUpperCase());
+                });
+
+                datalist.innerHTML = Array.from(conjunto)
+                    .sort()
+                    .map(ex => `<option value="${escaparHtml(ex)}"></option>`)
+                    .join('');
+            }
+
             function configurarHeader() {
                 document.getElementById('btn-voltar-setor')?.addEventListener('click', () => {
-                    window.location.href = 'setor.html';
+                    const setorAtual = localStorage.getItem('monad_setor');
+                    window.location.href = setorAtual === 'admin' ? 'checkin.html' : 'setor.html';
                 });
 
                 document.getElementById('btn-sair-sistema')?.addEventListener('click', () => {
-                    localStorage.clear();
+                    localStorage.removeItem('monad_token');
+                    localStorage.removeItem('monad_setor');
+                    localStorage.removeItem('monad_usuario');
                     window.location.href = 'login.html';
                 });
 
@@ -634,6 +733,7 @@
 
             const hoje = new Date();
             inputData.value = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+            atualizarDatalistExamesPadrao();
 
             selectTipoBusca.addEventListener('change', (e) => {
                 inputBuscaGlobal.value = '';
@@ -648,11 +748,7 @@
 
             inputBuscaGlobal.addEventListener('input', (e) => {
                 if (selectTipoBusca.value === 'cpf') {
-                    let val = e.target.value.replace(/\D/g, '').slice(0, 11);
-                    val = val.replace(/(\d{3})(\d)/, '$1.$2');
-                    val = val.replace(/(\d{3})(\d)/, '$1.$2');
-                    val = val.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
-                    e.target.value = val;
+                    e.target.value = formatarCpfParcial(e.target.value);
                 }
             });
 
@@ -684,9 +780,18 @@
                         .order('created_at', { ascending: false })
                         .limit(15);
 
-                    query = tipoBusca === 'nome'
-                        ? query.ilike('nome', `%${termo}%`)
-                        : query.eq('cpf', termo);
+                    if (tipoBusca === 'nome') {
+                        const termoLimpo = termo.replace(/[,()%*\\]/g, ' ').trim();
+                        query = query.ilike('nome', `%${termoLimpo}%`);
+                    } else {
+                        const digitos = apenasDigitos(termo);
+                        const formatado = formatarCpfParcial(digitos);
+                        if (formatado && formatado !== digitos) {
+                            query = query.or(`cpf.ilike.%${formatado}%,cpf.ilike.%${digitos}%`);
+                        } else if (digitos) {
+                            query = query.ilike('cpf', `%${digitos}%`);
+                        }
+                    }
 
                     const { data, error } = await query;
                     if (error) throw error;
@@ -704,11 +809,11 @@
                     dadosFiltrados.forEach(pac => {
                         const tr = document.createElement('tr');
                         tr.innerHTML = `
-                            <td>${formatarDataBR(pac.data_exame)}</td>
-                            <td style="font-weight:bold;">${pac.nome}</td>
-                            <td>${pac.cpf || '-'}</td>
+                            <td>${escaparHtml(formatarDataBR(pac.data_exame))}</td>
+                            <td style="font-weight:bold;">${escaparHtml(pac.nome)}</td>
+                            <td>${escaparHtml(pac.cpf || '-')}</td>
                             <td>
-                                <button type="button" class="btn-incluir-avulso" data-id="${pac.id}" style="background:linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%); color:#ffffff; border:none; padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:600; font-size:12px; font-family:inherit;">+ Incluir</button>
+                                <button type="button" class="btn-incluir-avulso" data-id="${escaparHtml(pac.id)}" style="background:linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%); color:#ffffff; border:none; padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:600; font-size:12px; font-family:inherit;">+ Incluir</button>
                             </td>
                         `;
 
@@ -734,7 +839,6 @@
                                 justificativa_atraso: justificativa
                             });
 
-                            alert(`Paciente ${pac.nome} incluído na relação!`);
                             modal.style.display = 'none';
                             inputBuscaGlobal.value = '';
                             gerarCheckboxesGlobais();
@@ -804,7 +908,18 @@
                     quebrarExamesLab(pac.exames_lab).forEach(exame => conjuntoExames.add(exame));
                 });
 
-                Array.from(conjuntoExames).sort().forEach(exame => {
+                const listaOrdenada = Array.from(conjuntoExames).sort();
+                atualizarDatalistExamesPadrao(listaOrdenada);
+
+                const temTox = listaOrdenada.some(ehToxicologico);
+                const temNaoTox = listaOrdenada.some(ex => !ehToxicologico(ex));
+                const btnTox = document.getElementById('btn-preset-toxicologico');
+                const btnRotina = document.getElementById('btn-preset-rotina');
+
+                if (btnTox) btnTox.style.display = (temTox && temNaoTox) ? 'inline-block' : 'none';
+                if (btnRotina) btnRotina.style.display = (temTox && temNaoTox) ? 'inline-block' : 'none';
+
+                listaOrdenada.forEach(exame => {
                     const label = document.createElement('label');
                     label.className = 'exame-filtro-label';
 
@@ -824,6 +939,14 @@
             function alternarTodosExames(estado) {
                 listaCheckboxesExames.querySelectorAll('.cb-filtro-exame').forEach(cb => {
                     cb.checked = estado;
+                });
+                renderizarTabela();
+            }
+
+            function aplicarPresetExames(modo) {
+                listaCheckboxesExames.querySelectorAll('.cb-filtro-exame').forEach(cb => {
+                    const isTox = ehToxicologico(cb.value);
+                    cb.checked = modo === 'toxicologico' ? isTox : !isTox;
                 });
                 renderizarTabela();
             }
@@ -856,33 +979,34 @@
 
                     if (examesAtivos.length === 0) return;
 
+                    const idEsc = escaparHtml(pac.id);
                     const tr = document.createElement('tr');
-                    tr.dataset.id = pac.id;
+                    tr.dataset.id = String(pac.id);
 
                     const tagsHTML = examesAtivos.map(exame => `
                         <span class="tag-exame-paciente">
-                            ${exame}
-                            <button type="button" class="no-print btn-remover-exame" data-id="${pac.id}" data-exame="${encodeURIComponent(exame)}" title="Remover exame">&times;</button>
+                            ${escaparHtml(exame)}
+                            <button type="button" class="no-print btn-remover-exame" data-id="${idEsc}" data-exame="${encodeURIComponent(exame)}" title="Remover exame">&times;</button>
                         </span>
                     `).join('');
 
-                    const btnAddHTML = `<button type="button" class="no-print btn-add-exame-pac" data-id="${pac.id}">+ Adicionar</button>`;
+                    const btnAddHTML = `<button type="button" class="no-print btn-add-exame-pac" data-id="${idEsc}" data-nome="${escaparHtml(pac.nome || '')}">+ Adicionar</button>`;
                     const justificativaHTML = pac.justificativa_atraso
-                        ? `<span class="justificativa-label">${pac.justificativa_atraso}</span>`
+                        ? `<span class="justificativa-label">${escaparHtml(pac.justificativa_atraso)}</span>`
                         : '';
 
                     tr.innerHTML = `
                         <td style="text-align: center; font-weight: bold; color: var(--text-muted);" data-label="Nº">${contador}</td>
                         <td class="celula-paciente" data-label="Paciente / CPF">
                             <div style="font-weight:bold; color: var(--text-strong); display: flex; align-items: center; gap: 8px;">
-                                <button type="button" data-id="${pac.id}" class="btn-remover-paciente no-print" title="Remover da relação">-</button>
-                                <span>${pac.nome}</span>
+                                <button type="button" data-id="${idEsc}" class="btn-remover-paciente no-print" title="Remover da relação">-</button>
+                                <span>${escaparHtml(pac.nome)}</span>
                             </div>
-                            <div class="cpf-label" style="font-size:11px; color:var(--text-muted);">CPF: ${pac.cpf}</div>
+                            <div class="cpf-label" style="font-size:11px; color:var(--text-muted);">CPF: ${escaparHtml(pac.cpf || '-')}</div>
                             ${justificativaHTML}
                         </td>
-                        <td data-label="Nascimento" style="font-size: 13px; color: var(--text-main);">${formatarDataBR(pac.data_nascimento)}</td>
-                        <td data-label="Empresa">${pac.empresa || '-'}</td>
+                        <td data-label="Nascimento" style="font-size: 13px; color: var(--text-main);">${escaparHtml(formatarDataBR(pac.data_nascimento))}</td>
+                        <td data-label="Empresa">${escaparHtml(pac.empresa || '-')}</td>
                         <td class="celula-exames" data-label="Exames a Enviar" style="line-height: 1.6;">
                             <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
                                 ${tagsHTML}
@@ -900,6 +1024,42 @@
                 areaRelacao.style.display = temLinhas ? 'block' : 'none';
                 msgVazio.style.display = temLinhas ? 'none' : 'block';
                 if (temLinhas) painelFiltrosExames.style.display = 'block';
+            }
+
+            function abrirModalAdicionarExame(idUnico, nomePaciente) {
+                pacienteAlvoAdicaoId = idUnico;
+                const modal = document.getElementById('modal-add-exame');
+                const subtitulo = document.getElementById('subtitulo-modal-add-exame');
+                const input = document.getElementById('input-novo-exame-padrao');
+
+                if (subtitulo) subtitulo.textContent = `Paciente: ${nomePaciente}`;
+                if (input) input.value = '';
+                if (modal) modal.style.display = 'flex';
+                setTimeout(() => input?.focus(), 50);
+            }
+
+            function confirmarAdicaoExameModal() {
+                const input = document.getElementById('input-novo-exame-padrao');
+                const modal = document.getElementById('modal-add-exame');
+                const valor = (input?.value || '').trim().toUpperCase();
+
+                if (!valor || !pacienteAlvoAdicaoId) {
+                    input?.focus();
+                    return;
+                }
+
+                const idUnico = pacienteAlvoAdicaoId;
+                if (!adicoesManuais[idUnico]) adicoesManuais[idUnico] = [];
+                if (!adicoesManuais[idUnico].includes(valor)) {
+                    adicoesManuais[idUnico].push(valor);
+                }
+                if (remocoesManuais[idUnico]) {
+                    remocoesManuais[idUnico] = remocoesManuais[idUnico].filter(item => item !== valor);
+                }
+
+                pacienteAlvoAdicaoId = null;
+                if (modal) modal.style.display = 'none';
+                renderizarTabela();
             }
 
             tabela.addEventListener('click', (e) => {
@@ -925,19 +1085,7 @@
 
                 const btnAddExame = e.target.closest('.btn-add-exame-pac');
                 if (btnAddExame) {
-                    const idUnico = btnAddExame.dataset.id;
-                    const digitado = prompt('Digite o nome do exame a adicionar para este paciente:');
-                    if (!digitado || !digitado.trim()) return;
-
-                    const exameNovo = digitado.trim().toUpperCase();
-                    if (!adicoesManuais[idUnico]) adicoesManuais[idUnico] = [];
-                    if (!adicoesManuais[idUnico].includes(exameNovo)) {
-                        adicoesManuais[idUnico].push(exameNovo);
-                    }
-                    if (remocoesManuais[idUnico]) {
-                        remocoesManuais[idUnico] = remocoesManuais[idUnico].filter(item => item !== exameNovo);
-                    }
-                    renderizarTabela();
+                    abrirModalAdicionarExame(btnAddExame.dataset.id, btnAddExame.dataset.nome || '');
                 }
             });
 
@@ -948,9 +1096,24 @@
                 document.getElementById('btn-imprimir-relacao')?.addEventListener('click', () => window.print());
                 document.getElementById('btn-marcar-todos')?.addEventListener('click', () => alternarTodosExames(true));
                 document.getElementById('btn-desmarcar-todos')?.addEventListener('click', () => alternarTodosExames(false));
+                document.getElementById('btn-preset-toxicologico')?.addEventListener('click', () => aplicarPresetExames('toxicologico'));
+                document.getElementById('btn-preset-rotina')?.addEventListener('click', () => aplicarPresetExames('rotina'));
                 document.getElementById('btn-fechar-modal')?.addEventListener('click', () => {
                     document.getElementById('modal-busca-global').style.display = 'none';
                 });
+
+                document.getElementById('btn-cancelar-add-exame')?.addEventListener('click', () => {
+                    pacienteAlvoAdicaoId = null;
+                    document.getElementById('modal-add-exame').style.display = 'none';
+                });
+                document.getElementById('btn-confirmar-add-exame')?.addEventListener('click', confirmarAdicaoExameModal);
+                document.getElementById('input-novo-exame-padrao')?.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        confirmarAdicaoExameModal();
+                    }
+                });
+
                 buscar();
             });
         })();

@@ -60,7 +60,7 @@
 .tabs-setores {
     display: flex;
     gap: 8px;
-    margin-bottom: 22px;
+    margin-bottom: 18px;
     overflow-x: auto;
     padding: 6px;
     background-color: var(--surface-muted);
@@ -74,11 +74,11 @@
     background-color: transparent;
     color: var(--text-secondary);
     border: 1px solid transparent;
-    padding: 10px 18px;
+    padding: 9px 15px;
     border-radius: 9px;
     cursor: pointer;
     font-weight: 600;
-    font-size: 13.5px;
+    font-size: 13px;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     white-space: nowrap;
 }
@@ -111,11 +111,11 @@
 .tabela-liberacao {
     width: 100%;
     border-collapse: collapse;
-    min-width: 900px;
+    min-width: 780px;
 }
 
 .tabela-liberacao th, .tabela-liberacao td {
-    padding: 14px 18px;
+    padding: 11px 10px;
     vertical-align: middle;
 }
 
@@ -124,8 +124,8 @@
     color: var(--text-secondary);
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.7px;
-    font-size: 11.5px;
+    letter-spacing: 0.5px;
+    font-size: 11px;
     border-bottom: 1px solid var(--border);
     text-align: left;
 }
@@ -133,7 +133,7 @@
 .tabela-liberacao td {
     color: var(--text-primary);
     border-bottom: 1px solid var(--border);
-    font-size: 14px;
+    font-size: 13px;
     transition: background-color 0.16s ease;
 }
 
@@ -143,30 +143,43 @@
 }
 
 /* COMPONENTES DA TABELA */
-.perfil-paciente { display: flex; align-items: center; gap: 12px; }
+.perfil-paciente { display: flex; align-items: center; gap: 9px; }
 .perfil-paciente .avatar {
-    width: 40px;
-    height: 40px;
+    width: 34px;
+    height: 34px;
     flex-shrink: 0;
     background: linear-gradient(135deg, var(--accent) 0%, #0ea5e9 100%);
     color: #ffffff;
-    border-radius: 12px;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 700;
-    font-size: 14px;
+    font-size: 12.5px;
     box-shadow: 0 4px 10px -3px rgba(37, 99, 235, 0.35);
     transition: transform 0.2s ease;
 }
 .tabela-liberacao tbody tr:hover .perfil-paciente .avatar {
     transform: scale(1.05);
 }
-.col-nome { font-weight: 600; color: var(--text-primary); font-size: 14.5px; }
+.col-nome {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 13.5px;
+    line-height: 1.25;
+}
 
-.celula-exame { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.detalhe-exame { font-size: 12px; color: var(--text-secondary); max-width: 155px; text-align: center; line-height: 1.4; }
-.text-na { color: var(--text-muted); font-weight: 600; font-size: 14px; opacity: 0.7; }
+.celula-exame { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.detalhe-exame {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    max-width: 165px;
+    text-align: center;
+    line-height: 1.35;
+    overflow-wrap: break-word;
+    word-break: normal;
+}
+.text-na { color: var(--text-muted); font-weight: 600; font-size: 13px; opacity: 0.7; }
 
 .check-setor, .check-setor-admin {
     width: 21px;
@@ -182,25 +195,29 @@
 .tag-empresa {
     background-color: var(--surface-muted);
     color: var(--text-secondary);
-    padding: 5px 11px;
-    border-radius: 8px;
-    font-size: 12px;
+    padding: 4px 9px;
+    border-radius: 7px;
+    font-size: 11.5px;
     font-weight: 600;
     border: 1px solid var(--border);
     display: inline-block;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+    word-break: normal;
 }
 
 .badge-status {
-    padding: 6px 13px;
+    padding: 5px 10px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.35px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 4px;
+    white-space: nowrap;
     transition: transform 0.18s ease;
 }
 
@@ -290,7 +307,7 @@
     }
 
     .perfil-paciente { width: 100%; justify-content: flex-start; gap: 12px; margin-bottom: 2px; }
-    .col-nome { font-size: 16.5px; }
+    .col-nome { font-size: 16px; }
     .tag-empresa { padding: 6px 12px; font-size: 12.5px; width: fit-content; }
 
     .celula-exame {
