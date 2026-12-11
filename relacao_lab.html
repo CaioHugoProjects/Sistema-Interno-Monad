@@ -54,6 +54,14 @@
         }
         .tabela-relacao tr:last-child td { border-bottom: none; }
 
+        .nome-colaborador {
+            color: #000000 !important;
+            font-weight: 700;
+        }
+        [data-theme="dark"] .nome-colaborador {
+            color: #f8fafc !important;
+        }
+
         .painel-filtros-exames {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -417,6 +425,11 @@
             .no-print { display: none !important; }
             .print-only { display: block !important; }
 
+            .nome-colaborador,
+            [data-theme="dark"] .nome-colaborador {
+                color: #000000 !important;
+            }
+
             .cpf-label { margin-left: 0 !important; color: #333 !important; font-size: 10px !important; }
             .justificativa-label { color: black !important; font-size: 10px !important; margin-left: 0 !important; }
 
@@ -538,7 +551,7 @@
                     <thead>
                         <tr>
                             <th style="width: 5%;">Nº</th>
-                            <th style="color: var(--text-strong); min-width: 250px;">Paciente / CPF</th>
+                            <th style="color: #000000; min-width: 250px;">Paciente / CPF</th>
                             <th style="min-width: 120px;">Nascimento</th>
                             <th style="min-width: 150px;">Empresa</th>
                             <th style="min-width: 300px;">Exames a Enviar</th>
@@ -691,7 +704,7 @@
                 });
 
                 datalist.innerHTML = Array.from(conjunto)
-                    .sort()
+                    .sort((a, b) => a.localeCompare(b, 'pt-BR'))
                     .map(ex => `<option value="${escaparHtml(ex)}"></option>`)
                     .join('');
             }
@@ -810,7 +823,7 @@
                         const tr = document.createElement('tr');
                         tr.innerHTML = `
                             <td>${escaparHtml(formatarDataBR(pac.data_exame))}</td>
-                            <td style="font-weight:bold;">${escaparHtml(pac.nome)}</td>
+                            <td class="nome-colaborador">${escaparHtml(pac.nome)}</td>
                             <td>${escaparHtml(pac.cpf || '-')}</td>
                             <td>
                                 <button type="button" class="btn-incluir-avulso" data-id="${escaparHtml(pac.id)}" style="background:linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%); color:#ffffff; border:none; padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:600; font-size:12px; font-family:inherit;">+ Incluir</button>
@@ -908,7 +921,7 @@
                     quebrarExamesLab(pac.exames_lab).forEach(exame => conjuntoExames.add(exame));
                 });
 
-                const listaOrdenada = Array.from(conjuntoExames).sort();
+                const listaOrdenada = Array.from(conjuntoExames).sort((a, b) => a.localeCompare(b, 'pt-BR'));
                 atualizarDatalistExamesPadrao(listaOrdenada);
 
                 const temTox = listaOrdenada.some(ehToxicologico);
@@ -959,7 +972,7 @@
                 );
 
                 const todosOrdenados = [...pacientesLaboratorioOriginais, ...pacientesIncluidosAvulsos]
-                    .sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
+                    .sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
 
                 let contador = 1;
 
@@ -971,7 +984,8 @@
 
                     const extrasAdicionados = adicoesManuais[pac.id] || [];
                     extrasAdicionados.forEach(e => {
-                        if (!examesAtivos.includes(e)) examesAtivos.push(e);
+                        const jaExiste = examesAtivos.some(ex => normalizarTexto(ex) === normalizarTexto(e));
+                        if (!jaExiste) examesAtivos.push(e);
                     });
 
                     const removidosManualmente = new Set(remocoesManuais[pac.id] || []);
@@ -998,9 +1012,9 @@
                     tr.innerHTML = `
                         <td style="text-align: center; font-weight: bold; color: var(--text-muted);" data-label="Nº">${contador}</td>
                         <td class="celula-paciente" data-label="Paciente / CPF">
-                            <div style="font-weight:bold; color: var(--text-strong); display: flex; align-items: center; gap: 8px;">
+                            <div style="font-weight:bold; color: #000000; display: flex; align-items: center; gap: 8px;">
                                 <button type="button" data-id="${idEsc}" class="btn-remover-paciente no-print" title="Remover da relação">-</button>
-                                <span>${escaparHtml(pac.nome)}</span>
+                                <span class="nome-colaborador">${escaparHtml(pac.nome)}</span>
                             </div>
                             <div class="cpf-label" style="font-size:11px; color:var(--text-muted);">CPF: ${escaparHtml(pac.cpf || '-')}</div>
                             ${justificativaHTML}
@@ -1054,7 +1068,7 @@
                     adicoesManuais[idUnico].push(valor);
                 }
                 if (remocoesManuais[idUnico]) {
-                    remocoesManuais[idUnico] = remocoesManuais[idUnico].filter(item => item !== valor);
+                    remocoesManuais[idUnico] = remocoesManuais[idUnico].filter(item => normalizarTexto(item) !== normalizarTexto(valor));
                 }
 
                 pacienteAlvoAdicaoId = null;
@@ -1077,7 +1091,7 @@
                     if (!remocoesManuais[idUnico]) remocoesManuais[idUnico] = [];
                     if (!remocoesManuais[idUnico].includes(exame)) remocoesManuais[idUnico].push(exame);
                     if (adicoesManuais[idUnico]) {
-                        adicoesManuais[idUnico] = adicoesManuais[idUnico].filter(item => item !== exame);
+                        adicoesManuais[idUnico] = adicoesManuais[idUnico].filter(item => normalizarTexto(item) !== normalizarTexto(exame));
                     }
                     renderizarTabela();
                     return;
